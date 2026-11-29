@@ -1,0 +1,1475 @@
+-- // ALAWI MC MODERN HUB // Styled Minecraft UI + Rounded Corners + Icons.txt
+
+local Players = (cloneref and cloneref(game:GetService("Players"))) or game:GetService("Players")
+local RunService = (cloneref and cloneref(game:GetService("RunService"))) or game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local StarterGui = game:GetService("StarterGui")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+local VirtualUser = game:GetService("VirtualUser")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local OriginalFPDH = workspace.FallenPartsDestroyHeight
+
+getgenv().hiddenfling = false
+getgenv().LoopFling = false
+getgenv().FlingAll = false
+getgenv().FlingAura = false
+getgenv().AntiBang = false
+getgenv().Stand = false
+
+local SelectedTarget: Player? = nil
+local SpawnPos: Vector3 = Vector3.new(0, 100, 0)
+local ActiveConnections: {RBXScriptConnection} = {}
+
+-- // Icons Dictionary from Icons.txt
+local Icons: {[string]: string} = {
+	["activity"] = "rbxassetid://10709752035",
+	["alerttriangle"] = "rbxassetid://10709753149",
+	["arrowup"] = "rbxassetid://10709768939",
+	["bot"] = "rbxassetid://10709782230",
+	["check"] = "rbxassetid://10709790644",
+	["clock"] = "rbxassetid://10709805144",
+	["compass"] = "rbxassetid://10709811445",
+	["crown"] = "rbxassetid://10709818626",
+	["eye"] = "rbxassetid://10723346959",
+	["flame"] = "rbxassetid://10723376114",
+	["gamepad2"] = "rbxassetid://10723395215",
+	["ghost"] = "rbxassetid://10723396107",
+	["grid"] = "rbxassetid://10723404936",
+	["layoutgrid"] = "rbxassetid://10723424838",
+	["menu"] = "rbxassetid://10734887784",
+	["move"] = "rbxassetid://10734900011",
+	["navigation"] = "rbxassetid://10734906744",
+	["play"] = "rbxassetid://10734923549",
+	["refreshcw"] = "rbxassetid://10734933222",
+	["rocket"] = "rbxassetid://10734934585",
+	["search"] = "rbxassetid://10734943674",
+	["server"] = "rbxassetid://10734949856",
+	["shield"] = "rbxassetid://10734951847",
+	["shieldcheck"] = "rbxassetid://10734951367",
+	["skull"] = "rbxassetid://10734962068",
+	["sliders"] = "rbxassetid://10734963400",
+	["sparkles"] = "rbxassetid://10734965572",
+	["sword"] = "rbxassetid://10734975486",
+	["swords"] = "rbxassetid://10734975692",
+	["target"] = "rbxassetid://10734977012",
+	["toybrick"] = "rbxassetid://10747361919",
+	["user"] = "rbxassetid://10747373176",
+	["users"] = "rbxassetid://10747373426",
+	["wand"] = "rbxassetid://10747376565",
+	["wind"] = "rbxassetid://10747382750",
+	["wrench"] = "rbxassetid://10747383470",
+	["x"] = "rbxassetid://10747384394",
+	["zap"] = "rbxassetid://10723345749",
+}
+
+local function GetIcon(name: string?): string
+	if name and Icons[name] then
+		return Icons[name]
+	end
+	return Icons["toybrick"]
+end
+
+local function AddIconImage(parent: GuiObject, iconName: string?, sizePx: number, pos: UDim2?, color: Color3?): ImageLabel
+	local img = Instance.new("ImageLabel")
+	img.Name = "MCIcon"
+	img.Size = UDim2.fromOffset(sizePx, sizePx)
+	img.Position = pos or UDim2.fromOffset(0, 0)
+	img.BackgroundTransparency = 1
+	img.Image = GetIcon(iconName)
+	img.ImageColor3 = color or Color3.fromRGB(245, 245, 250)
+	img.ScaleType = Enum.ScaleType.Fit
+	img.Parent = parent
+	return img
+end
+
+local function TrackConn(conn: RBXScriptConnection?)
+	if conn then table.insert(ActiveConnections, conn) end
+	return conn
+end
+
+local function GetChar(plr: Player?): Model?
+	return plr and plr.Character or nil
+end
+
+local function GetRoot(char: Model?): BasePart?
+	if not char then return nil end
+	return (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")) :: BasePart?
+end
+
+local function GetHum(char: Model?): Humanoid?
+	return char and char:FindFirstChildOfClass("Humanoid") or nil
+end
+
+local function AttachPhysics(part: BasePart?, targetPart: BasePart?)
+	if not part then return end
+	if typeof(sethiddenproperty) == "function" then
+		pcall(function()
+			if typeof(InstanceHandle) == "table" and InstanceHandle.new then
+				sethiddenproperty(part, "PhysicsRepRootRef", InstanceHandle.new(targetPart or part))
+			else
+				sethiddenproperty(part, "PhysicsRepRootRef", targetPart or part)
+			end
+		end)
+	end
+end
+
+local function Notify(title: string, text: string, iconAsset: string?)
+	pcall(function()
+		StarterGui:SetCore("SendNotification", {
+			Title = title,
+			Text = text,
+			Icon = iconAsset or GetIcon("toybrick"),
+			Duration = 3,
+		})
+	end)
+end
+
+local function FindPlayer(query: string): Player?
+	if not query or query == "" then return nil end
+	local q = query:lower()
+	if q == "random" then
+		local pool = {}
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer then table.insert(pool, plr) end
+		end
+		return #pool > 0 and pool[math.random(1, #pool)] or nil
+	end
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer then
+			local n = plr.Name:lower()
+			local d = (plr.DisplayName or plr.Name):lower()
+			if n == q or d == q then return plr end
+		end
+	end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer then
+			local n = plr.Name:lower()
+			local d = (plr.DisplayName or plr.Name):lower()
+			if n:sub(1, #q) == q or d:sub(1, #q) == q then return plr end
+		end
+	end
+	return nil
+end
+
+local UpdateTargetBadge: ((Player?) -> ())? = nil
+
+local function SetTargetPlayer(plr: Player?, silent: boolean?)
+	SelectedTarget = plr
+	_G.playerName = plr and plr.Name or ""
+	if UpdateTargetBadge then UpdateTargetBadge(plr) end
+	if plr and not silent then
+		local thumb = "rbxthumb://type=AvatarHeadShot&id=" .. plr.UserId .. "&w=420&h=420"
+		Notify("Target Locked", plr.DisplayName .. " (@" .. plr.Name .. ")", thumb)
+	end
+end
+
+local function GetActiveTarget(): Player?
+	if SelectedTarget and SelectedTarget.Parent == Players then
+		return SelectedTarget
+	end
+	local resolved = FindPlayer(_G.playerName or "")
+	SelectedTarget = resolved
+	if UpdateTargetBadge then UpdateTargetBadge(resolved) end
+	return resolved
+end
+
+TrackConn(Players.PlayerRemoving:Connect(function(plr)
+	if plr == SelectedTarget then
+		SetTargetPlayer(nil, true)
+	end
+end))
+
+local function UpdateSpawnPos(char: Model?)
+	local hrp = GetRoot(char)
+	if hrp then SpawnPos = hrp.Position + Vector3.new(0, 6, 0) end
+end
+if LocalPlayer.Character then UpdateSpawnPos(LocalPlayer.Character) end
+TrackConn(LocalPlayer.CharacterAdded:Connect(function(char)
+	task.wait(0.25)
+	UpdateSpawnPos(char)
+end))
+
+-- // =========================================================
+-- // MODERN MINECRAFT UI (Rounded Corners + Pixel Accents + Icons)
+-- // =========================================================
+local Theme = {
+	Bg = Color3.fromRGB(17, 18, 22),
+	Card = Color3.fromRGB(29, 31, 38),
+	CardHover = Color3.fromRGB(40, 43, 52),
+	RailBg = Color3.fromRGB(22, 24, 29),
+	Stroke = Color3.fromRGB(78, 84, 98),
+	Emerald = Color3.fromRGB(76, 196, 84),
+	EmeraldDark = Color3.fromRGB(38, 108, 45),
+	Gold = Color3.fromRGB(245, 196, 66),
+	Crimson = Color3.fromRGB(212, 64, 72),
+	Text = Color3.fromRGB(244, 245, 248),
+	Sub = Color3.fromRGB(160, 166, 180),
+}
+
+local function Round(inst: GuiObject, px: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, px)
+	c.Parent = inst
+	return c
+end
+
+local function Stroke(inst: GuiObject, color: Color3?, thickness: number?)
+	local s = Instance.new("UIStroke")
+	s.Color = color or Theme.Stroke
+	s.Thickness = thickness or 1.2
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = inst
+	return s
+end
+
+local function MakeDraggable(handle: GuiObject, target: GuiObject)
+	local dragging = false
+	local activeInput: InputObject? = nil
+	local dragStart = Vector2.zero
+	local startPos = target.Position
+
+	handle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = target.Position
+			activeInput = input
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	TrackConn(UserInputService.InputChanged:Connect(function(input)
+		if dragging and input == activeInput and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - dragStart
+			local vp = Camera and Camera.ViewportSize or Vector2.new(1280, 720)
+			local absSize = target.AbsoluteSize
+			local anchor = target.AnchorPoint
+			local curX = startPos.X.Scale * vp.X + startPos.X.Offset + delta.X
+			local curY = startPos.Y.Scale * vp.Y + startPos.Y.Offset + delta.Y
+			local minX = absSize.X * anchor.X + 4
+			local maxX = math.max(minX, vp.X - absSize.X * (1 - anchor.X) - 4)
+			local minY = absSize.Y * anchor.Y + 4
+			local maxY = math.max(minY, vp.Y - absSize.Y * (1 - anchor.Y) - 4)
+			target.Position = UDim2.fromOffset(math.clamp(curX, minX, maxX), math.clamp(curY, minY, maxY))
+		end
+	end))
+end
+
+local oldGui = LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("MC_StyledHub")
+if oldGui then oldGui:Destroy() end
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "MC_StyledHub"
+Gui.IgnoreGuiInset = true
+Gui.ResetOnSpawn = false
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- // Stylish Rounded Open/Close Toggle Button with Icons.txt Icon
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Name = "StylishMCToggle"
+ToggleBtn.Size = UDim2.fromOffset(42, 42)
+ToggleBtn.Position = UDim2.fromOffset(14, 240)
+ToggleBtn.BackgroundColor3 = Theme.Card
+ToggleBtn.Text = ""
+ToggleBtn.AutoButtonColor = false
+ToggleBtn.ZIndex = 30
+ToggleBtn.Parent = Gui
+Round(ToggleBtn, 11)
+local toggleStroke = Stroke(ToggleBtn, Theme.Emerald, 1.6)
+
+local ToggleIcon = AddIconImage(ToggleBtn, "menu", 20, UDim2.fromOffset(11, 11), Theme.Gold)
+ToggleIcon.ZIndex = 31
+
+local StatusDot = Instance.new("Frame")
+StatusDot.Size = UDim2.fromOffset(8, 8)
+StatusDot.Position = UDim2.new(1, -11, 0, 3)
+StatusDot.BackgroundColor3 = Theme.Emerald
+StatusDot.BorderSizePixel = 0
+StatusDot.ZIndex = 32
+StatusDot.Parent = ToggleBtn
+Round(StatusDot, 8)
+
+-- // Compact Center Window (298x216)
+local Win = Instance.new("Frame")
+Win.Name = "MC_CenterWindow"
+Win.AnchorPoint = Vector2.new(0.5, 0.5)
+Win.Position = UDim2.fromScale(0.5, 0.5)
+Win.Size = UDim2.fromOffset(298, 216)
+Win.BackgroundColor3 = Theme.Bg
+Win.ZIndex = 10
+Win.Parent = Gui
+Round(Win, 9)
+Stroke(Win, Theme.Stroke, 1.5)
+
+local function SetWindowVisible(vis: boolean)
+	Win.Visible = vis
+	ToggleIcon.Image = GetIcon(vis and "x" or "menu")
+	ToggleIcon.ImageColor3 = vis and Theme.Crimson or Theme.Gold
+	StatusDot.BackgroundColor3 = vis and Theme.Gold or Theme.Emerald
+	toggleStroke.Color = vis and Theme.Gold or Theme.Emerald
+end
+
+-- Top Header with Crown Icon & Stylish Close Button
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 26)
+Header.BackgroundColor3 = Theme.Card
+Header.BorderSizePixel = 0
+Header.ZIndex = 11
+Header.Parent = Win
+Round(Header, 9)
+
+local HeaderFix = Instance.new("Frame")
+HeaderFix.Size = UDim2.new(1, 0, 0, 8)
+HeaderFix.Position = UDim2.fromOffset(0, 18)
+HeaderFix.BackgroundColor3 = Theme.Card
+HeaderFix.BorderSizePixel = 0
+HeaderFix.ZIndex = 11
+HeaderFix.Parent = Header
+
+local TitleIcon = AddIconImage(Header, "crown", 14, UDim2.fromOffset(8, 6), Theme.Gold)
+TitleIcon.ZIndex = 12
+
+local HeaderLbl = Instance.new("TextLabel")
+HeaderLbl.Size = UDim2.new(1, -56, 1, 0)
+HeaderLbl.Position = UDim2.fromOffset(26, 0)
+HeaderLbl.BackgroundTransparency = 1
+HeaderLbl.Font = Enum.Font.Code
+HeaderLbl.TextSize = 12
+HeaderLbl.TextXAlignment = Enum.TextXAlignment.Left
+HeaderLbl.TextColor3 = Theme.Text
+HeaderLbl.Text = "MC:CRAFT // ALAWI"
+HeaderLbl.ZIndex = 12
+HeaderLbl.Parent = Header
+
+local CloseBtn = Instance.new("ImageButton")
+CloseBtn.Size = UDim2.fromOffset(20, 20)
+CloseBtn.Position = UDim2.new(1, -24, 0.5, -10)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(68, 28, 32)
+CloseBtn.Image = GetIcon("x")
+CloseBtn.ImageColor3 = Theme.Crimson
+CloseBtn.ZIndex = 12
+CloseBtn.Parent = Header
+Round(CloseBtn, 5)
+Stroke(CloseBtn, Theme.Crimson, 1)
+
+CloseBtn.MouseButton1Click:Connect(function()
+	SetWindowVisible(false)
+end)
+
+MakeDraggable(Header, Win)
+
+-- Drag vs Tap on Stylish Toggle Button
+do
+	local downPos = Vector2.zero
+	local dragged = false
+	local touchObj: InputObject? = nil
+
+	ToggleBtn.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			downPos = input.Position
+			dragged = false
+			touchObj = input
+		end
+	end)
+
+	TrackConn(UserInputService.InputChanged:Connect(function(input)
+		if touchObj and input == touchObj and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			if (input.Position - downPos).Magnitude > 7 then
+				dragged = true
+				local vp = Camera and Camera.ViewportSize or Vector2.new(1280, 720)
+				local x = math.clamp(input.Position.X - 21, 4, vp.X - 46)
+				local y = math.clamp(input.Position.Y - 21, 4, vp.Y - 46)
+				ToggleBtn.Position = UDim2.fromOffset(x, y)
+			end
+		end
+	end))
+
+	ToggleBtn.InputEnded:Connect(function(input)
+		if touchObj and input == touchObj then
+			touchObj = nil
+			if not dragged then
+				SetWindowVisible(not Win.Visible)
+			end
+		end
+	end)
+end
+
+TrackConn(UserInputService.InputBegan:Connect(function(input, gp)
+	if not gp and input.KeyCode == Enum.KeyCode.N then
+		SetWindowVisible(not Win.Visible)
+	end
+end))
+
+-- Left Tab Rail + Body Container
+local Rail = Instance.new("Frame")
+Rail.Size = UDim2.new(0, 82, 1, -30)
+Rail.Position = UDim2.fromOffset(4, 28)
+Rail.BackgroundColor3 = Theme.RailBg
+Rail.BorderSizePixel = 0
+Rail.ZIndex = 11
+Rail.Parent = Win
+Round(Rail, 7)
+
+local RailLayout = Instance.new("UIListLayout")
+RailLayout.Padding = UDim.new(0, 4)
+RailLayout.Parent = Rail
+
+local RailPad = Instance.new("UIPadding")
+RailPad.PaddingTop = UDim.new(0, 4)
+RailPad.PaddingLeft = UDim.new(0, 4)
+RailPad.PaddingRight = UDim.new(0, 4)
+RailPad.Parent = Rail
+
+local Body = Instance.new("ScrollingFrame")
+Body.Size = UDim2.new(1, -94, 1, -30)
+Body.Position = UDim2.fromOffset(90, 28)
+Body.BackgroundColor3 = Theme.RailBg
+Body.BorderSizePixel = 0
+Body.ScrollBarThickness = 3
+Body.ScrollBarImageColor3 = Theme.Emerald
+Body.CanvasSize = UDim2.fromOffset(0, 0)
+Body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Body.ZIndex = 11
+Body.Parent = Win
+Round(Body, 7)
+
+local BodyPad = Instance.new("UIPadding")
+BodyPad.PaddingTop = UDim.new(0, 4)
+BodyPad.PaddingBottom = UDim.new(0, 6)
+BodyPad.PaddingLeft = UDim.new(0, 4)
+BodyPad.PaddingRight = UDim.new(0, 4)
+BodyPad.Parent = Body
+
+local Pages: {[string]: Frame} = {}
+local TabBtns: {[string]: TextButton} = {}
+local TabIcons: {[string]: ImageLabel} = {}
+local currentTab: string? = nil
+
+local function OpenTab(name: string)
+	currentTab = name
+	for k, page in pairs(Pages) do page.Visible = (k == name) end
+	for k, btn in pairs(TabBtns) do
+		local active = (k == name)
+		btn.BackgroundColor3 = active and Theme.EmeraldDark or Theme.Card
+		btn.TextColor3 = active and Theme.Text or Theme.Sub
+		if TabIcons[k] then
+			TabIcons[k].ImageColor3 = active and Theme.Gold or Theme.Sub
+		end
+	end
+end
+
+local function NewTab(name: string, iconName: string): Frame
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 24)
+	btn.BackgroundColor3 = Theme.Card
+	btn.Font = Enum.Font.Code
+	btn.TextSize = 11
+	btn.TextXAlignment = Enum.TextXAlignment.Left
+	btn.TextColor3 = Theme.Sub
+	btn.Text = "      " .. name
+	btn.ZIndex = 12
+	btn.Parent = Rail
+	Round(btn, 6)
+	Stroke(btn, Theme.Stroke, 1)
+
+	local ic = AddIconImage(btn, iconName, 12, UDim2.fromOffset(5, 6), Theme.Sub)
+	ic.ZIndex = 13
+	TabIcons[name] = ic
+
+	local page = Instance.new("Frame")
+	page.Size = UDim2.new(1, 0, 0, 0)
+	page.AutomaticSize = Enum.AutomaticSize.Y
+	page.BackgroundTransparency = 1
+	page.Visible = false
+	page.ZIndex = 12
+	page.Parent = Body
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 4)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = page
+
+	Pages[name] = page
+	TabBtns[name] = btn
+
+	btn.MouseButton1Click:Connect(function() OpenTab(name) end)
+	if not currentTab then OpenTab(name) end
+	return page
+end
+
+-- // Styled Controls with Icons.txt
+local ToggleSetters: {[string]: (boolean) -> ()} = {}
+
+local function SecTitle(parent: Frame, title: string, iconName: string?)
+	local bar = Instance.new("Frame")
+	bar.Size = UDim2.new(1, 0, 0, 17)
+	bar.BackgroundColor3 = Theme.Card
+	bar.ZIndex = 13
+	bar.Parent = parent
+	Round(bar, 5)
+
+	local ic = AddIconImage(bar, iconName or "sparkles", 11, UDim2.fromOffset(5, 3), Theme.Gold)
+	ic.ZIndex = 14
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -20, 1, 0)
+	lbl.Position = UDim2.fromOffset(19, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.Font = Enum.Font.Code
+	lbl.TextSize = 10
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextColor3 = Theme.Gold
+	lbl.Text = title:upper()
+	lbl.ZIndex = 14
+	lbl.Parent = bar
+end
+
+local function InfoLine(parent: Frame, text: string, iconName: string?)
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, 0, 0, 16)
+	row.BackgroundTransparency = 1
+	row.ZIndex = 13
+	row.Parent = parent
+
+	local ic = AddIconImage(row, iconName or "user", 11, UDim2.fromOffset(4, 2), Theme.Sub)
+	ic.ZIndex = 14
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -18, 1, 0)
+	lbl.Position = UDim2.fromOffset(18, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.Font = Enum.Font.Code
+	lbl.TextSize = 10
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextColor3 = Theme.Sub
+	lbl.Text = text
+	lbl.ZIndex = 14
+	lbl.Parent = row
+	return lbl, ic
+end
+
+local function MakeBtn(parent: Frame?, label: string, iconName: string?, cb: () -> ())
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 22)
+	btn.BackgroundColor3 = Theme.Card
+	btn.Font = Enum.Font.Code
+	btn.TextSize = 11
+	btn.TextXAlignment = Enum.TextXAlignment.Left
+	btn.TextColor3 = Theme.Text
+	btn.Text = "      " .. label
+	btn.ZIndex = 13
+	if parent then btn.Parent = parent end
+	Round(btn, 6)
+	Stroke(btn, Theme.Stroke, 1)
+
+	local ic = AddIconImage(btn, iconName or "play", 12, UDim2.fromOffset(6, 5), Theme.Gold)
+	ic.ZIndex = 14
+
+	btn.MouseButton1Click:Connect(function()
+		btn.BackgroundColor3 = Theme.CardHover
+		task.delay(0.08, function()
+			if btn.Parent then btn.BackgroundColor3 = Theme.Card end
+		end)
+		task.spawn(cb)
+	end)
+	return btn
+end
+
+local function MakeToggle(parent: Frame?, label: string, flag: string?, iconName: string?, cb: (boolean) -> ())
+	local on = false
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 22)
+	btn.BackgroundColor3 = Theme.Card
+	btn.Font = Enum.Font.Code
+	btn.TextSize = 11
+	btn.TextXAlignment = Enum.TextXAlignment.Left
+	btn.TextColor3 = Theme.Text
+	btn.Text = "      " .. label
+	btn.ZIndex = 13
+	if parent then btn.Parent = parent end
+	Round(btn, 6)
+	local bStroke = Stroke(btn, Theme.Stroke, 1)
+
+	local ic = AddIconImage(btn, iconName or "zap", 12, UDim2.fromOffset(6, 5), Theme.Sub)
+	ic.ZIndex = 14
+
+	local badge = Instance.new("TextLabel")
+	badge.Size = UDim2.fromOffset(26, 14)
+	badge.Position = UDim2.new(1, -30, 0.5, -7)
+	badge.BackgroundColor3 = Theme.Bg
+	badge.Font = Enum.Font.Code
+	badge.TextSize = 9
+	badge.TextColor3 = Theme.Sub
+	badge.Text = "OFF"
+	badge.ZIndex = 14
+	badge.Parent = btn
+	Round(badge, 4)
+
+	local function SetVal(val: boolean, runCb: boolean)
+		on = val
+		btn.BackgroundColor3 = on and Theme.EmeraldDark or Theme.Card
+		bStroke.Color = on and Theme.Emerald or Theme.Stroke
+		ic.ImageColor3 = on and Theme.Gold or Theme.Sub
+		badge.Text = on and "ON" or "OFF"
+		badge.TextColor3 = on and Theme.Emerald or Theme.Sub
+		if runCb then task.spawn(cb, on) end
+	end
+
+	if flag and flag ~= "" then
+		ToggleSetters[flag] = function(v: boolean) SetVal(v, false) end
+	end
+
+	btn.MouseButton1Click:Connect(function()
+		SetVal(not on, true)
+	end)
+	return btn
+end
+
+local function MakeSlider(parent: Frame, label: string, minV: number, maxV: number, defV: number, iconName: string?, cb: (number) -> ())
+	local cur = math.clamp(defV, minV, maxV)
+	local box = Instance.new("Frame")
+	box.Size = UDim2.new(1, 0, 0, 27)
+	box.BackgroundColor3 = Theme.Card
+	box.ZIndex = 13
+	box.Parent = parent
+	Round(box, 6)
+	Stroke(box, Theme.Stroke, 1)
+
+	local ic = AddIconImage(box, iconName or "sliders", 11, UDim2.fromOffset(5, 3), Theme.Gold)
+	ic.ZIndex = 14
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -22, 0, 12)
+	lbl.Position = UDim2.fromOffset(19, 2)
+	lbl.BackgroundTransparency = 1
+	lbl.Font = Enum.Font.Code
+	lbl.TextSize = 10
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextColor3 = Theme.Text
+	lbl.Text = label .. ": " .. tostring(cur)
+	lbl.ZIndex = 14
+	lbl.Parent = box
+
+	local bar = Instance.new("Frame")
+	bar.Size = UDim2.new(1, -12, 0, 6)
+	bar.Position = UDim2.fromOffset(6, 17)
+	bar.BackgroundColor3 = Theme.Bg
+	bar.ZIndex = 14
+	bar.Parent = box
+	Round(bar, 3)
+
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.new((cur - minV) / math.max(1e-5, maxV - minV), 0, 1, 0)
+	fill.BackgroundColor3 = Theme.Emerald
+	fill.BorderSizePixel = 0
+	fill.ZIndex = 15
+	fill.Parent = bar
+	Round(fill, 3)
+
+	local dragging = false
+	local function UpdatePos(px: number)
+		local ratio = math.clamp((px - bar.AbsolutePosition.X) / math.max(1, bar.AbsoluteSize.X), 0, 1)
+		cur = math.floor(minV + ratio * (maxV - minV))
+		fill.Size = UDim2.new(ratio, 0, 1, 0)
+		lbl.Text = label .. ": " .. tostring(cur)
+		task.spawn(cb, cur)
+	end
+
+	bar.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			UpdatePos(input.Position.X)
+		end
+	end)
+
+	TrackConn(UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			UpdatePos(input.Position.X)
+		end
+	end))
+
+	TrackConn(UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end))
+end
+
+-- // =========================================================
+-- // CORE ACTIONS (Merged File 1 + File 2)
+-- // =========================================================
+local function FlingPlayerCore(targetPlr: Player, fastMode: boolean?)
+	local char = GetChar(LocalPlayer)
+	local hum = GetHum(char)
+	local root = GetRoot(char)
+	local tChar = GetChar(targetPlr)
+	if not (char and hum and root and tChar) then return end
+
+	local tRoot = GetRoot(tChar)
+	local tHead = tChar:FindFirstChild("Head") :: BasePart?
+	local acc = tChar:FindFirstChildOfClass("Accessory")
+	local handle = acc and (acc:FindFirstChild("Handle") :: BasePart?)
+	local focus = tRoot or tHead or handle
+	if not focus then return end
+
+	local oldPos = (root.Velocity.Magnitude < 50) and root.CFrame or (getgenv().OldPos or root.CFrame)
+	getgenv().OldPos = oldPos
+	hum.PlatformStand = true
+	hum:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+
+	workspace.FallenPartsDestroyHeight = 0 / 0
+	Camera.CameraSubject = focus
+
+	local bv = Instance.new("BodyVelocity")
+	bv.Name = "MC_Vel"
+	bv.Velocity = Vector3.new(9e8, 9e8, 9e8)
+	bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+	bv.Parent = root
+
+	local t0 = tick()
+	local ang = 0
+	while root.Parent and tChar.Parent and targetPlr.Parent == Players do
+		if tick() - t0 > (fastMode and 0.35 or 0.28) then break end
+		local tHum = GetHum(tChar)
+		if (tHum and tHum.Sit) or hum.Health <= 0 then break end
+
+		ang += 120
+		local disp = (focus.Velocity.Magnitude >= 50)
+			and CFrame.new(0, 0, 0) + (tHum and tHum.MoveDirection or Vector3.zero) * (focus.Velocity.Magnitude / 1.25)
+			or CFrame.new(math.sin(ang) * 1.6, math.cos(ang) * 1.2, math.cos(ang) * 1.6)
+
+		local cf = CFrame.new(focus.Position) * disp * CFrame.Angles(math.rad(ang), 0, 0)
+		root.CFrame = cf
+		pcall(function() char:SetPrimaryPartCFrame(cf) end)
+		root.Velocity = Vector3.new(9e8, 9e8, 9e8)
+		root.RotVelocity = Vector3.new(9e8, 9e8, 9e8)
+		AttachPhysics(root, focus)
+		task.wait()
+	end
+
+	bv:Destroy()
+	hum:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+	hum.PlatformStand = false
+	AttachPhysics(root, root)
+	Camera.CameraSubject = hum
+
+	local recT = tick()
+	repeat
+		if not root.Parent then break end
+		root.CFrame = oldPos * CFrame.new(0, 0.5, 0)
+		pcall(function() char:SetPrimaryPartCFrame(oldPos * CFrame.new(0, 0.5, 0)) end)
+		hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+		for _, p in ipairs(char:GetDescendants()) do
+			if p:IsA("BasePart") then
+				p.Velocity = Vector3.zero
+				p.RotVelocity = Vector3.zero
+			end
+		end
+		task.wait()
+	until (root.Position - oldPos.Position).Magnitude < 25 or (tick() - recT > 1.5)
+
+	workspace.FallenPartsDestroyHeight = OriginalFPDH
+end
+
+local function BindMovement(parent: Frame, name: string, offset: Vector3, isFling: boolean, iconName: string)
+	local conn: RBXScriptConnection? = nil
+	local savedCF: CFrame? = nil
+	return MakeToggle(parent, name, nil, iconName, function(state: boolean)
+		if conn then conn:Disconnect(); conn = nil end
+		local lRoot = GetRoot(GetChar(LocalPlayer))
+		if not state then
+			if lRoot and savedCF then
+				lRoot.CFrame = savedCF
+				lRoot.Velocity = Vector3.zero
+				lRoot.RotVelocity = Vector3.zero
+				savedCF = nil
+			end
+			AttachPhysics(lRoot, lRoot)
+			return
+		end
+		if lRoot then savedCF = lRoot.CFrame end
+		conn = TrackConn(RunService.Heartbeat:Connect(function()
+			local curRoot = GetRoot(GetChar(LocalPlayer))
+			local tRoot = GetRoot(GetChar(GetActiveTarget()))
+			if not (curRoot and tRoot) then return end
+			curRoot.CFrame = CFrame.new(tRoot.Position + offset) * CFrame.Angles(-math.pi / 2, 0, 0)
+			local vel = isFling and Vector3.new(500, 500, 500) or Vector3.zero
+			curRoot.Velocity = vel
+			curRoot.RotVelocity = vel
+			AttachPhysics(curRoot, tRoot)
+		end))
+	end)
+end
+
+local function BindOffset(parent: Frame, name: string, offset: Vector3, iconName: string)
+	local conn: RBXScriptConnection? = nil
+	return MakeToggle(parent, name, nil, iconName, function(state: boolean)
+		if conn then conn:Disconnect(); conn = nil end
+		local lRoot = GetRoot(GetChar(LocalPlayer))
+		if not state then
+			if lRoot then
+				lRoot.Velocity = Vector3.zero
+				AttachPhysics(lRoot, lRoot)
+			end
+			return
+		end
+		conn = TrackConn(RunService.Heartbeat:Connect(function()
+			local curRoot = GetRoot(GetChar(LocalPlayer))
+			local tRoot = GetRoot(GetChar(GetActiveTarget()))
+			if curRoot and tRoot then
+				curRoot.CFrame = tRoot.CFrame * CFrame.new(offset)
+				curRoot.Velocity = Vector3.zero
+				AttachPhysics(curRoot, tRoot)
+			end
+		end))
+	end)
+end
+
+local function BindRocket(parent: Frame, name: string, speed: number, flag: string, iconName: string)
+	local conn: RBXScriptConnection? = nil
+	return MakeToggle(parent, name, flag, iconName, function(state: boolean)
+		if conn then conn:Disconnect(); conn = nil end
+		if not state then return end
+
+		local lRoot = GetRoot(GetChar(LocalPlayer))
+		local tRoot = GetRoot(GetChar(GetActiveTarget()))
+		if not (lRoot and tRoot) then
+			if ToggleSetters[flag] then ToggleSetters[flag](false) end
+			return
+		end
+
+		local savedCF = lRoot.CFrame
+		conn = TrackConn(RunService.Heartbeat:Connect(function()
+			if not tRoot.Parent or not lRoot.Parent then return end
+			local pos = tRoot.Position + Vector3.new(0, -3, 0)
+			lRoot.CFrame = CFrame.new(pos, pos + Vector3.new(0, 1, 0))
+			lRoot.Velocity = Vector3.new(0, speed, 0)
+			lRoot.RotVelocity = Vector3.zero
+			AttachPhysics(lRoot, tRoot)
+		end))
+
+		task.delay(0.2, function()
+			if conn then conn:Disconnect(); conn = nil end
+			if lRoot and lRoot.Parent then
+				lRoot.CFrame = savedCF
+				lRoot.Velocity = Vector3.zero
+				lRoot.RotVelocity = Vector3.zero
+				AttachPhysics(lRoot, lRoot)
+			end
+			if ToggleSetters[flag] then ToggleSetters[flag](false) end
+		end)
+	end)
+end
+
+-- // =========================================================
+-- // TABS & IMPROVED PLAYER SELECTOR
+-- // =========================================================
+local TargetTab = NewTab("Target", "target")
+local FlingTab = NewTab("Fling", "sword")
+local BindTab = NewTab("Binds", "wand")
+local AnimTab = NewTab("Anims", "sparkles")
+local MiscTab = NewTab("Misc", "sliders")
+
+-- [TARGET TAB]
+SecTitle(TargetTab, "Selected Target", "user")
+local TargetBadge, TargetBadgeIcon = InfoLine(TargetTab, "None Selected", "user")
+UpdateTargetBadge = function(plr: Player?)
+	if plr then
+		TargetBadge.Text = plr.DisplayName .. " (@" .. plr.Name .. ")"
+		TargetBadge.TextColor3 = Theme.Emerald
+		TargetBadgeIcon.ImageColor3 = Theme.Emerald
+	else
+		TargetBadge.Text = "None Selected"
+		TargetBadge.TextColor3 = Theme.Sub
+		TargetBadgeIcon.ImageColor3 = Theme.Sub
+	end
+end
+
+local SearchWrap = Instance.new("Frame")
+SearchWrap.Size = UDim2.new(1, 0, 0, 22)
+SearchWrap.BackgroundColor3 = Theme.Card
+SearchWrap.ZIndex = 13
+SearchWrap.Parent = TargetTab
+Round(SearchWrap, 6)
+Stroke(SearchWrap, Theme.Stroke, 1)
+
+local SearchIc = AddIconImage(SearchWrap, "search", 11, UDim2.fromOffset(6, 5), Theme.Gold)
+SearchIc.ZIndex = 14
+
+local SearchBox = Instance.new("TextBox")
+SearchBox.Size = UDim2.new(1, -22, 1, 0)
+SearchBox.Position = UDim2.fromOffset(20, 0)
+SearchBox.BackgroundTransparency = 1
+SearchBox.Font = Enum.Font.Code
+SearchBox.TextSize = 11
+SearchBox.TextXAlignment = Enum.TextXAlignment.Left
+SearchBox.TextColor3 = Theme.Text
+SearchBox.PlaceholderText = "Search Display / Username..."
+SearchBox.PlaceholderColor3 = Theme.Sub
+SearchBox.ClearTextOnFocus = false
+SearchBox.ZIndex = 14
+SearchBox.Parent = SearchWrap
+
+local PickerList = Instance.new("ScrollingFrame")
+PickerList.Size = UDim2.new(1, 0, 0, 58)
+PickerList.BackgroundColor3 = Theme.Bg
+PickerList.ScrollBarThickness = 3
+PickerList.ScrollBarImageColor3 = Theme.Emerald
+PickerList.CanvasSize = UDim2.fromOffset(0, 0)
+PickerList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+PickerList.ZIndex = 13
+PickerList.Parent = TargetTab
+Round(PickerList, 6)
+Stroke(PickerList, Theme.Stroke, 1)
+
+local PickerLayout = Instance.new("UIListLayout")
+PickerLayout.Padding = UDim.new(0, 2)
+PickerLayout.Parent = PickerList
+
+local function RefreshPlayerList(filterText: string)
+	for _, child in ipairs(PickerList:GetChildren()) do
+		if child:IsA("TextButton") then child:Destroy() end
+	end
+	local q = (filterText or ""):lower()
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer then
+			local n = plr.Name:lower()
+			local d = (plr.DisplayName or plr.Name):lower()
+			if q == "" or n:find(q, 1, true) or d:find(q, 1, true) then
+				local active = (SelectedTarget == plr)
+				local row = Instance.new("TextButton")
+				row.Size = UDim2.new(1, -4, 0, 18)
+				row.BackgroundColor3 = active and Theme.EmeraldDark or Theme.Card
+				row.Font = Enum.Font.Code
+				row.TextSize = 10
+				row.TextXAlignment = Enum.TextXAlignment.Left
+				row.TextColor3 = Theme.Text
+				row.Text = "     " .. plr.DisplayName .. " (@" .. plr.Name .. ")"
+				row.ZIndex = 14
+				row.Parent = PickerList
+				Round(row, 4)
+
+				local rIc = AddIconImage(row, active and "check" or "user", 10, UDim2.fromOffset(4, 4), active and Theme.Gold or Theme.Sub)
+				rIc.ZIndex = 15
+
+				row.MouseButton1Click:Connect(function()
+					SetTargetPlayer(plr, false)
+					SearchBox.Text = plr.Name
+					RefreshPlayerList(SearchBox.Text)
+				end)
+			end
+		end
+	end
+end
+
+SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
+	local txt = SearchBox.Text
+	if txt ~= "" then
+		local match = FindPlayer(txt)
+		if match then SetTargetPlayer(match, true) end
+	else
+		SetTargetPlayer(nil, true)
+	end
+	RefreshPlayerList(txt)
+end)
+
+TrackConn(Players.PlayerAdded:Connect(function() RefreshPlayerList(SearchBox.Text) end))
+TrackConn(Players.PlayerRemoving:Connect(function() RefreshPlayerList(SearchBox.Text) end))
+RefreshPlayerList("")
+
+MakeBtn(TargetTab, "Random Target", "shuffle" or "refreshcw", function()
+	local rnd = FindPlayer("random")
+	if rnd then
+		SetTargetPlayer(rnd, false)
+		SearchBox.Text = rnd.Name
+		RefreshPlayerList(SearchBox.Text)
+	end
+end)
+
+MakeBtn(TargetTab, "Click Target Tool", "wand", function()
+	local bp = LocalPlayer:FindFirstChild("Backpack")
+	local char = LocalPlayer.Character
+	if bp and bp:FindFirstChild("ClickTarget") then bp.ClickTarget:Destroy() end
+	if char and char:FindFirstChild("ClickTarget") then char.ClickTarget:Destroy() end
+
+	local tool = Instance.new("Tool")
+	tool.Name = "ClickTarget"
+	tool.RequiresHandle = false
+	tool.TextureId = GetIcon("target")
+	tool.Parent = bp
+
+	local mouse = LocalPlayer:GetMouse()
+	tool.Activated:Connect(function()
+		local hit = mouse.Target
+		while hit and not hit:FindFirstChild("Humanoid") do hit = hit.Parent end
+		local plr = hit and Players:GetPlayerFromCharacter(hit)
+		if plr and plr ~= LocalPlayer then
+			SetTargetPlayer(plr, false)
+			SearchBox.Text = plr.Name
+			RefreshPlayerList(SearchBox.Text)
+		end
+	end)
+end)
+
+SecTitle(TargetTab, "Target Utility", "eye")
+local viewConn: RBXScriptConnection? = nil
+local viewing = false
+MakeToggle(TargetTab, "View Target", "ViewToggle", "eye", function(state)
+	viewing = state
+	if viewConn then viewConn:Disconnect(); viewConn = nil end
+	if not state then
+		Camera.CameraSubject = GetHum(LocalPlayer.Character) or workspace
+		return
+	end
+	local tHum = GetHum(GetChar(GetActiveTarget()))
+	if tHum then
+		Camera.CameraSubject = tHum
+		viewConn = TrackConn(Camera:GetPropertyChangedSignal("CameraSubject"):Connect(function()
+			local curHum = GetHum(GetChar(GetActiveTarget()))
+			if viewing and curHum then Camera.CameraSubject = curHum end
+		end))
+	elseif ToggleSetters["ViewToggle"] then
+		ToggleSetters["ViewToggle"](false)
+	end
+end)
+
+MakeBtn(TargetTab, "Teleport To Target", "navigation", function()
+	local lRoot = GetRoot(LocalPlayer.Character)
+	local tRoot = GetRoot(GetChar(GetActiveTarget()))
+	if lRoot and tRoot then lRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 3) end
+end)
+
+MakeBtn(TargetTab, "Steal Animation", "sparkles", function()
+	local tgt = GetActiveTarget()
+	local myAnim = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Animate")
+	local tAnim = tgt and tgt.Character and tgt.Character:FindFirstChild("Animate")
+	if myAnim and tAnim then
+		myAnim:ClearAllChildren()
+		for _, ch in ipairs(tAnim:GetChildren()) do ch:Clone().Parent = myAnim end
+		Notify("Anim", "Stolen from " .. tgt.Name, GetIcon("sparkles"))
+	end
+end)
+
+local sitConn: RBXScriptConnection? = nil
+local function RunSit(mode: "HeadSit" | "FaceSit", flag: string, state: boolean)
+	if sitConn then sitConn:Disconnect(); sitConn = nil end
+	local lHum = GetHum(LocalPlayer.Character)
+	if not state then
+		if lHum then lHum.Sit = false end
+		return
+	end
+	local tgt = GetActiveTarget()
+	if not tgt or not lHum then
+		if ToggleSetters[flag] then ToggleSetters[flag](false) end
+		return
+	end
+	lHum.Sit = true
+	sitConn = TrackConn(RunService.Stepped:Connect(function()
+		local tHead = GetChar(tgt) and GetChar(tgt):FindFirstChild("Head") :: BasePart?
+		local lRoot = GetRoot(LocalPlayer.Character)
+		local curHum = GetHum(LocalPlayer.Character)
+		if not (tHead and lRoot and curHum) then return end
+		curHum.Sit = true
+		lRoot.CFrame = (mode == "HeadSit")
+			and (tHead.CFrame * CFrame.new(0, 1, 0.4))
+			or (tHead.CFrame * CFrame.new(0, 0, -1) * CFrame.Angles(0, math.pi, 0))
+		lRoot.Velocity = Vector3.zero
+	end))
+end
+
+MakeToggle(TargetTab, "HeadSit", "headsitlmao", "arrowup", function(s) RunSit("HeadSit", "headsitlmao", s) end)
+MakeToggle(TargetTab, "FaceSit", "facesitlmao", "bot", function(s) RunSit("FaceSit", "facesitlmao", s) end)
+
+-- [FLING TAB]
+SecTitle(FlingTab, "Target Fling", "swords")
+MakeBtn(FlingTab, "Fling Target", "sword", function()
+	local tgt = GetActiveTarget()
+	if tgt then FlingPlayerCore(tgt, false) end
+end)
+
+MakeToggle(FlingTab, "Loop Fling", "LoopFling", "refreshcw", function(s)
+	getgenv().LoopFling = s
+	if s then
+		task.spawn(function()
+			while getgenv().LoopFling do
+				local tgt = GetActiveTarget()
+				if tgt then FlingPlayerCore(tgt, true) end
+				task.wait(0.05)
+			end
+		end)
+	end
+end)
+
+MakeBtn(FlingTab, "NaN Fling", "skull", function()
+	local lRoot = GetRoot(LocalPlayer.Character)
+	local lHum = GetHum(LocalPlayer.Character)
+	local tRoot = GetRoot(GetChar(GetActiveTarget()))
+	if not (lRoot and lHum and tRoot) then return end
+	local savedCF = lRoot.CFrame
+	local savedVel = lRoot.Velocity
+	local savedStand = lHum.PlatformStand
+	local nanV = Vector3.new(0 / 0, 0 / 0, 0 / 0)
+	lHum.PlatformStand = true
+	local c = RunService.Heartbeat:Connect(function()
+		if lRoot.Parent and tRoot.Parent then
+			lRoot.CFrame = tRoot.CFrame
+			lRoot.AssemblyLinearVelocity = nanV
+			lRoot.AssemblyAngularVelocity = nanV
+			pcall(function() lHum:Move(nanV) end)
+			AttachPhysics(lRoot, tRoot)
+		end
+	end)
+	task.delay(1.5, function()
+		if c then c:Disconnect() end
+		if lHum.Parent then lHum.PlatformStand = savedStand end
+		if lRoot.Parent then
+			lRoot.AssemblyLinearVelocity = Vector3.zero
+			lRoot.AssemblyAngularVelocity = Vector3.zero
+			lRoot.CFrame = savedCF
+			lRoot.Velocity = savedVel
+			lRoot.RotVelocity = Vector3.zero
+			AttachPhysics(lRoot, lRoot)
+		end
+	end)
+end)
+
+BindRocket(FlingTab, "Rocket Target", 50, "RocketTgt", "rocket")
+BindRocket(FlingTab, "GODSPEED", 5000, "GodspeedTgt", "zap")
+
+SecTitle(FlingTab, "Mass & Protection", "shield")
+MakeToggle(FlingTab, "Touch Fling", "TouchFling", "flame", function(s)
+	getgenv().hiddenfling = s
+	if not s then return end
+	task.spawn(function()
+		local mult = getgenv().TouchFling or 9999999
+		local flip = 0.1
+		while getgenv().hiddenfling do
+			RunService.Heartbeat:Wait()
+			local root = GetRoot(LocalPlayer.Character)
+			if root then
+				local v = root.Velocity
+				root.Velocity = v * mult + Vector3.new(0, 10000, 0)
+				RunService.RenderStepped:Wait()
+				if root.Parent then root.Velocity = v end
+				RunService.Stepped:Wait()
+				if root.Parent then
+					root.Velocity = v + Vector3.new(0, flip, 0)
+					flip = -flip
+				end
+			end
+		end
+	end)
+end)
+
+MakeToggle(FlingTab, "Fling All", "FlingAllToggle", "users", function(s)
+	getgenv().FlingAll = s
+	if s then
+		task.spawn(function()
+			while getgenv().FlingAll do
+				local rnd = FindPlayer("random")
+				if rnd then FlingPlayerCore(rnd, true) end
+				task.wait(0.1)
+			end
+		end)
+	end
+end)
+
+MakeToggle(FlingTab, "Fling Aura", "FlingAuraToggle", "activity", function(s)
+	getgenv().FlingAura = s
+	if s then
+		task.spawn(function()
+			while getgenv().FlingAura do
+				local myRoot = GetRoot(LocalPlayer.Character)
+				if myRoot then
+					for _, plr in ipairs(Players:GetPlayers()) do
+						if not getgenv().FlingAura then break end
+						if plr ~= LocalPlayer then
+							local tRoot = GetRoot(GetChar(plr))
+							if tRoot and (myRoot.Position - tRoot.Position).Magnitude < 15 then
+								FlingPlayerCore(plr, true)
+								task.wait(0.1)
+							end
+						end
+					end
+				end
+				task.wait(0.05)
+			end
+		end)
+	end
+end)
+
+local afConn: RBXScriptConnection? = nil
+MakeToggle(FlingTab, "Anti-Fling", "AntiFlingToggle", "shieldcheck", function(s)
+	if afConn then afConn:Disconnect(); afConn = nil end
+	if not s then return end
+	local bl: {[Player]: boolean} = {}
+	afConn = TrackConn(RunService.RenderStepped:Connect(function()
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer and plr.Character then
+				local tRoot = GetRoot(plr.Character)
+				if tRoot and tRoot.AssemblyLinearVelocity.Magnitude > 67 then bl[plr] = true end
+				if bl[plr] then
+					for _, p in ipairs(plr.Character:GetDescendants()) do
+						if p:IsA("BasePart") then p.CanCollide = false end
+					end
+				end
+			end
+		end
+	end))
+end)
+
+local avConn: RBXScriptConnection? = nil
+MakeToggle(FlingTab, "Anti-Void", "AntiVoidToggle", "arrowup", function(s)
+	if avConn then avConn:Disconnect(); avConn = nil end
+	if not s then return end
+	avConn = TrackConn(RunService.Heartbeat:Connect(function()
+		local lRoot = GetRoot(LocalPlayer.Character)
+		if lRoot and lRoot.Position.Y < (workspace.FallenPartsDestroyHeight + 10) then
+			lRoot.CFrame = CFrame.new(SpawnPos)
+			lRoot.AssemblyLinearVelocity = Vector3.zero
+			lRoot.AssemblyAngularVelocity = Vector3.zero
+		end
+	end))
+end)
+
+MakeToggle(FlingTab, "Anti Bang", "AntiBangtoggle", "shield", function(s)
+	getgenv().AntiBang = s
+	if not s then return end
+	workspace.FallenPartsDestroyHeight = 0 / 0
+	task.spawn(function()
+		while getgenv().AntiBang do
+			task.wait()
+			local myRoot = GetRoot(LocalPlayer.Character)
+			if myRoot then
+				for _, plr in ipairs(Players:GetPlayers()) do
+					if plr ~= LocalPlayer then
+						local tRoot = GetRoot(GetChar(plr))
+						if tRoot and (myRoot.Position - tRoot.Position).Magnitude <= 2.5 then
+							local back = myRoot.CFrame
+							myRoot.CFrame = CFrame.new(10, -950, 10)
+							task.wait(0.05)
+							if myRoot.Parent and getgenv().AntiBang then myRoot.CFrame = back end
+						end
+					end
+				end
+			end
+		end
+		workspace.FallenPartsDestroyHeight = OriginalFPDH
+	end)
+end)
+
+-- [BINDS TAB]
+SecTitle(BindTab, "Movement Binds", "move")
+BindMovement(BindTab, "Fling Player", Vector3.new(0, 0, 0), true, "sword")
+BindMovement(BindTab, "Fling 2.0", Vector3.new(0, -2.5, 0), true, "swords")
+BindMovement(BindTab, "Platform Fly", Vector3.new(0, -2.8, 0), false, "wind")
+BindMovement(BindTab, "Magic Carpet", Vector3.new(0, -3.1, 0), false, "sparkles")
+BindMovement(BindTab, "Elevator", Vector3.new(0, -2.6, 0), false, "arrowup")
+BindMovement(BindTab, "Anti Jump", Vector3.new(0, 3.5, 0), false, "shield")
+
+SecTitle(BindTab, "Offset Binds", "zap")
+BindOffset(BindTab, "Infinite Jump", Vector3.new(0, -5.75, 0), "arrowup")
+BindOffset(BindTab, "Speed (Slow)", Vector3.new(0, 0.7, 1), "play")
+BindOffset(BindTab, "Speed (Medium)", Vector3.new(0, 0.7, 0.5), "zap")
+BindOffset(BindTab, "Speed (Fast)", Vector3.new(0, 0.7, 0.35), "flame")
+BindOffset(BindTab, "Move Breaker", Vector3.new(0, 0.7, -0.8), "alerttriangle")
+
+-- [ANIMS TAB]
+SecTitle(AnimTab, "Animation Controls", "sparkles")
+MakeBtn(AnimTab, "Fix Animation", "wrench", function()
+	local ev = ReplicatedStorage:FindFirstChild("RemoteEvents") and ReplicatedStorage.RemoteEvents:FindFirstChild("PushEvent")
+	if ev and ev:IsA("RemoteEvent") then pcall(function() ev:FireServer() end) end
+	if typeof(keypress) == "function" and typeof(keyrelease) == "function" then
+		for _ = 1, 5 do keypress("0x46"); task.wait(0.1); keyrelease("0x46") end
+	end
+end)
+MakeBtn(AnimTab, "Free Emotes", "gamepad2", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua"))()
+end)
+
+local Packs = {
+	Pirate = {750781874, 750782770, 750785693, 750783738, 750782230, 750779899, 750780242},
+	Sneaky = {1132473842, 1132477671, 1132510133, 1132494274, 1132489853, 1132461372, 1132469004},
+	Confident = {1069977950, 1069987858, 1070017263, 1070001516, 1069984524, 1069946257, 1069973677},
+	Popstar = {1212900985, 1212900985, 1212980338, 1212980348, 1212954642, 1213044953, 1212900995},
+	Patrol = {1149612882, 1150842221, 1151231493, 1150967949, 1150944216, 1148811837, 1148863382},
+	Cowboy = {1014390418, 1014398616, 1014421541, 1014401683, 1014394726, 1014380606, 1014384571},
+	Princess = {941003647, 941013098, 941028902, 941015281, 941008832, 940996062, 941000007},
+	Zombie = {3489171152, 3489171152, 3489174223, 3489173414, 616161997, 616156119, 616157476},
+}
+for name, ids in pairs(Packs) do
+	MakeBtn(AnimTab, name, "sparkles", function()
+		local char = LocalPlayer.Character
+		local anim = char and char:FindFirstChild("Animate")
+		local hum = GetHum(char)
+		if not (anim and hum) then return end
+		anim.Disabled = true
+		anim.idle.Animation1.AnimationId = "rbxassetid://" .. ids[1]
+		anim.idle.Animation2.AnimationId = "rbxassetid://" .. ids[2]
+		anim.walk.WalkAnim.AnimationId = "rbxassetid://" .. ids[3]
+		anim.run.RunAnim.AnimationId = "rbxassetid://" .. ids[4]
+		anim.jump.JumpAnim.AnimationId = "rbxassetid://" .. ids[5]
+		anim.climb.ClimbAnim.AnimationId = "rbxassetid://" .. ids[6]
+		anim.fall.FallAnim.AnimationId = "rbxassetid://" .. ids[7]
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		anim.Disabled = false
+	end)
+end
+
+-- [MISC TAB]
+SecTitle(MiscTab, "Character", "sliders")
+local spinSpd, spinOn = 50, false
+MakeSlider(MiscTab, "Spin", 0, 250, 50, "refreshcw", function(v) spinSpd = v end)
+MakeToggle(MiscTab, "Spin Toggle", "SpinTgl", "refreshcw", function(s) spinOn = s end)
+TrackConn(RunService.RenderStepped:Connect(function(dt)
+	if spinOn then
+		local r = GetRoot(LocalPlayer.Character)
+		if r then r.CFrame = r.CFrame * CFrame.Angles(0, math.rad(spinSpd * dt * 60), 0) end
+	end
+end))
+
+MakeSlider(MiscTab, "WalkSpeed", 16, 500, 16, "zap", function(v)
+	local h = GetHum(LocalPlayer.Character)
+	if h then h.WalkSpeed = v end
+end)
+MakeSlider(MiscTab, "JumpPower", 50, 500, 50, "arrowup", function(v)
+	local h = GetHum(LocalPlayer.Character)
+	if h then h.UseJumpPower = true; h.JumpPower = v end
+end)
+MakeSlider(MiscTab, "FOV", 70, 120, 70, "eye", function(v) Camera.FieldOfView = v end)
+
+local noclip = false
+MakeToggle(MiscTab, "Noclip", "NoclipTgl", "ghost", function(s) noclip = s end)
+TrackConn(RunService.Stepped:Connect(function()
+	if noclip and LocalPlayer.Character then
+		for _, p in ipairs(LocalPlayer.Character:GetDescendants()) do
+			if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then p.CanCollide = false end
+		end
+	end
+end))
+
+local fakeLag = false
+MakeToggle(MiscTab, "Fake Lag", "FakeLagTgl", "clock", function(s)
+	fakeLag = s
+	if not s then return end
+	task.spawn(function()
+		while fakeLag do
+			local r = GetRoot(LocalPlayer.Character)
+			if r then
+				r.Anchored = true
+				task.wait(0.35)
+				if r.Parent then r.Anchored = false end
+			end
+			task.wait(0.08)
+		end
+	end)
+end)
+
+SecTitle(MiscTab, "Tools & Server", "server")
+MakeBtn(MiscTab, "Fly (Mobile)", "wind", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt"))()
+end)
+MakeBtn(MiscTab, "All-Emote", "sparkles", function()
+	loadstring(game:HttpGet("https://yarhm.goteamst.com/scr?channel=afem", false))()
+end)
+MakeBtn(MiscTab, "Click Fling", "sword", function()
+	local bp = LocalPlayer:FindFirstChild("Backpack")
+	if not bp then return end
+	if bp:FindFirstChild("ClickFling") then bp.ClickFling:Destroy() end
+	local tool = Instance.new("Tool")
+	tool.Name = "ClickFling"
+	tool.RequiresHandle = false
+	tool.TextureId = GetIcon("sword")
+	tool.Parent = bp
+	tool.Activated:Connect(function()
+		local mouse = LocalPlayer:GetMouse()
+		local best: Player? = nil
+		local bestD = math.huge
+		local mVec = Vector2.new(mouse.X, mouse.Y)
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer then
+				local r = GetRoot(GetChar(plr))
+				local h = GetHum(GetChar(plr))
+				if r and h and h.Health > 0 then
+					local sp, vis = Camera:WorldToViewportPoint(r.Position)
+					if vis then
+						local d = (Vector2.new(sp.X, sp.Y) - mVec).Magnitude
+						if d < bestD then bestD = d; best = plr end
+					end
+				end
+			end
+		end
+		if best then FlingPlayerCore(best, true) end
+	end)
+end)
+
+local afkHooked = false
+MakeBtn(MiscTab, "Anti-AFK", "shieldcheck", function()
+	if afkHooked then return end
+	afkHooked = true
+	TrackConn(LocalPlayer.Idled:Connect(function()
+		VirtualUser:CaptureController()
+		VirtualUser:ClickButton2(Vector2.zero)
+	end))
+end)
+
+MakeBtn(MiscTab, "Reset (Keep Pos)", "refreshcw", function()
+	local char = LocalPlayer.Character
+	local hum = GetHum(char)
+	local root = GetRoot(char)
+	local cf = root and root.CFrame
+	if hum then hum.Health = 0 end
+	if cf then
+		local nc = LocalPlayer.CharacterAdded:Wait()
+		local nr = nc:WaitForChild("HumanoidRootPart", 5) :: BasePart?
+		if nr then nr.CFrame = cf end
+	end
+end)
+
+MakeBtn(MiscTab, "Rejoin", "refreshcw", function()
+	TeleportService:Teleport(game.PlaceId, LocalPlayer)
+end)
+
+MakeBtn(MiscTab, "Server Hop", "server", function()
+	local list = {}
+	local ok, data = pcall(function()
+		return HttpService:JSONDecode(game:HttpGetAsync("https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&cursor="))
+	end)
+	if ok and data and data.data then
+		for _, s in ipairs(data.data) do
+			if s.playing < s.maxPlayers and s.id ~= game.JobId then table.insert(list, s.id) end
+		end
+	end
+	if #list > 0 then
+		TeleportService:TeleportToPlaceInstance(game.PlaceId, list[math.random(1, #list)], LocalPlayer)
+	end
+end)
+
+MakeBtn(MiscTab, "RTX / Shader", "sparkles", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/randomstring0/pshade-ultimate/refs/heads/main/src/cd.lua"))()
+end)
+MakeBtn(MiscTab, "Infinite Yield", "bot", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"))()
+end)
+MakeBtn(MiscTab, "R3X", "wrench", function()
+	loadstring(game:HttpGet("https://rbxassetid.com"))()
+end)
+MakeBtn(MiscTab, "Visual Menu", "eye", function()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/GLAMOHGA/fling/refs/heads/main/visual.md"))()
+end)
+
+if setclipboard then
+	pcall(function() setclipboard("https://discord.gg/xGucmFjGVD") end)
+end
+Notify("MC:CRAFT HUB", "Styled UI + Icons ready!", GetIcon("crown"))
