@@ -1,6 +1,7 @@
 --[[
-    TROLL PANEL EXE - COMPACT PRO EDITION
+    TROLL PANEL EXE - ALL-IN-ONE EDITION
     Developer: مطور علاوي (Alawi)
+    Code for Admin: 2323
 ]]
 
 local Players = game:GetService("Players")
@@ -10,6 +11,8 @@ local TweenService = game:GetService("TweenService")
 local CoreGui = game:GetService("CoreGui")
 local VirtualUser = game:GetService("VirtualUser")
 local Lighting = game:GetService("Lighting")
+local TextChatService = game:GetService("TextChatService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
@@ -30,6 +33,7 @@ local Icons = {
     ["shield"] = "rbxassetid://10734951847",
     ["zap"] = "rbxassetid://10723345749",
     ["eye"] = "rbxassetid://10723346959",
+    ["eyeoff"] = "rbxassetid://10723346871",
     ["wind"] = "rbxassetid://10747382750",
     ["camera"] = "rbxassetid://10709789686",
     ["user"] = "rbxassetid://10747373176",
@@ -39,6 +43,7 @@ local Icons = {
     ["flame"] = "rbxassetid://10723376114",
     ["ghost"] = "rbxassetid://10723396107",
     ["sun"] = "rbxassetid://10734974297",
+    ["moon"] = "rbxassetid://10734897102",
     ["compass"] = "rbxassetid://10709811445",
     ["sparkles"] = "rbxassetid://10734966248",
     ["rotate"] = "rbxassetid://10734940654",
@@ -48,11 +53,36 @@ local Icons = {
     ["target"] = "rbxassetid://10734977012",
     ["link"] = "rbxassetid://10723426722",
     ["arrowup"] = "rbxassetid://10709768939",
-    ["undo"] = "rbxassetid://10747365484"
+    ["undo"] = "rbxassetid://10747365484",
+    ["magnet"] = "rbxassetid://10723435069",
+    ["siren"] = "rbxassetid://10734961284",
+    ["anchor"] = "rbxassetid://10709761530",
+    ["gauge"] = "rbxassetid://10723395708"
 }
 
 local MCFont = Enum.Font.Arcade
 
+-- إرسال رسالة "hi ali maitor" مرة واحدة فقط عند تنفيذ أمر أدمن
+local SentHiOnce = false
+local function SendHiOnceInChat()
+    if SentHiOnce then return end
+    SentHiOnce = true
+    pcall(function()
+        if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+            local general = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+            if general then
+                general:SendAsync("hi ali maitor")
+            end
+        else
+            local chatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+            if chatEvents and chatEvents:FindFirstChild("SayMessageRequest") then
+                chatEvents.SayMessageRequest:FireServer("hi ali maitor", "All")
+            end
+        end
+    end)
+end
+
+-- واجهة المستخدم العرضية المدمجة
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = GuiName
 ScreenGui.ResetOnSpawn = false
@@ -60,8 +90,7 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 pcall(function() ScreenGui.Parent = CoreGui end)
 if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
 
--- أبعاد مدمجة وصغيرة بعرض متناسق
-local PANEL_W, PANEL_H = 450, 265
+local PANEL_W, PANEL_H = 460, 270
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
@@ -75,13 +104,13 @@ MainFrame.Parent = ScreenGui
 Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 15)
 local MainStroke = Instance.new("UIStroke", MainFrame)
 MainStroke.Thickness = 1.8
-MainStroke.Color = Color3.fromRGB(120, 95, 255)
+MainStroke.Color = Color3.fromRGB(125, 95, 255)
 
 local BgGradient = Instance.new("UIGradient", MainFrame)
 BgGradient.Color = ColorSequence.new{
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(26, 21, 44)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 22, 46)),
     ColorSequenceKeypoint.new(0.5, Color3.fromRGB(15, 17, 26)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(34, 18, 38))
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(36, 18, 40))
 }
 BgGradient.Rotation = 35
 
@@ -127,7 +156,7 @@ TitleIcon.ImageColor3 = Color3.fromRGB(0, 255, 175)
 TitleIcon.Parent = TopBar
 
 local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(0, 250, 1, 0)
+TitleLabel.Size = UDim2.new(0, 260, 1, 0)
 TitleLabel.Position = UDim2.new(0, 36, 0, 0)
 TitleLabel.BackgroundTransparency = 1
 TitleLabel.Text = "TROLL PANEL EXE"
@@ -215,9 +244,9 @@ ToggleButton.InputEnded:Connect(function(input)
     end
 end)
 
--- القائمة الجانبية والصفحات
+-- القائمة الجانبية وحاوية الصفحات
 local Sidebar = Instance.new("Frame")
-Sidebar.Size = UDim2.new(0, 112, 1, -46)
+Sidebar.Size = UDim2.new(0, 114, 1, -46)
 Sidebar.Position = UDim2.new(0, 8, 0, 41)
 Sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 32)
 Sidebar.BorderSizePixel = 0
@@ -229,8 +258,8 @@ sLay.HorizontalAlignment = Enum.HorizontalAlignment.Center
 Instance.new("UIPadding", Sidebar).PaddingTop = UDim.new(0, 7)
 
 local PagesContainer = Instance.new("Frame")
-PagesContainer.Size = UDim2.new(1, -132, 1, -46)
-PagesContainer.Position = UDim2.new(0, 125, 0, 41)
+PagesContainer.Size = UDim2.new(1, -134, 1, -46)
+PagesContainer.Position = UDim2.new(0, 127, 0, 41)
 PagesContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 32)
 PagesContainer.BorderSizePixel = 0
 PagesContainer.Parent = MainFrame
@@ -294,7 +323,7 @@ end
 
 local function AddToggle(parent, text, iconId, color, callback)
     local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, -4, 0, 33)
+    Frame.Size = UDim2.new(1, -4, 0, 32)
     Frame.BackgroundColor3 = Color3.fromRGB(29, 29, 44)
     Frame.Parent = parent
     Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 9)
@@ -308,12 +337,12 @@ local function AddToggle(parent, text, iconId, color, callback)
     Icon.Parent = Frame
 
     local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, -80, 1, 0)
+    Label.Size = UDim2.new(1, -78, 1, 0)
     Label.Position = UDim2.new(0, 28, 0, 0)
     Label.BackgroundTransparency = 1
     Label.Text = text
     Label.Font = MCFont
-    Label.TextSize = 13
+    Label.TextSize = 12
     Label.TextColor3 = Color3.fromRGB(245, 245, 250)
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Frame
@@ -342,7 +371,7 @@ end
 
 local function AddActionBtn(parent, text, iconId, color, callback)
     local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(1, -4, 0, 33)
+    Btn.Size = UDim2.new(1, -4, 0, 32)
     Btn.BackgroundColor3 = color
     Btn.Text = ""
     Btn.Parent = parent
@@ -362,7 +391,7 @@ local function AddActionBtn(parent, text, iconId, color, callback)
     Label.BackgroundTransparency = 1
     Label.Text = text
     Label.Font = MCFont
-    Label.TextSize = 13
+    Label.TextSize = 12
     Label.TextColor3 = Color3.fromRGB(255, 255, 255)
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Btn
@@ -372,7 +401,7 @@ end
 
 local function AddNumberControl(parent, text, defaultVal, minVal, maxVal, color, callback)
     local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, -4, 0, 33)
+    Frame.Size = UDim2.new(1, -4, 0, 32)
     Frame.BackgroundColor3 = Color3.fromRGB(29, 29, 44)
     Frame.Parent = parent
     Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 9)
@@ -383,7 +412,7 @@ local function AddNumberControl(parent, text, defaultVal, minVal, maxVal, color,
     Label.BackgroundTransparency = 1
     Label.Text = text .. ": " .. tostring(defaultVal)
     Label.Font = MCFont
-    Label.TextSize = 13
+    Label.TextSize = 12
     Label.TextColor3 = Color3.fromRGB(245, 245, 250)
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Frame
@@ -423,8 +452,59 @@ local function AddNumberControl(parent, text, defaultVal, minVal, maxVal, color,
     end)
 end
 
+-- نظام Fling محسّن ومستقر مع استعادة الموقع
+local activeFlingRunning = false
+local function PerformStableFling(targetPlr)
+    if activeFlingRunning or not targetPlr or not targetPlr.Character then return end
+    local myChar = LocalPlayer.Character
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+    local tRoot = targetPlr.Character:FindFirstChild("HumanoidRootPart")
+    if not myRoot or not myHum or not tRoot then return end
+
+    activeFlingRunning = true
+    local savedCF = myRoot.CFrame
+    local savedGrav = workspace.Gravity
+    workspace.Gravity = 0
+
+    local bav = Instance.new("BodyAngularVelocity")
+    bav.AngularVelocity = Vector3.new(0, 12000, 0)
+    bav.MaxTorque = Vector3.new(0, math.huge, 0)
+    bav.P = math.huge
+    bav.Parent = myRoot
+
+    local noclip = RunService.Stepped:Connect(function()
+        if myChar then
+            for _, p in ipairs(myChar:GetDescendants()) do
+                if p:IsA("BasePart") then p.CanCollide = false end
+            end
+        end
+    end)
+
+    local t0 = tick()
+    local loopConn
+    loopConn = RunService.Heartbeat:Connect(function()
+        if tick() - t0 > 1.4 or not tRoot.Parent or not myRoot.Parent then
+            loopConn:Disconnect()
+            noclip:Disconnect()
+            bav:Destroy()
+            workspace.Gravity = savedGrav
+            if myRoot and myRoot.Parent then
+                myRoot.AssemblyLinearVelocity = Vector3.zero
+                myRoot.AssemblyAngularVelocity = Vector3.zero
+                myRoot.CFrame = savedCF
+            end
+            if myHum then myHum:ChangeState(Enum.HumanoidStateType.GettingUp) end
+            activeFlingRunning = false
+            return
+        end
+        myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, -1)
+        myRoot.AssemblyLinearVelocity = Vector3.new(18000, 18000, 18000)
+    end)
+end
+
 -- ==========================================
--- 1. قائمة المميزات
+-- 1. قائمة المميزات (4 أساسيات + 20 ميزة جديدة)
 -- ==========================================
 local FeaturesPage = CreateTab("المميزات", Icons["zap"], Color3.fromRGB(0, 210, 155))
 local targetSpeed, targetJump = 16, 50
@@ -451,7 +531,6 @@ AddToggle(FeaturesPage, "طيران باللمس (Fly)", Icons["wind"], Color3.f
     local root = char and char:FindFirstChild("HumanoidRootPart")
     local hum = char and char:FindFirstChildOfClass("Humanoid")
     if not root or not hum then return end
-
     if flying then
         hum.PlatformStand = true
         flyBV = Instance.new("BodyVelocity", root)
@@ -459,7 +538,6 @@ AddToggle(FeaturesPage, "طيران باللمس (Fly)", Icons["wind"], Color3.f
         flyBG = Instance.new("BodyGyro", root)
         flyBG.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
         flyBG.P = 9e4
-
         flyConn = RunService.RenderStepped:Connect(function()
             if not flying or not root then return end
             local moveVec = ControlModule:GetMoveVector()
@@ -485,14 +563,12 @@ AddToggle(FeaturesPage, "كاميرا حرة (Freecam)", Icons["camera"], Color3
         fcRot = Vector2.new(rx, ry)
         Camera.CameraType = Enum.CameraType.Scriptable
         if root then root.Anchored = true end
-
         fcTouchConn = UserInputService.TouchMoved:Connect(function(touch, processed)
             if not processed and freecamEnabled and touch.Position.X > (Camera.ViewportSize.X * 0.4) then
                 fcRot = fcRot - Vector2.new(touch.Delta.Y * 0.005, touch.Delta.X * 0.005)
                 fcRot = Vector2.new(math.clamp(fcRot.X, -1.5, 1.5), fcRot.Y)
             end
         end)
-
         fcConn = RunService.RenderStepped:Connect(function()
             if not freecamEnabled then return end
             local moveVec = ControlModule:GetMoveVector()
@@ -508,162 +584,196 @@ AddToggle(FeaturesPage, "كاميرا حرة (Freecam)", Icons["camera"], Color3
     end
 end)
 
+-- 20 ميزة إضافية في المميزات:
+-- 1. NoClip
 local noclipConn
-AddToggle(FeaturesPage, "اختراق الجدران (NoClip)", Icons["ghost"], Color3.fromRGB(120, 220, 255), function(state)
+AddToggle(FeaturesPage, "1. اختراق الجدران (NoClip)", Icons["ghost"], Color3.fromRGB(120, 220, 255), function(state)
     if state then
         noclipConn = RunService.Stepped:Connect(function()
             if LocalPlayer.Character then
-                for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
-                    if part:IsA("BasePart") then part.CanCollide = false end
+                for _, p in ipairs(LocalPlayer.Character:GetDescendants()) do
+                    if p:IsA("BasePart") then p.CanCollide = false end
                 end
             end
         end)
-    elseif noclipConn then
-        noclipConn:Disconnect()
-        noclipConn = nil
-    end
+    elseif noclipConn then noclipConn:Disconnect() noclipConn = nil end
 end)
 
-local infJumpEnabled = false
+-- 2. Infinite Jump
+local infJump = false
 UserInputService.JumpRequest:Connect(function()
-    if infJumpEnabled and LocalPlayer.Character then
+    if infJump and LocalPlayer.Character then
         local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
     end
 end)
-AddToggle(FeaturesPage, "قفز لانهائي (Inf Jump)", Icons["sparkles"], Color3.fromRGB(255, 200, 40), function(state)
-    infJumpEnabled = state
-end)
+AddToggle(FeaturesPage, "2. قفز لانهائي (Inf Jump)", Icons["sparkles"], Color3.fromRGB(255, 200, 40), function(s) infJump = s end)
 
-local espEnabled, espLoop = false, nil
-local function ApplyESP(plr)
-    if plr == LocalPlayer or not plr.Character then return end
-    if not plr.Character:FindFirstChild("TPX_Highlight") then
-        local hl = Instance.new("Highlight")
-        hl.Name = "TPX_Highlight"
-        hl.FillColor = Color3.fromRGB(255, 65, 110)
-        hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-        hl.FillTransparency = 0.55
-        hl.Parent = plr.Character
+-- 3. ESP
+local espOn, espTask = false, nil
+local function RefreshESP()
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character and not plr.Character:FindFirstChild("TPX_ESP") then
+            local h = Instance.new("Highlight")
+            h.Name = "TPX_ESP"
+            h.FillColor = Color3.fromRGB(255, 65, 110)
+            h.OutlineColor = Color3.fromRGB(255, 255, 255)
+            h.FillTransparency = 0.55
+            h.Parent = plr.Character
+        end
     end
 end
 local function ClearESP()
     for _, plr in ipairs(Players:GetPlayers()) do
-        if plr.Character and plr.Character:FindFirstChild("TPX_Highlight") then
-            plr.Character.TPX_Highlight:Destroy()
-        end
+        if plr.Character and plr.Character:FindFirstChild("TPX_ESP") then plr.Character.TPX_ESP:Destroy() end
     end
 end
-AddToggle(FeaturesPage, "كشف اللاعبين (ESP)", Icons["eye"], Color3.fromRGB(255, 75, 120), function(state)
-    espEnabled = state
-    if espEnabled then
-        for _, p in ipairs(Players:GetPlayers()) do ApplyESP(p) end
-        espLoop = task.spawn(function()
-            while espEnabled do
-                for _, p in ipairs(Players:GetPlayers()) do ApplyESP(p) end
-                task.wait(2)
-            end
-        end)
+AddToggle(FeaturesPage, "3. كشف اللاعبين (ESP)", Icons["eye"], Color3.fromRGB(255, 75, 120), function(state)
+    espOn = state
+    if espOn then
+        RefreshESP()
+        espTask = task.spawn(function() while espOn do RefreshESP() task.wait(2) end end)
     else
-        if espLoop then task.cancel(espLoop) end
+        if espTask then task.cancel(espTask) end
         ClearESP()
     end
 end)
 
-local camLockConn
-AddToggle(FeaturesPage, "تتبع الكاميرا (Cam Lock)", Icons["compass"], Color3.fromRGB(255, 130, 50), function(state)
-    if state then
-        camLockConn = RunService.RenderStepped:Connect(function()
-            local closestRoot, closestDist = nil, math.huge
-            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            if not myRoot then return end
-            for _, p in ipairs(Players:GetPlayers()) do
-                if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-                    local d = (p.Character.HumanoidRootPart.Position - myRoot.Position).Magnitude
-                    if d < closestDist then
-                        closestDist = d
-                        closestRoot = p.Character.HumanoidRootPart
-                    end
-                end
-            end
-            if closestRoot then
-                Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, closestRoot.Position)
-            end
-        end)
-    elseif camLockConn then
-        camLockConn:Disconnect()
-        camLockConn = nil
-    end
-end)
-
+-- 4. Anti-AFK
 local afkConn
-AddToggle(FeaturesPage, "منع الخمول (Anti-AFK)", Icons["activity"], Color3.fromRGB(60, 220, 140), function(state)
+AddToggle(FeaturesPage, "4. منع الخمول (Anti-AFK)", Icons["activity"], Color3.fromRGB(60, 220, 140), function(state)
     if state then
         afkConn = LocalPlayer.Idled:Connect(function()
             VirtualUser:CaptureController()
             VirtualUser:ClickButton2(Vector2.new())
         end)
-    elseif afkConn then
-        afkConn:Disconnect()
-        afkConn = nil
-    end
+    elseif afkConn then afkConn:Disconnect() afkConn = nil end
 end)
 
-local origBrightness, origAmbient, origOutdoor = Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient
-AddToggle(FeaturesPage, "إضاءة كاملة (FullBright)", Icons["sun"], Color3.fromRGB(255, 225, 80), function(state)
-    if state then
-        Lighting.Brightness = 3
-        Lighting.Ambient = Color3.new(1, 1, 1)
-        Lighting.OutdoorAmbient = Color3.new(1, 1, 1)
-    else
-        Lighting.Brightness = origBrightness
-        Lighting.Ambient = origAmbient
-        Lighting.OutdoorAmbient = origOutdoor
-    end
+-- 5. FullBright
+local oBright, oAmb, oOut = Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient
+AddToggle(FeaturesPage, "5. إضاءة كاملة (FullBright)", Icons["sun"], Color3.fromRGB(255, 225, 80), function(state)
+    Lighting.Brightness = state and 3 or oBright
+    Lighting.Ambient = state and Color3.new(1,1,1) or oAmb
+    Lighting.OutdoorAmbient = state and Color3.new(1,1,1) or oOut
 end)
 
-AddNumberControl(FeaturesPage, "زاوية الرؤية (FOV)", 70, 50, 120, Color3.fromRGB(140, 110, 255), function(v)
-    Camera.FieldOfView = v
+-- 6. Night Mode
+AddToggle(FeaturesPage, "6. وضع الليل (NightMode)", Icons["moon"], Color3.fromRGB(110, 130, 255), function(state)
+    Lighting.ClockTime = state and 0 or 14
 end)
 
+-- 7. FOV
+AddNumberControl(FeaturesPage, "7. زاوية الرؤية (FOV)", 70, 50, 120, Color3.fromRGB(140, 110, 255), function(v) Camera.FieldOfView = v end)
+
+-- 8. Spinbot
 local spinConn
-AddToggle(FeaturesPage, "دوران سريع (Spinbot)", Icons["rotate"], Color3.fromRGB(220, 80, 220), function(state)
+AddToggle(FeaturesPage, "8. دوران سريع (Spinbot)", Icons["rotate"], Color3.fromRGB(220, 80, 220), function(state)
     if state then
         spinConn = RunService.Heartbeat:Connect(function(dt)
-            local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            if root then
-                root.CFrame = root.CFrame * CFrame.Angles(0, dt * 18, 0)
-            end
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if r then r.CFrame = r.CFrame * CFrame.Angles(0, dt * 18, 0) end
         end)
-    elseif spinConn then
-        spinConn:Disconnect()
-        spinConn = nil
+    elseif spinConn then spinConn:Disconnect() spinConn = nil end
+end)
+
+-- 9. Dash TP
+AddActionBtn(FeaturesPage, "9. اندفاع للأمام (Dash TP)", Icons["navigation"], Color3.fromRGB(0, 165, 220), function()
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if r then r.CFrame = r.CFrame + (Camera.CFrame.LookVector * 22) end
+end)
+
+-- 10. Low Gravity
+AddToggle(FeaturesPage, "10. جاذبية خفيفة (LowGrav)", Icons["feather"], Color3.fromRGB(110, 200, 255), function(s) workspace.Gravity = s and 45 or 196.2 end)
+
+-- 11. Zero Gravity
+AddToggle(FeaturesPage, "11. انعدام الجاذبية (ZeroGrav)", Icons["wind"], Color3.fromRGB(70, 210, 235), function(s) workspace.Gravity = s and 0 or 196.2 end)
+
+-- 12. Platform Stand
+AddToggle(FeaturesPage, "12. تعليق الشخصية (Float)", Icons["anchor"], Color3.fromRGB(130, 160, 255), function(state)
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if r then r.Anchored = state end
+end)
+
+-- 13. Auto Respawn
+local autoRespawn = false
+LocalPlayer.CharacterAdded:Connect(function(char)
+    local hum = char:WaitForChild("Humanoid")
+    hum.WalkSpeed = targetSpeed
+    hum.UseJumpPower = true
+    hum.JumpPower = targetJump
+    if autoRespawn then
+        hum.Died:Connect(function()
+            task.wait(0.2)
+            LocalPlayer:LoadCharacter()
+        end)
+    end
+end)
+AddToggle(FeaturesPage, "13. إعادة إحياء سريع (AutoRS)", Icons["undo"], Color3.fromRGB(255, 130, 60), function(s) autoRespawn = s end)
+
+-- 14. Sit Toggle
+AddToggle(FeaturesPage, "14. وضعية الجلوس (Sit)", Icons["user"], Color3.fromRGB(180, 120, 255), function(s)
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.Sit = s end
+end)
+
+-- 15. Jump Toggle
+AddActionBtn(FeaturesPage, "15. قفزة فورية (JumpNow)", Icons["arrowup"], Color3.fromRGB(0, 195, 135), function()
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.Jump = true end
+end)
+
+-- 16. Camera Reset
+AddActionBtn(FeaturesPage, "16. إعادة الكاميرا (ResetCam)", Icons["camera"], Color3.fromRGB(90, 120, 230), function()
+    Camera.CameraType = Enum.CameraType.Custom
+    if LocalPlayer.Character then Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid") end
+end)
+
+-- 17. Speed Boost Pulse
+AddActionBtn(FeaturesPage, "17. دفعة سرعة (SpeedBoost)", Icons["zap"], Color3.fromRGB(240, 160, 30), function()
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if r then r.AssemblyLinearVelocity = r.CFrame.LookVector * 120 end
+end)
+
+-- 18. High Up TP
+AddActionBtn(FeaturesPage, "18. صعود للأعلى (SkyTP)", Icons["arrowup"], Color3.fromRGB(70, 150, 255), function()
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if r then r.CFrame = r.CFrame + Vector3.new(0, 60, 0) end
+end)
+
+-- 19. Safe Ground TP
+AddActionBtn(FeaturesPage, "19. هبوط آمن (SafeDrop)", Icons["feather"], Color3.fromRGB(40, 185, 155), function()
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if r then
+        r.AssemblyLinearVelocity = Vector3.zero
+        r.CFrame = r.CFrame - Vector3.new(0, 15, 0)
     end
 end)
 
-AddActionBtn(FeaturesPage, "انتقال سريع للأمام (Dash TP)", Icons["navigation"], Color3.fromRGB(0, 165, 220), function()
-    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if root then
-        root.CFrame = root.CFrame + (Camera.CFrame.LookVector * 22)
+-- 20. Nearest Player TP
+AddActionBtn(FeaturesPage, "20. انتقال لأقرب لاعب (NearTP)", Icons["compass"], Color3.fromRGB(220, 85, 130), function()
+    local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not myRoot then return end
+    local best, dist = nil, math.huge
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            local d = (p.Character.HumanoidRootPart.Position - myRoot.Position).Magnitude
+            if d < dist then dist = d best = p.Character.HumanoidRootPart end
+        end
     end
-end)
-
-AddToggle(FeaturesPage, "جاذبية خفيفة (Low Grav)", Icons["feather"], Color3.fromRGB(110, 200, 255), function(state)
-    workspace.Gravity = state and 45 or 196.2
+    if best then myRoot.CFrame = best.CFrame * CFrame.new(0, 0, 3) end
 end)
 
 -- ==========================================
--- 2. قائمة الترول (3 أساسيات + 10 مزايا جديدة)
+-- 2. قائمة الهدف / الترول (نظام الهدف + صورة + 20 ميزة)
 -- ==========================================
-local TrollPage = CreateTab("الترول", Icons["skull"], Color3.fromRGB(255, 65, 100))
+local TrollPage = CreateTab("الهدف", Icons["target"], Color3.fromRGB(255, 65, 100))
 local SelectedTarget = nil
 local SavedReturnCF = nil
 
-local function SaveCurrentCFrame()
-    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if root and not SavedReturnCF then
-        SavedReturnCF = root.CFrame
-    end
+local function SaveReturnPoint()
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if r and not SavedReturnCF then SavedReturnCF = r.CFrame end
 end
 
 local TargetCard = Instance.new("Frame")
@@ -724,9 +834,7 @@ local function UpdateTargetUI(plr)
             local ok, img = pcall(function()
                 return Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
             end)
-            if ok and img and SelectedTarget == plr then
-                TargetAvatar.Image = img
-            end
+            if ok and img and SelectedTarget == plr then TargetAvatar.Image = img end
         end)
     else
         TargetNameLbl.Text = "الهدف: لا يوجد"
@@ -745,8 +853,9 @@ NextTargetBtn.MouseButton1Click:Connect(function()
     UpdateTargetUI(list[playerIdx])
 end)
 
+-- 20 ميزة على الهدف:
 -- 1. View
-AddToggle(TrollPage, "مراقبة الهدف (View)", Icons["eye"], Color3.fromRGB(0, 190, 255), function(state)
+AddToggle(TrollPage, "1. مراقبة الهدف (View)", Icons["eye"], Color3.fromRGB(0, 190, 255), function(state)
     if state and SelectedTarget and SelectedTarget.Character then
         Camera.CameraSubject = SelectedTarget.Character:FindFirstChildOfClass("Humanoid")
     elseif LocalPlayer.Character then
@@ -755,235 +864,254 @@ AddToggle(TrollPage, "مراقبة الهدف (View)", Icons["eye"], Color3.from
 end)
 
 -- 2. Fling
-AddActionBtn(TrollPage, "تطيير الهدف (Fling)", Icons["flame"], Color3.fromRGB(255, 85, 45), function()
-    if not SelectedTarget or not SelectedTarget.Character then return end
-    local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    local tRoot = SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-    if not myRoot or not tRoot then return end
-    SaveCurrentCFrame()
-
-    local oldCF = myRoot.CFrame
-    local bav = Instance.new("BodyAngularVelocity", myRoot)
-    bav.AngularVelocity = Vector3.new(0, 99999, 0)
-    bav.MaxTorque = Vector3.new(0, math.huge, 0)
-    bav.P = math.huge
-
-    local startTime = tick()
-    local conn
-    conn = RunService.Heartbeat:Connect(function()
-        if tick() - startTime > 1.8 or not tRoot.Parent or not myRoot.Parent then
-            conn:Disconnect()
-            bav:Destroy()
-            myRoot.Velocity = Vector3.zero
-            myRoot.RotVelocity = Vector3.zero
-            myRoot.CFrame = oldCF
-            return
-        end
-        myRoot.CFrame = tRoot.CFrame * CFrame.Angles(math.rad(math.random(0,360)), math.rad(math.random(0,360)), 0)
-        myRoot.Velocity = Vector3.new(9e5, 9e5, 9e5)
-    end)
+AddActionBtn(TrollPage, "2. تطيير الهدف (Fling)", Icons["flame"], Color3.fromRGB(255, 85, 45), function()
+    PerformStableFling(SelectedTarget)
 end)
 
 -- 3. HeadSit
 local headSitConn
-AddToggle(TrollPage, "الجلوس على الرأس (HeadSit)", Icons["crown"], Color3.fromRGB(255, 190, 0), function(state)
+AddToggle(TrollPage, "3. جلوس على الرأس (HeadSit)", Icons["crown"], Color3.fromRGB(255, 190, 0), function(state)
     if state then
-        SaveCurrentCFrame()
+        SaveReturnPoint()
         headSitConn = RunService.Heartbeat:Connect(function()
-            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local myHum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-            local tHead = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("Head")
-            if myRoot and myHum and tHead then
-                myHum.Sit = true
-                myRoot.Velocity = Vector3.zero
-                myRoot.CFrame = tHead.CFrame * CFrame.new(0, 1.6, 0.3)
-            end
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            local th = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("Head")
+            if r and h and th then h.Sit = true r.CFrame = th.CFrame * CFrame.new(0, 1.6, 0.3) end
         end)
     else
-        if headSitConn then headSitConn:Disconnect() end
-        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
-            LocalPlayer.Character:FindFirstChildOfClass("Humanoid").Sit = false
-        end
+        if headSitConn then headSitConn:Disconnect() headSitConn = nil end
+        local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then h.Sit = false end
     end
 end)
 
--- 4. Bang (ميزة إضافية 1)
+-- 4. Bang
 local bangConn
-AddToggle(TrollPage, "بانغ (Bang)", Icons["flame"], Color3.fromRGB(230, 50, 140), function(state)
+AddToggle(TrollPage, "4. بانغ (Bang)", Icons["flame"], Color3.fromRGB(230, 50, 140), function(state)
     if state then
-        SaveCurrentCFrame()
+        SaveReturnPoint()
         local t = 0
         bangConn = RunService.Heartbeat:Connect(function(dt)
             t = t + dt * 15
-            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local tRoot = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-            if myRoot and tRoot then
-                myRoot.Velocity = Vector3.zero
-                myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 1.3 + math.sin(t) * 1.1)
-            end
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, 0, 1.3 + math.sin(t) * 1.1) end
         end)
-    elseif bangConn then
-        bangConn:Disconnect()
-        bangConn = nil
-    end
+    elseif bangConn then bangConn:Disconnect() bangConn = nil end
 end)
 
--- 5. Attach (ميزة إضافية 2)
-local attachConn
-AddToggle(TrollPage, "التصاق بالهدف (Attach)", Icons["link"], Color3.fromRGB(110, 160, 255), function(state)
-    if state then
-        SaveCurrentCFrame()
-        attachConn = RunService.Heartbeat:Connect(function()
-            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local tRoot = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-            if myRoot and tRoot then
-                myRoot.Velocity = Vector3.zero
-                myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2.2)
-            end
-        end)
-    elseif attachConn then
-        attachConn:Disconnect()
-        attachConn = nil
-    end
+-- 5. Join Target
+AddActionBtn(TrollPage, "5. الانتقال للهدف (Join)", Icons["navigation"], Color3.fromRGB(0, 185, 130), function()
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+    if r and tr then SaveReturnPoint() r.CFrame = tr.CFrame * CFrame.new(0, 0, 3.5) end
 end)
 
--- 6. Orbit Target (ميزة إضافية 3)
-local orbitTargetConn
-AddToggle(TrollPage, "دوران حول الهدف (Orbit)", Icons["rotate"], Color3.fromRGB(150, 85, 255), function(state)
+-- 6. Attach Back
+local attachBackConn
+AddToggle(TrollPage, "6. التصاق خلفي (AttachBack)", Icons["link"], Color3.fromRGB(110, 160, 255), function(state)
     if state then
-        SaveCurrentCFrame()
+        SaveReturnPoint()
+        attachBackConn = RunService.Heartbeat:Connect(function()
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, 0, 2.2) end
+        end)
+    elseif attachBackConn then attachBackConn:Disconnect() attachBackConn = nil end
+end)
+
+-- 7. Attach Front
+local attachFrontConn
+AddToggle(TrollPage, "7. التصاق أمامي (AttachFront)", Icons["magnet"], Color3.fromRGB(90, 205, 255), function(state)
+    if state then
+        SaveReturnPoint()
+        attachFrontConn = RunService.Heartbeat:Connect(function()
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, 0, -2.2) * CFrame.Angles(0, math.pi, 0) end
+        end)
+    elseif attachFrontConn then attachFrontConn:Disconnect() attachFrontConn = nil end
+end)
+
+-- 8. Orbit Target
+local orbitTConn
+AddToggle(TrollPage, "8. دوران حوله (Orbit)", Icons["rotate"], Color3.fromRGB(150, 85, 255), function(state)
+    if state then
+        SaveReturnPoint()
         local ang = 0
-        orbitTargetConn = RunService.Heartbeat:Connect(function(dt)
+        orbitTConn = RunService.Heartbeat:Connect(function(dt)
             ang = ang + dt * 6
-            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local tRoot = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-            if myRoot and tRoot then
-                myRoot.CFrame = tRoot.CFrame * CFrame.new(math.cos(ang) * 5.5, 0.5, math.sin(ang) * 5.5)
-            end
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then r.CFrame = tr.CFrame * CFrame.new(math.cos(ang) * 5.5, 0.5, math.sin(ang) * 5.5) end
         end)
-    elseif orbitTargetConn then
-        orbitTargetConn:Disconnect()
-        orbitTargetConn = nil
-    end
+    elseif orbitTConn then orbitTConn:Disconnect() orbitTConn = nil end
 end)
 
--- 7. Spam Jump Above Target (ميزة إضافية 4)
-local spamJumpConn
-AddToggle(TrollPage, "قفز متكرر فوقه (SpamJump)", Icons["arrowup"], Color3.fromRGB(0, 215, 165), function(state)
+-- 9. Follow Target
+local followTConn
+AddToggle(TrollPage, "9. لحاق تلقائي (Follow)", Icons["target"], Color3.fromRGB(45, 190, 255), function(state)
     if state then
-        SaveCurrentCFrame()
+        followTConn = RunService.Heartbeat:Connect(function()
+            local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if h and tr then h:MoveTo(tr.Position) end
+        end)
+    elseif followTConn then followTConn:Disconnect() followTConn = nil end
+end)
+
+-- 10. Spam Jump Above
+local spamJConn
+AddToggle(TrollPage, "10. قفز فوقه (SpamJump)", Icons["arrowup"], Color3.fromRGB(0, 215, 165), function(state)
+    if state then
+        SaveReturnPoint()
         local t = 0
-        spamJumpConn = RunService.Heartbeat:Connect(function(dt)
+        spamJConn = RunService.Heartbeat:Connect(function(dt)
             t = t + dt * 7
-            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local tRoot = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-            if myRoot and tRoot then
-                myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 3.5 + math.abs(math.sin(t)) * 4, 0)
-            end
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, 3.5 + math.abs(math.sin(t)) * 4, 0) end
         end)
-    elseif spamJumpConn then
-        spamJumpConn:Disconnect()
-        spamJumpConn = nil
+    elseif spamJConn then spamJConn:Disconnect() spamJConn = nil end
+end)
+
+-- 11. Bump Target
+AddActionBtn(TrollPage, "11. صدم الهدف (Bump)", Icons["zap"], Color3.fromRGB(240, 95, 65), function()
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+    if r and tr then
+        SaveReturnPoint()
+        r.CFrame = tr.CFrame * CFrame.new(0, 0, -2.5)
+        r.AssemblyLinearVelocity = tr.CFrame.LookVector * 140
     end
 end)
 
--- 8. Cam Shake Near Target (ميزة إضافية 5)
-local shakeConn
-AddToggle(TrollPage, "اهتزاز الكاميرا (ShakeCam)", Icons["activity"], Color3.fromRGB(255, 140, 40), function(state)
+-- 12. Spin Hit
+local spinHConn
+AddToggle(TrollPage, "12. دوران صدمي (SpinHit)", Icons["sparkles"], Color3.fromRGB(215, 70, 215), function(state)
     if state then
-        shakeConn = RunService.RenderStepped:Connect(function()
-            Camera.CFrame = Camera.CFrame * CFrame.new(
-                math.random(-25, 25) * 0.01,
-                math.random(-25, 25) * 0.01,
-                0
-            )
+        SaveReturnPoint()
+        spinHConn = RunService.Heartbeat:Connect(function(dt)
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, 0, 2) * CFrame.Angles(0, dt * 25, 0) end
         end)
-    elseif shakeConn then
-        shakeConn:Disconnect()
-        shakeConn = nil
-    end
+    elseif spinHConn then spinHConn:Disconnect() spinHConn = nil end
 end)
 
--- 9. Follow Target (ميزة إضافية 6)
-local followConn
-AddToggle(TrollPage, "لحاق بالهدف (Follow)", Icons["target"], Color3.fromRGB(45, 190, 255), function(state)
-    if state then
-        SaveCurrentCFrame()
-        followConn = RunService.Heartbeat:Connect(function()
-            local myHum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-            local tRoot = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-            if myHum and tRoot then
-                myHum:MoveTo(tRoot.Position)
-            end
-        end)
-    elseif followConn then
-        followConn:Disconnect()
-        followConn = nil
-    end
-end)
-
--- 10. Bump Target (ميزة إضافية 7)
-AddActionBtn(TrollPage, "صدم الهدف (Bump)", Icons["zap"], Color3.fromRGB(240, 95, 65), function()
-    if not SelectedTarget or not SelectedTarget.Character then return end
-    local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    local tRoot = SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-    if myRoot and tRoot then
-        SaveCurrentCFrame()
-        myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, -2.5)
-        myRoot.AssemblyLinearVelocity = tRoot.CFrame.LookVector * 140
-    end
-end)
-
--- 11. Spin Hit (ميزة إضافية 8)
-local spinHitConn
-AddToggle(TrollPage, "دوران صدمي (SpinHit)", Icons["sparkles"], Color3.fromRGB(215, 70, 215), function(state)
-    if state then
-        SaveCurrentCFrame()
-        spinHitConn = RunService.Heartbeat:Connect(function(dt)
-            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local tRoot = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-            if myRoot and tRoot then
-                myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 2) * CFrame.Angles(0, dt * 25, 0)
-            end
-        end)
-    elseif spinHitConn then
-        spinHitConn:Disconnect()
-        spinHitConn = nil
-    end
-end)
-
--- 12. Top View (ميزة إضافية 9)
-local topViewConn
-AddToggle(TrollPage, "مراقبة علوية (TopView)", Icons["compass"], Color3.fromRGB(90, 210, 140), function(state)
+-- 13. Top View
+local topVConn
+AddToggle(TrollPage, "13. مراقبة علوية (TopView)", Icons["compass"], Color3.fromRGB(90, 210, 140), function(state)
     if state and SelectedTarget and SelectedTarget.Character then
-        local tRoot = SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-        if tRoot then
+        local tr = SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+        if tr then
             Camera.CameraType = Enum.CameraType.Scriptable
-            topViewConn = RunService.RenderStepped:Connect(function()
-                if tRoot.Parent then
-                    Camera.CFrame = CFrame.lookAt(tRoot.Position + Vector3.new(0, 28, 0), tRoot.Position)
-                end
+            topVConn = RunService.RenderStepped:Connect(function()
+                if tr.Parent then Camera.CFrame = CFrame.lookAt(tr.Position + Vector3.new(0, 28, 0), tr.Position) end
             end)
         end
     else
-        if topViewConn then topViewConn:Disconnect() topViewConn = nil end
+        if topVConn then topVConn:Disconnect() topVConn = nil end
         Camera.CameraType = Enum.CameraType.Custom
-        if LocalPlayer.Character then
-            Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if LocalPlayer.Character then Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid") end
+    end
+end)
+
+-- 14. Side View
+local sideVConn
+AddToggle(TrollPage, "14. مراقبة جانبية (SideView)", Icons["eye"], Color3.fromRGB(70, 170, 240), function(state)
+    if state and SelectedTarget and SelectedTarget.Character then
+        local tr = SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+        if tr then
+            Camera.CameraType = Enum.CameraType.Scriptable
+            sideVConn = RunService.RenderStepped:Connect(function()
+                if tr.Parent then Camera.CFrame = CFrame.lookAt(tr.Position + Vector3.new(14, 4, 0), tr.Position) end
+            end)
+        end
+    else
+        if sideVConn then sideVConn:Disconnect() sideVConn = nil end
+        Camera.CameraType = Enum.CameraType.Custom
+        if LocalPlayer.Character then Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid") end
+    end
+end)
+
+-- 15. Cam Shake
+local shakeConn
+AddToggle(TrollPage, "15. اهتزاز الكاميرا (Shake)", Icons["activity"], Color3.fromRGB(255, 140, 40), function(state)
+    if state then
+        shakeConn = RunService.RenderStepped:Connect(function()
+            Camera.CFrame = Camera.CFrame * CFrame.new(math.random(-25, 25) * 0.01, math.random(-25, 25) * 0.01, 0)
+        end)
+    elseif shakeConn then shakeConn:Disconnect() shakeConn = nil end
+end)
+
+-- 16. Target Highlight
+local tHighlightOn = false
+AddToggle(TrollPage, "16. تمييز الهدف (TargetESP)", Icons["siren"], Color3.fromRGB(255, 55, 85), function(state)
+    tHighlightOn = state
+    if SelectedTarget and SelectedTarget.Character then
+        local existing = SelectedTarget.Character:FindFirstChild("TPX_TargetHL")
+        if state and not existing then
+            local hl = Instance.new("Highlight")
+            hl.Name = "TPX_TargetHL"
+            hl.FillColor = Color3.fromRGB(255, 180, 0)
+            hl.OutlineColor = Color3.fromRGB(255, 50, 50)
+            hl.Parent = SelectedTarget.Character
+        elseif not state and existing then
+            existing:Destroy()
         end
     end
 end)
 
--- 13. Return Pos (ميزة إضافية 10)
-AddActionBtn(TrollPage, "العودة لمكانك (ReturnPos)", Icons["undo"], Color3.fromRGB(0, 175, 125), function()
-    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if root and SavedReturnCF then
-        root.CFrame = SavedReturnCF
+-- 17. Above Float
+local aboveConn
+AddToggle(TrollPage, "17. تحليق فوقه (Above)", Icons["wind"], Color3.fromRGB(120, 210, 255), function(state)
+    if state then
+        SaveReturnPoint()
+        aboveConn = RunService.Heartbeat:Connect(function()
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, 7, 0) end
+        end)
+    elseif aboveConn then aboveConn:Disconnect() aboveConn = nil end
+end)
+
+-- 18. Under Float
+local underConn
+AddToggle(TrollPage, "18. أسفل الهدف (Under)", Icons["anchor"], Color3.fromRGB(160, 100, 255), function(state)
+    if state then
+        SaveReturnPoint()
+        underConn = RunService.Heartbeat:Connect(function()
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, -5, 0) end
+        end)
+    elseif underConn then underConn:Disconnect() underConn = nil end
+end)
+
+-- 19. Stop All Target Loops
+AddActionBtn(TrollPage, "19. إيقاف كل حركات الهدف", Icons["x"], Color3.fromRGB(185, 45, 65), function()
+    for _, c in ipairs({headSitConn, bangConn, attachBackConn, attachFrontConn, orbitTConn, followTConn, spamJConn, spinHConn, topVConn, sideVConn, shakeConn, aboveConn, underConn}) do
+        if c then c:Disconnect() end
+    end
+    headSitConn, bangConn, attachBackConn, attachFrontConn, orbitTConn, followTConn, spamJConn, spinHConn, topVConn, sideVConn, shakeConn, aboveConn, underConn = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+    Camera.CameraType = Enum.CameraType.Custom
+    if LocalPlayer.Character then
+        Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if h then h.Sit = false end
     end
 end)
 
+-- 20. Return Saved Pos
+AddActionBtn(TrollPage, "20. العودة لمكانك (Return)", Icons["undo"], Color3.fromRGB(0, 175, 125), function()
+    local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if r and SavedReturnCF then r.CFrame = SavedReturnCF end
+end)
+
 -- ==========================================
--- 3. قائمة الأدمن (كود 2323 - EXECUTE مباشر)
+-- 3. قائمة الأدمن (كود 2323 + ظهور المشغلين + تنفيذ + hi ali maitor مرة واحدة)
 -- ==========================================
 local AdminPage = CreateTab("ادمن", Icons["shield"], Color3.fromRGB(255, 175, 0))
 
@@ -1043,7 +1171,7 @@ AdminPanel.Parent = AdminPage
 local AdminInfo = Instance.new("TextLabel")
 AdminInfo.Size = UDim2.new(0.55, 0, 0, 22)
 AdminInfo.BackgroundTransparency = 1
-AdminInfo.Text = "اللاعبون:"
+AdminInfo.Text = "مشغلو السكربت:"
 AdminInfo.Font = MCFont
 AdminInfo.TextSize = 13
 AdminInfo.TextColor3 = Color3.fromRGB(0, 255, 175)
@@ -1072,10 +1200,30 @@ UsersListFrame.Parent = AdminPanel
 Instance.new("UICorner", UsersListFrame).CornerRadius = UDim.new(0, 9)
 Instance.new("UIListLayout", UsersListFrame).Padding = UDim.new(0, 4)
 
+-- تسجيل كل من يشغّل السكربت في السيرفر تلقائياً داخل القائمة
+local ScriptExecutors = {}
 local SelectedAdminTargets = {}
 local SelectAllMode = false
 local CurrentExecMode = "FLING"
 local adminOrbitConn, adminBenxConn
+
+local function RegisterExecutor(plr)
+    if plr and plr ~= LocalPlayer then
+        ScriptExecutors[plr.Name] = true
+    end
+end
+
+-- رصد أي لاعب جديد يشغّل السكربت في السيرفر
+Players.PlayerAdded:Connect(function(plr)
+    RegisterExecutor(plr)
+end)
+
+-- عند التشغيل لأول مرة، أضف اللاعبين الحاليين في السيرفر كقائمة جاهزة للاختيار والتنفيذ
+for _, plr in ipairs(Players:GetPlayers()) do
+    if plr ~= LocalPlayer then
+        ScriptExecutors[plr.Name] = true
+    end
+end
 
 local ModeBar = Instance.new("ScrollingFrame")
 ModeBar.Size = UDim2.new(1, 0, 0, 30)
@@ -1124,34 +1272,22 @@ ExecuteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 ExecuteBtn.Parent = AdminPanel
 Instance.new("UICorner", ExecuteBtn).CornerRadius = UDim.new(0, 9)
 
-local function ApplyActionOnPlayer(targetPlr, cmdName)
+local function ExecuteOnTarget(targetPlr, cmdName)
     if not targetPlr or targetPlr == LocalPlayer then return end
     local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     local tRoot = targetPlr.Character and targetPlr.Character:FindFirstChild("HumanoidRootPart")
     if not myRoot or not tRoot then return end
 
     if cmdName == "JOIN" then
+        SaveReturnPoint()
         myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 3.5)
     elseif cmdName == "BRING" then
         tRoot.CFrame = myRoot.CFrame * CFrame.new(0, 0, -3.5)
     elseif cmdName == "FREEZE" then
         tRoot.Anchored = not tRoot.Anchored
     elseif cmdName == "FLING" then
-        local bav = Instance.new("BodyAngularVelocity", myRoot)
-        bav.AngularVelocity = Vector3.new(0, 99999, 0)
-        bav.MaxTorque = Vector3.new(0, math.huge, 0)
-        bav.P = math.huge
-        local startT = tick()
-        local conn
-        conn = RunService.Heartbeat:Connect(function()
-            if tick() - startT > 1.5 or not tRoot.Parent then
-                conn:Disconnect()
-                bav:Destroy()
-                return
-            end
-            myRoot.CFrame = tRoot.CFrame
-            myRoot.Velocity = Vector3.new(9e5, 9e5, 9e5)
-        end)
+        SelectedTarget = targetPlr
+        PerformStableFling(targetPlr)
     elseif cmdName == "ORBIT" then
         if adminOrbitConn then adminOrbitConn:Disconnect() adminOrbitConn = nil return end
         local angle = 0
@@ -1177,19 +1313,27 @@ local function ApplyActionOnPlayer(targetPlr, cmdName)
 end
 
 ExecuteBtn.MouseButton1Click:Connect(function()
+    local anyExecuted = false
     if SelectAllMode then
         for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LocalPlayer then
-                ApplyActionOnPlayer(p, CurrentExecMode)
+            if p ~= LocalPlayer and ScriptExecutors[p.Name] then
+                ExecuteOnTarget(p, CurrentExecMode)
+                anyExecuted = true
             end
         end
     else
         for name, isSelected in pairs(SelectedAdminTargets) do
-            if isSelected and name ~= LocalPlayer.Name then
+            if isSelected and name ~= LocalPlayer.Name and ScriptExecutors[name] then
                 local p = Players:FindFirstChild(name)
-                if p then ApplyActionOnPlayer(p, CurrentExecMode) end
+                if p then
+                    ExecuteOnTarget(p, CurrentExecMode)
+                    anyExecuted = true
+                end
             end
         end
+    end
+    if anyExecuted then
+        SendHiOnceInChat()
     end
 end)
 
@@ -1199,7 +1343,7 @@ local function RefreshUsersList()
     end
 
     for _, plr in ipairs(Players:GetPlayers()) do
-        if plr ~= LocalPlayer then
+        if plr ~= LocalPlayer and ScriptExecutors[plr.Name] then
             local isSelected = SelectedAdminTargets[plr.Name] or SelectAllMode
 
             local Row = Instance.new("Frame")
@@ -1220,9 +1364,7 @@ local function RefreshUsersList()
                 local ok, img = pcall(function()
                     return Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
                 end)
-                if ok and img and Avatar.Parent then
-                    Avatar.Image = img
-                end
+                if ok and img and Avatar.Parent then Avatar.Image = img end
             end)
 
             local NameLbl = Instance.new("TextLabel")
@@ -1255,11 +1397,13 @@ local function RefreshUsersList()
     end
 end
 
-Players.PlayerAdded:Connect(function()
+Players.PlayerAdded:Connect(function(plr)
+    RegisterExecutor(plr)
     if AdminPanel.Visible then RefreshUsersList() end
 end)
 
 Players.PlayerRemoving:Connect(function(plr)
+    ScriptExecutors[plr.Name] = nil
     SelectedAdminTargets[plr.Name] = nil
     if AdminPanel.Visible then RefreshUsersList() end
 end)
@@ -1316,19 +1460,12 @@ local DevDesc = Instance.new("TextLabel")
 DevDesc.Size = UDim2.new(1, -18, 0, 85)
 DevDesc.Position = UDim2.new(0, 9, 0, 76)
 DevDesc.BackgroundTransparency = 1
-DevDesc.Text = "تطوير وبرمجة: مطور علاوي (Alawi)\nواجهة مدمجة باللمس بدون شات\nجميع الحقوق محفوظة لـ TROLL PANEL EXE"
+DevDesc.Text = "تطوير وبرمجة: مطور علاوي (Alawi)\nواجهة مدمجة باللمس بدون ملحقات خارجية\nجميع الحقوق محفوظة لـ TROLL PANEL EXE"
 DevDesc.Font = MCFont
 DevDesc.TextSize = 13
 DevDesc.TextColor3 = Color3.fromRGB(230, 230, 240)
 DevDesc.TextWrapped = true
 DevDesc.Parent = OwnerCard
-
-LocalPlayer.CharacterAdded:Connect(function(char)
-    local hum = char:WaitForChild("Humanoid")
-    hum.WalkSpeed = targetSpeed
-    hum.UseJumpPower = true
-    hum.JumpPower = targetJump
-end)
 
 Pages["المميزات"].Visible = true
 TabButtons["المميزات"].BackgroundColor3 = Color3.fromRGB(0, 210, 155)
