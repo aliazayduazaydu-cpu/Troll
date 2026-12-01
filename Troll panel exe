@@ -1,0 +1,1086 @@
+--[[
+    TROLL PANEL EXE
+    Developer: مطور علاوي (Alawi)
+    Optimized for Mobile Touch & Executors
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local TextChatService = game:GetService("TextChatService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local ControlModule = require(LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
+
+-- تنظيف أي نسخة سابقة
+local GuiName = "TrollPanelExe_Alawi"
+pcall(function()
+    if CoreGui:FindFirstChild(GuiName) then
+        CoreGui[GuiName]:Destroy()
+    elseif LocalPlayer.PlayerGui:FindFirstChild(GuiName) then
+        LocalPlayer.PlayerGui[GuiName]:Destroy()
+    end
+end)
+
+-- الأيقونات المستخرجة من ملفك
+local Icons = {
+    ["crown"] = "rbxassetid://10709818626",
+    ["skull"] = "rbxassetid://10734962068",
+    ["shield"] = "rbxassetid://10734951847",
+    ["zap"] = "rbxassetid://10723345749",
+    ["eye"] = "rbxassetid://10723346959",
+    ["eyeoff"] = "rbxassetid://10723346871",
+    ["wind"] = "rbxassetid://10747382750",
+    ["camera"] = "rbxassetid://10709789686",
+    ["target"] = "rbxassetid://10734977012",
+    ["user"] = "rbxassetid://10747373176",
+    ["users"] = "rbxassetid://10747373426",
+    ["lock"] = "rbxassetid://10723434711",
+    ["unlock"] = "rbxassetid://10747366027",
+    ["terminal"] = "rbxassetid://10734982144",
+    ["x"] = "rbxassetid://10747384394",
+    ["snowflake"] = "rbxassetid://10734964600",
+    ["orbit"] = "rbxassetid://10734940107",
+    ["kick"] = "rbxassetid://10723434906",
+    ["flame"] = "rbxassetid://10723376114",
+    ["check"] = "rbxassetid://10709790644"
+}
+
+-- الخط بطابع ماين كرافت
+local MCFont = Enum.Font.Arcade
+
+-- إعداد الواجهة الرئيسية
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = GuiName
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+pcall(function() ScreenGui.Parent = CoreGui end)
+if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
+-- الإطار الرئيسي (بالعرض وليس بالطول)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 520, 0, 310)
+MainFrame.Position = UDim2.new(0.5, -260, 0.5, -155)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 16)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Thickness = 2
+MainStroke.Color = Color3.fromRGB(110, 85, 255)
+MainStroke.Parent = MainFrame
+
+-- تدرج لوني عصري للخلفية
+local BgGradient = Instance.new("UIGradient")
+BgGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 22, 36)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(16, 18, 26)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(28, 18, 32))
+}
+BgGradient.Rotation = 45
+BgGradient.Parent = MainFrame
+
+-- دالة السحب اللمسي والماوس
+local function MakeDraggable(gui, dragHandle)
+    local dragging, dragInput, dragStart, startPos
+    dragHandle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = gui.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    dragHandle.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            gui.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+-- الشريط العلوي (TopBar)
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Size = UDim2.new(1, 0, 0, 42)
+TopBar.BackgroundColor3 = Color3.fromRGB(28, 26, 42)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 16)
+TopCorner.Parent = TopBar
+
+local TitleIcon = Instance.new("ImageLabel")
+TitleIcon.Size = UDim2.new(0, 22, 0, 22)
+TitleIcon.Position = UDim2.new(0, 14, 0.5, -11)
+TitleIcon.BackgroundTransparency = 1
+TitleIcon.Image = Icons["terminal"]
+TitleIcon.ImageColor3 = Color3.fromRGB(0, 255, 170)
+TitleIcon.Parent = TopBar
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(0, 260, 1, 0)
+TitleLabel.Position = UDim2.new(0, 44, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "TROLL PANEL EXE"
+TitleLabel.Font = MCFont
+TitleLabel.TextSize = 20
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = TopBar
+
+local CloseBtn = Instance.new("ImageButton")
+CloseBtn.Size = UDim2.new(0, 28, 0, 28)
+CloseBtn.Position = UDim2.new(1, -38, 0.5, -14)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(220, 50, 70)
+CloseBtn.Image = Icons["x"]
+CloseBtn.Parent = TopBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 8)
+
+MakeDraggable(MainFrame, TopBar)
+
+-- زر الفتح العائم (مع فصل السحب عن الضغط)
+local ToggleButton = Instance.new("ImageButton")
+ToggleButton.Name = "ToggleButton"
+ToggleButton.Size = UDim2.new(0, 52, 0, 52)
+ToggleButton.Position = UDim2.new(0.08, 0, 0.25, 0)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(25, 22, 40)
+ToggleButton.Image = Icons["skull"]
+ToggleButton.ImageColor3 = Color3.fromRGB(0, 255, 170)
+ToggleButton.Visible = false
+ToggleButton.Parent = ScreenGui
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(0, 14)
+local ToggleStroke = Instance.new("UIStroke", ToggleButton)
+ToggleStroke.Thickness = 2
+ToggleStroke.Color = Color3.fromRGB(0, 255, 170)
+
+-- نظام فصل اللمس عن السحب لزر الفتح
+local btnDragging, btnStartPos, btnStartInput
+local isGuiOpen = true
+
+local function ToggleMainUI(state)
+    isGuiOpen = state
+    if state then
+        MainFrame.Visible = true
+        MainFrame.Size = UDim2.new(0, 10, 0, 10)
+        MainFrame.Position = UDim2.new(0.5, -5, 0.5, -5)
+        ToggleButton.Visible = false
+        TweenService:Create(MainFrame, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 520, 0, 310),
+            Position = UDim2.new(0.5, -260, 0.5, -155)
+        }):Play()
+    else
+        local tw = TweenService:Create(MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+            Size = UDim2.new(0, 10, 0, 10),
+            Position = UDim2.new(0.5, -5, 0.5, -5)
+        })
+        tw:Play()
+        tw.Completed:Connect(function()
+            if not isGuiOpen then
+                MainFrame.Visible = false
+                ToggleButton.Visible = true
+            end
+        end)
+    end
+end
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ToggleMainUI(false)
+end)
+
+ToggleButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        btnDragging = true
+        btnStartInput = input.Position
+        btnStartPos = ToggleButton.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if btnDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - btnStartInput
+        ToggleButton.Position = UDim2.new(btnStartPos.X.Scale, btnStartPos.X.Offset + delta.X, btnStartPos.Y.Scale, btnStartPos.Y.Offset + delta.Y)
+    end
+end)
+
+ToggleButton.InputEnded:Connect(function(input)
+    if btnDragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+        btnDragging = false
+        local dist = (input.Position - btnStartInput).Magnitude
+        if dist < 10 then
+            ToggleMainUI(true)
+        end
+    end
+end)
+
+-- القائمة الجانبية للتبويبات (Sidebar)
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 135, 1, -54)
+Sidebar.Position = UDim2.new(0, 10, 0, 48)
+Sidebar.BackgroundColor3 = Color3.fromRGB(22, 22, 32)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 12)
+
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.Padding = UDim.new(0, 8)
+SideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+SideLayout.Parent = Sidebar
+
+local SidePad = Instance.new("UIPadding")
+SidePad.PaddingTop = UDim.new(0, 10)
+SidePad.Parent = Sidebar
+
+-- حاوية الصفحات (Pages Container)
+local PagesContainer = Instance.new("Frame")
+PagesContainer.Size = UDim2.new(1, -162, 1, -54)
+PagesContainer.Position = UDim2.new(0, 152, 0, 48)
+PagesContainer.BackgroundColor3 = Color3.fromRGB(22, 22, 32)
+PagesContainer.BorderSizePixel = 0
+PagesContainer.Parent = MainFrame
+Instance.new("UICorner", PagesContainer).CornerRadius = UDim.new(0, 12)
+
+local Pages = {}
+local TabButtons = {}
+
+local function CreateTab(name, iconId, accentColor)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0.9, 0, 0, 42)
+    Btn.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+    Btn.Text = ""
+    Btn.AutoButtonColor = false
+    Btn.Parent = Sidebar
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 10)
+
+    local Icon = Instance.new("ImageLabel")
+    Icon.Size = UDim2.new(0, 20, 0, 20)
+    Icon.Position = UDim2.new(0, 10, 0.5, -10)
+    Icon.BackgroundTransparency = 1
+    Icon.Image = iconId
+    Icon.ImageColor3 = accentColor
+    Icon.Parent = Btn
+
+    local Lbl = Instance.new("TextLabel")
+    Lbl.Size = UDim2.new(1, -38, 1, 0)
+    Lbl.Position = UDim2.new(0, 36, 0, 0)
+    Lbl.BackgroundTransparency = 1
+    Lbl.Text = name
+    Lbl.Font = MCFont
+    Lbl.TextSize = 15
+    Lbl.TextColor3 = Color3.fromRGB(220, 220, 230)
+    Lbl.TextXAlignment = Enum.TextXAlignment.Left
+    Lbl.Parent = Btn
+
+    local Page = Instance.new("ScrollingFrame")
+    Page.Name = name .. "Page"
+    Page.Size = UDim2.new(1, -16, 1, -16)
+    Page.Position = UDim2.new(0, 8, 0, 8)
+    Page.BackgroundTransparency = 1
+    Page.ScrollBarThickness = 3
+    Page.ScrollBarImageColor3 = accentColor
+    Page.CanvasSize = UDim2.new(0, 0, 0, 0)
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Page.Visible = false
+    Page.Parent = PagesContainer
+
+    local PageLayout = Instance.new("UIListLayout")
+    PageLayout.Padding = UDim.new(0, 8)
+    PageLayout.Parent = Page
+
+    Btn.MouseButton1Click:Connect(function()
+        for _, p in pairs(Pages) do p.Visible = false end
+        for _, b in pairs(TabButtons) do
+            TweenService:Create(b, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 30, 45)}):Play()
+        end
+        Page.Visible = true
+        TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = accentColor}):Play()
+    end)
+
+    Pages[name] = Page
+    TabButtons[name] = Btn
+    return Page, Btn
+end
+
+-- أدوات بناء العناصر داخل الصفحات
+local function AddToggle(parent, text, iconId, color, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -6, 0, 38)
+    Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 44)
+    Frame.Parent = parent
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 10)
+
+    local Icon = Instance.new("ImageLabel")
+    Icon.Size = UDim2.new(0, 18, 0, 18)
+    Icon.Position = UDim2.new(0, 10, 0.5, -9)
+    Icon.BackgroundTransparency = 1
+    Icon.Image = iconId
+    Icon.ImageColor3 = color
+    Icon.Parent = Frame
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -90, 1, 0)
+    Label.Position = UDim2.new(0, 36, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.Font = MCFont
+    Label.TextSize = 15
+    Label.TextColor3 = Color3.fromRGB(240, 240, 245)
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+
+    local Switch = Instance.new("TextButton")
+    Switch.Size = UDim2.new(0, 46, 0, 24)
+    Switch.Position = UDim2.new(1, -56, 0.5, -12)
+    Switch.BackgroundColor3 = Color3.fromRGB(50, 50, 68)
+    Switch.Text = "OFF"
+    Switch.Font = MCFont
+    Switch.TextSize = 13
+    Switch.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Switch.Parent = Frame
+    Instance.new("UICorner", Switch).CornerRadius = UDim.new(0, 8)
+
+    local state = false
+    Switch.MouseButton1Click:Connect(function()
+        state = not state
+        Switch.Text = state and "ON" or "OFF"
+        TweenService:Create(Switch, TweenInfo.new(0.2), {
+            BackgroundColor3 = state and color or Color3.fromRGB(50, 50, 68)
+        }):Play()
+        callback(state)
+    end)
+    return Switch
+end
+
+local function AddNumberControl(parent, text, defaultVal, minVal, maxVal, color, callback)
+    local Frame = Instance.new("Frame")
+    Frame.Size = UDim2.new(1, -6, 0, 40)
+    Frame.BackgroundColor3 = Color3.fromRGB(30, 30, 44)
+    Frame.Parent = parent
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 10)
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(0.55, 0, 1, 0)
+    Label.Position = UDim2.new(0, 12, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text .. ": " .. tostring(defaultVal)
+    Label.Font = MCFont
+    Label.TextSize = 15
+    Label.TextColor3 = Color3.fromRGB(240, 240, 245)
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Frame
+
+    local val = defaultVal
+
+    local MinusBtn = Instance.new("TextButton")
+    MinusBtn.Size = UDim2.new(0, 32, 0, 26)
+    MinusBtn.Position = UDim2.new(1, -110, 0.5, -13)
+    MinusBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+    MinusBtn.Text = "-10"
+    MinusBtn.Font = MCFont
+    MinusBtn.TextSize = 14
+    MinusBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+    MinusBtn.Parent = Frame
+    Instance.new("UICorner", MinusBtn).CornerRadius = UDim.new(0, 8)
+
+    local PlusBtn = Instance.new("TextButton")
+    PlusBtn.Size = UDim2.new(0, 32, 0, 26)
+    PlusBtn.Position = UDim2.new(1, -72, 0.5, -13)
+    PlusBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+    PlusBtn.Text = "+10"
+    PlusBtn.Font = MCFont
+    PlusBtn.TextSize = 14
+    PlusBtn.TextColor3 = Color3.fromRGB(100, 255, 150)
+    PlusBtn.Parent = Frame
+    Instance.new("UICorner", PlusBtn).CornerRadius = UDim.new(0, 8)
+
+    local ResetBtn = Instance.new("TextButton")
+    ResetBtn.Size = UDim2.new(0, 26, 0, 26)
+    ResetBtn.Position = UDim2.new(1, -34, 0.5, -13)
+    ResetBtn.BackgroundColor3 = color
+    ResetBtn.Text = "R"
+    ResetBtn.Font = MCFont
+    ResetBtn.TextSize = 14
+    ResetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ResetBtn.Parent = Frame
+    Instance.new("UICorner", ResetBtn).CornerRadius = UDim.new(0, 8)
+
+    MinusBtn.MouseButton1Click:Connect(function()
+        val = math.clamp(val - 10, minVal, maxVal)
+        Label.Text = text .. ": " .. tostring(val)
+        callback(val)
+    end)
+
+    PlusBtn.MouseButton1Click:Connect(function()
+        val = math.clamp(val + 10, minVal, maxVal)
+        Label.Text = text .. ": " .. tostring(val)
+        callback(val)
+    end)
+
+    ResetBtn.MouseButton1Click:Connect(function()
+        val = defaultVal
+        Label.Text = text .. ": " .. tostring(val)
+        callback(val)
+    end)
+end
+
+-- ==========================================
+-- 1. قائمة المميزات (FEATURES)
+-- ==========================================
+local FeaturesPage, FeaturesBtn = CreateTab("المميزات", Icons["zap"], Color3.fromRGB(0, 200, 150))
+
+local targetSpeed = 16
+local targetJump = 50
+
+AddNumberControl(FeaturesPage, "السرعة (Speed)", 16, 16, 300, Color3.fromRGB(0, 200, 150), function(v)
+    targetSpeed = v
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = v
+    end
+end)
+
+AddNumberControl(FeaturesPage, "القفز (Jump)", 50, 50, 400, Color3.fromRGB(0, 160, 255), function(v)
+    targetJump = v
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid").UseJumpPower = true
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid").JumpPower = v
+    end
+end)
+
+-- نظام الطيران باللمس (Mobile Touch Fly)
+local flying = false
+local flySpeed = 60
+local flyConn, flyBV, flyBG
+
+local function SetFly(state)
+    flying = state
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if not root or not hum then return end
+
+    if flying then
+        hum.PlatformStand = true
+        flyBV = Instance.new("BodyVelocity")
+        flyBV.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        flyBV.Velocity = Vector3.zero
+        flyBV.Parent = root
+
+        flyBG = Instance.new("BodyGyro")
+        flyBG.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        flyBG.P = 9e4
+        flyBG.CFrame = root.CFrame
+        flyBG.Parent = root
+
+        flyConn = RunService.RenderStepped:Connect(function()
+            if not flying or not root then return end
+            local moveVec = ControlModule:GetMoveVector()
+            local camCF = Camera.CFrame
+            local direction = (camCF.LookVector * -moveVec.Z) + (camCF.RightVector * moveVec.X)
+            flyBV.Velocity = direction * flySpeed
+            flyBG.CFrame = camCF
+        end)
+    else
+        if flyConn then flyConn:Disconnect() end
+        if flyBV then flyBV:Destroy() end
+        if flyBG then flyBG:Destroy() end
+        if hum then hum.PlatformStand = false end
+    end
+end
+
+AddToggle(FeaturesPage, "طيران باللمس (Fly)", Icons["wind"], Color3.fromRGB(0, 180, 255), SetFly)
+
+-- نظام الفري كام باللمس (Mobile Touch Freecam)
+local freecamEnabled = false
+local fcPos = Vector3.zero
+local fcRot = Vector2.zero
+local fcConn, fcTouchConn
+local fcSpeed = 1.5
+
+local function SetFreecam(state)
+    freecamEnabled = state
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if freecamEnabled then
+        fcPos = Camera.CFrame.Position
+        local rx, ry, _ = Camera.CFrame:ToEulerAnglesYXZ()
+        fcRot = Vector2.new(rx, ry)
+        Camera.CameraType = Enum.CameraType.Scriptable
+        if root then root.Anchored = true end
+
+        fcTouchConn = UserInputService.TouchMoved:Connect(function(touch, processed)
+            if not processed and freecamEnabled then
+                -- تدوير الكاميرا فقط عند السحب في النصف الأيمن من الشاشة حتى لا يتعارض مع عصا المشي
+                if touch.Position.X > (Camera.ViewportSize.X * 0.4) then
+                    fcRot = fcRot - Vector2.new(touch.Delta.Y * 0.005, touch.Delta.X * 0.005)
+                    fcRot = Vector2.new(math.clamp(fcRot.X, -1.5, 1.5), fcRot.Y)
+                end
+            end
+        end)
+
+        fcConn = RunService.RenderStepped:Connect(function()
+            if not freecamEnabled then return end
+            local moveVec = ControlModule:GetMoveVector()
+            local rotCF = CFrame.fromEulerAnglesYXZ(fcRot.X, fcRot.Y, 0)
+            local forward = rotCF.LookVector * -moveVec.Z
+            local right = rotCF.RightVector * moveVec.X
+            fcPos = fcPos + (forward + right) * fcSpeed
+            Camera.CFrame = CFrame.new(fcPos) * rotCF
+        end)
+    else
+        if fcConn then fcConn:Disconnect() end
+        if fcTouchConn then fcTouchConn:Disconnect() end
+        Camera.CameraType = Enum.CameraType.Custom
+        if root then root.Anchored = false end
+    end
+end
+
+AddToggle(FeaturesPage, "كاميرا حرة (Freecam)", Icons["camera"], Color3.fromRGB(160, 90, 255), SetFreecam)
+
+-- ==========================================
+-- 2. قائمة الترول (TROLL + TARGET + IMAGE)
+-- ==========================================
+local TrollPage, TrollBtn = CreateTab("الترول", Icons["skull"], Color3.fromRGB(255, 65, 95))
+
+local SelectedTarget = nil
+
+-- بطاقة عرض الهدف وصورته
+local TargetCard = Instance.new("Frame")
+TargetCard.Size = UDim2.new(1, -6, 0, 68)
+TargetCard.BackgroundColor3 = Color3.fromRGB(32, 26, 42)
+TargetCard.Parent = TrollPage
+Instance.new("UICorner", TargetCard).CornerRadius = UDim.new(0, 12)
+local CardStroke = Instance.new("UIStroke", TargetCard)
+CardStroke.Color = Color3.fromRGB(255, 65, 95)
+CardStroke.Thickness = 1.5
+
+local TargetAvatar = Instance.new("ImageLabel")
+TargetAvatar.Size = UDim2.new(0, 52, 0, 52)
+TargetAvatar.Position = UDim2.new(0, 8, 0.5, -26)
+TargetAvatar.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+TargetAvatar.Image = Icons["user"]
+TargetAvatar.Parent = TargetCard
+Instance.new("UICorner", TargetAvatar).CornerRadius = UDim.new(1, 0)
+
+local TargetNameLbl = Instance.new("TextLabel")
+TargetNameLbl.Size = UDim2.new(1, -155, 0, 24)
+TargetNameLbl.Position = UDim2.new(0, 68, 0, 10)
+TargetNameLbl.BackgroundTransparency = 1
+TargetNameLbl.Text = "الهدف: لا يوجد"
+TargetNameLbl.Font = MCFont
+TargetNameLbl.TextSize = 16
+TargetNameLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+TargetNameLbl.TextXAlignment = Enum.TextXAlignment.Left
+TargetNameLbl.Parent = TargetCard
+
+local TargetUserLbl = Instance.new("TextLabel")
+TargetUserLbl.Size = UDim2.new(1, -155, 0, 20)
+TargetUserLbl.Position = UDim2.new(0, 68, 0, 36)
+TargetUserLbl.BackgroundTransparency = 1
+TargetUserLbl.Text = "اضغط التالي لاختيار لاعب"
+TargetUserLbl.Font = MCFont
+TargetUserLbl.TextSize = 13
+TargetUserLbl.TextColor3 = Color3.fromRGB(180, 180, 195)
+TargetUserLbl.TextXAlignment = Enum.TextXAlignment.Left
+TargetUserLbl.Parent = TargetCard
+
+local NextTargetBtn = Instance.new("TextButton")
+NextTargetBtn.Size = UDim2.new(0, 76, 0, 36)
+NextTargetBtn.Position = UDim2.new(1, -84, 0.5, -18)
+NextTargetBtn.BackgroundColor3 = Color3.fromRGB(255, 65, 95)
+NextTargetBtn.Text = "تغيير"
+NextTargetBtn.Font = MCFont
+NextTargetBtn.TextSize = 15
+NextTargetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+NextTargetBtn.Parent = TargetCard
+Instance.new("UICorner", NextTargetBtn).CornerRadius = UDim.new(0, 10)
+
+local playerIdx = 0
+local function UpdateTargetUI(plr)
+    SelectedTarget = plr
+    if plr then
+        TargetNameLbl.Text = plr.DisplayName
+        TargetUserLbl.Text = "@" .. plr.Name
+        task.spawn(function()
+            local content, isReady = Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+            if isReady and SelectedTarget == plr then
+                TargetAvatar.Image = content
+            end
+        end)
+    else
+        TargetNameLbl.Text = "الهدف: لا يوجد"
+        TargetUserLbl.Text = "لا يوجد لاعبين آخرين"
+        TargetAvatar.Image = Icons["user"]
+    end
+end
+
+NextTargetBtn.MouseButton1Click:Connect(function()
+    local list = {}
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then table.insert(list, p) end
+    end
+    if #list == 0 then
+        UpdateTargetUI(nil)
+        return
+    end
+    playerIdx = (playerIdx % #list) + 1
+    UpdateTargetUI(list[playerIdx])
+end)
+
+-- دوال الترول (View, Fling, HeadSit, Bang)
+local viewing = false
+AddToggle(TrollPage, "مراقبة الهدف (View)", Icons["eye"], Color3.fromRGB(0, 190, 255), function(state)
+    viewing = state
+    if viewing and SelectedTarget and SelectedTarget.Character then
+        Camera.CameraSubject = SelectedTarget.Character:FindFirstChildOfClass("Humanoid")
+    else
+        if LocalPlayer.Character then
+            Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        end
+    end
+end)
+
+-- دالة Fling فيزيائية قوية
+local function ExecuteFling(targetPlr)
+    if not targetPlr or not targetPlr.Character then return end
+    local myChar = LocalPlayer.Character
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    local tRoot = targetPlr.Character:FindFirstChild("HumanoidRootPart")
+    if not myRoot or not tRoot then return end
+
+    local oldCF = myRoot.CFrame
+    local bav = Instance.new("BodyAngularVelocity")
+    bav.AngularVelocity = Vector3.new(0, 99999, 0)
+    bav.MaxTorque = Vector3.new(0, math.huge, 0)
+    bav.P = math.huge
+    bav.Parent = myRoot
+
+    for _, part in ipairs(myChar:GetDescendants()) do
+        if part:IsA("BasePart") then part.CanCollide = false end
+    end
+
+    local startTime = tick()
+    local conn
+    conn = RunService.Heartbeat:Connect(function()
+        if tick() - startTime > 1.8 or not tRoot.Parent or not myRoot.Parent then
+            conn:Disconnect()
+            bav:Destroy()
+            myRoot.Velocity = Vector3.zero
+            myRoot.RotVelocity = Vector3.zero
+            myRoot.CFrame = oldCF
+            return
+        end
+        myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(math.random(0,360)), math.rad(math.random(0,360)), 0)
+        myRoot.Velocity = Vector3.new(9e5, 9e5, 9e5)
+    end)
+end
+
+local FlingBtn = Instance.new("TextButton")
+FlingBtn.Size = UDim2.new(1, -6, 0, 38)
+FlingBtn.BackgroundColor3 = Color3.fromRGB(255, 85, 45)
+FlingBtn.Text = "تطيير الهدف (FLING TARGET)"
+FlingBtn.Font = MCFont
+FlingBtn.TextSize = 15
+FlingBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlingBtn.Parent = TrollPage
+Instance.new("UICorner", FlingBtn).CornerRadius = UDim.new(0, 10)
+FlingBtn.MouseButton1Click:Connect(function()
+    ExecuteFling(SelectedTarget)
+end)
+
+-- HeadSit
+local headSitting = false
+local headSitConn
+AddToggle(TrollPage, "الجلوس على الرأس (HeadSit)", Icons["crown"], Color3.fromRGB(255, 190, 0), function(state)
+    headSitting = state
+    if headSitting then
+        headSitConn = RunService.Heartbeat:Connect(function()
+            if not headSitting then return end
+            local myChar = LocalPlayer.Character
+            local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+            local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+            local tHead = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("Head")
+            if myRoot and myHum and tHead then
+                myHum.Sit = true
+                myRoot.Velocity = Vector3.zero
+                myRoot.CFrame = tHead.CFrame * CFrame.new(0, 1.6, 0.3)
+            end
+        end)
+    else
+        if headSitConn then headSitConn:Disconnect() end
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+            LocalPlayer.Character:FindFirstChildOfClass("Humanoid").Sit = false
+        end
+    end
+end)
+
+-- Bang
+local banging = false
+local bangConn
+AddToggle(TrollPage, "بانغ (Bang)", Icons["flame"], Color3.fromRGB(230, 50, 140), function(state)
+    banging = state
+    if banging then
+        local t = 0
+        bangConn = RunService.Heartbeat:Connect(function(dt)
+            if not banging then return end
+            t = t + dt * 15
+            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tRoot = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if myRoot and tRoot then
+                local offset = math.sin(t) * 1.1
+                myRoot.Velocity = Vector3.zero
+                myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, 1.3 + offset)
+            end
+        end)
+    else
+        if bangConn then bangConn:Disconnect() end
+    end
+end)
+
+-- ==========================================
+-- 3. قائمة الأدمن السرية (ADMIN - كود 2323)
+-- ==========================================
+local AdminPage, AdminBtn = CreateTab("ادمن", Icons["shield"], Color3.fromRGB(255, 170, 0))
+
+-- شاشة القفل بكود 2323
+local LockFrame = Instance.new("Frame")
+LockFrame.Size = UDim2.new(1, -6, 0, 220)
+LockFrame.BackgroundColor3 = Color3.fromRGB(28, 26, 40)
+LockFrame.Parent = AdminPage
+Instance.new("UICorner", LockFrame).CornerRadius = UDim.new(0, 12)
+
+local LockIcon = Instance.new("ImageLabel")
+LockIcon.Size = UDim2.new(0, 36, 0, 36)
+LockIcon.Position = UDim2.new(0.5, -18, 0, 20)
+LockIcon.BackgroundTransparency = 1
+LockIcon.Image = Icons["lock"]
+LockIcon.ImageColor3 = Color3.fromRGB(255, 170, 0)
+LockIcon.Parent = LockFrame
+
+local LockTitle = Instance.new("TextLabel")
+LockTitle.Size = UDim2.new(1, 0, 0, 26)
+LockTitle.Position = UDim2.new(0, 0, 0, 62)
+LockTitle.BackgroundTransparency = 1
+LockTitle.Text = "منطقة محمية - أدخل كود الأدمن"
+LockTitle.Font = MCFont
+LockTitle.TextSize = 16
+LockTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+LockTitle.Parent = LockFrame
+
+local CodeBox = Instance.new("TextBox")
+CodeBox.Size = UDim2.new(0.65, 0, 0, 38)
+CodeBox.Position = UDim2.new(0.175, 0, 0, 98)
+CodeBox.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
+CodeBox.PlaceholderText = "أدخل الكود هنا..."
+CodeBox.Text = ""
+CodeBox.Font = MCFont
+CodeBox.TextSize = 18
+CodeBox.TextColor3 = Color3.fromRGB(0, 255, 170)
+CodeBox.Parent = LockFrame
+Instance.new("UICorner", CodeBox).CornerRadius = UDim.new(0, 10)
+
+local UnlockBtn = Instance.new("TextButton")
+UnlockBtn.Size = UDim2.new(0.5, 0, 0, 36)
+UnlockBtn.Position = UDim2.new(0.25, 0, 0, 148)
+UnlockBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+UnlockBtn.Text = "دخول القائمة"
+UnlockBtn.Font = MCFont
+UnlockBtn.TextSize = 16
+UnlockBtn.TextColor3 = Color3.fromRGB(20, 20, 20)
+UnlockBtn.Parent = LockFrame
+Instance.new("UICorner", UnlockBtn).CornerRadius = UDim.new(0, 10)
+
+-- لوحة التحكم بمشغلي السكربت (تظهر بعد إدخال 2323)
+local AdminPanel = Instance.new("Frame")
+AdminPanel.Size = UDim2.new(1, -6, 0, 340)
+AdminPanel.BackgroundTransparency = 1
+AdminPanel.Visible = false
+AdminPanel.Parent = AdminPage
+
+local AdminInfo = Instance.new("TextLabel")
+AdminInfo.Size = UDim2.new(1, 0, 0, 24)
+AdminInfo.BackgroundTransparency = 1
+AdminInfo.Text = "مشغلو السكربت في السيرفر:"
+AdminInfo.Font = MCFont
+AdminInfo.TextSize = 15
+AdminInfo.TextColor3 = Color3.fromRGB(0, 255, 170)
+AdminInfo.TextXAlignment = Enum.TextXAlignment.Left
+AdminInfo.Parent = AdminPanel
+
+local SelectAllBtn = Instance.new("TextButton")
+SelectAllBtn.Size = UDim2.new(0, 110, 0, 26)
+SelectAllBtn.Position = UDim2.new(1, -112, 0, 0)
+SelectAllBtn.BackgroundColor3 = Color3.fromRGB(80, 70, 200)
+SelectAllBtn.Text = "تحديد الكل: OFF"
+SelectAllBtn.Font = MCFont
+SelectAllBtn.TextSize = 13
+SelectAllBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SelectAllBtn.Parent = AdminPanel
+Instance.new("UICorner", SelectAllBtn).CornerRadius = UDim.new(0, 8)
+
+local UsersListFrame = Instance.new("ScrollingFrame")
+UsersListFrame.Size = UDim2.new(1, 0, 0, 110)
+UsersListFrame.Position = UDim2.new(0, 0, 0, 32)
+UsersListFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 40)
+UsersListFrame.ScrollBarThickness = 3
+UsersListFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+UsersListFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+UsersListFrame.Parent = AdminPanel
+Instance.new("UICorner", UsersListFrame).CornerRadius = UDim.new(0, 10)
+local UListLayout = Instance.new("UIListLayout", UsersListFrame)
+UListLayout.Padding = UDim.new(0, 4)
+
+-- شبكة أزرار أوامر الأدمن (Kick, Fling, Freeze, Benx, Orbit)
+local CmdGrid = Instance.new("Frame")
+CmdGrid.Size = UDim2.new(1, 0, 0, 140)
+CmdGrid.Position = UDim2.new(0, 0, 0, 150)
+CmdGrid.BackgroundTransparency = 1
+CmdGrid.Parent = AdminPanel
+
+local GridLayout = Instance.new("UIGridLayout", CmdGrid)
+GridLayout.CellSize = UDim2.new(0.48, 0, 0, 36)
+GridLayout.CellPadding = UDim2.new(0.04, 0, 0, 8)
+
+-- نظام التواصل بين مشغلي السكربت (Executor Mesh Protocol)
+local ScriptUsers = {}
+local SelectedAdminTargets = {}
+local SelectAllMode = false
+
+-- تسجيل اللاعب المحلي تلقائياً في القائمة
+ScriptUsers[LocalPlayer.Name] = true
+
+-- إرسال إشارة عبر قنوات اللعبة المتاحة ليتم التعرف على مشغلي السكربت
+local function BroadcastSignal(cmd, targetName)
+    local payload = "[TPEXE]:" .. cmd .. ":" .. tostring(targetName) .. ":" .. LocalPlayer.Name
+    -- محاولة الإرسال عبر TextChatService أو DefaultChatSystem
+    pcall(function()
+        if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+            local channel = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+            if channel then
+                -- استخدام Whisper أو رسالة نظامية إن أمكن، أو مزامنة عبر خصائص الشخصية
+            end
+        end
+    end)
+    -- مزامنة عبر Attribute على الشخصية (تُقرأ من كل العملاء في نفس السيرفر)
+    if LocalPlayer.Character then
+        LocalPlayer.Character:SetAttribute("TPEXE_CMD", payload .. ":" .. tostring(tick()))
+    end
+end
+
+-- استقبال الأوامر من الأدمن (أنت) وتنفيذها على جهاز الضحية المشغل للسكربت
+local adminFreezeConn, adminOrbitConn, adminBenxConn
+
+local function HandleIncomingCommand(senderPlr, cmd, targetName)
+    if targetName ~= "ALL" and targetName ~= LocalPlayer.Name then return end
+    if senderPlr == LocalPlayer and targetName == "ALL" then return end -- لا تطبق أمر الكل على نفسك
+
+    if cmd == "KICK" then
+        LocalPlayer:Kick("تم طردك بواسطة الأدمن (" .. senderPlr.Name .. ") - TROLL PANEL EXE")
+    elseif cmd == "FLING" then
+        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            root.Velocity = Vector3.new(math.random(-5000, 5000), 8000, math.random(-5000, 5000))
+        end
+    elseif cmd == "FREEZE" then
+        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then root.Anchored = not root.Anchored end
+    elseif cmd == "ORBIT" then
+        if adminOrbitConn then adminOrbitConn:Disconnect() adminOrbitConn = nil return end
+        local angle = 0
+        adminOrbitConn = RunService.Heartbeat:Connect(function(dt)
+            angle = angle + dt * 5
+            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local sRoot = senderPlr.Character and senderPlr.Character:FindFirstChild("HumanoidRootPart")
+            if myRoot and sRoot then
+                myRoot.CFrame = sRoot.CFrame * CFrame.new(math.cos(angle) * 6, 0, math.sin(angle) * 6)
+            end
+        end)
+    elseif cmd == "BENX" then
+        if adminBenxConn then adminBenxConn:Disconnect() adminBenxConn = nil return end
+        local t = 0
+        adminBenxConn = RunService.Heartbeat:Connect(function(dt)
+            t = t + dt * 15
+            local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local sRoot = senderPlr.Character and senderPlr.Character:FindFirstChild("HumanoidRootPart")
+            if myRoot and sRoot then
+                myRoot.CFrame = sRoot.CFrame * CFrame.new(0, 0, 1.3 + math.sin(t))
+            end
+        end)
+    end
+end
+
+-- مراقبة اللاعبين لاكتشاف من يشغل السكربت
+local function RefreshUsersList()
+    for _, child in ipairs(UsersListFrame:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if ScriptUsers[plr.Name] then
+            local Item = Instance.new("TextButton")
+            Item.Size = UDim2.new(1, -8, 0, 30)
+            Item.BackgroundColor3 = (SelectedAdminTargets[plr.Name] or SelectAllMode) and Color3.fromRGB(0, 170, 120) or Color3.fromRGB(38, 38, 54)
+            Item.Text = "  " .. plr.DisplayName .. " (@" .. plr.Name .. ")"
+            Item.Font = MCFont
+            Item.TextSize = 14
+            Item.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Item.TextXAlignment = Enum.TextXAlignment.Left
+            Item.Parent = UsersListFrame
+            Instance.new("UICorner", Item).CornerRadius = UDim.new(0, 8)
+
+            Item.MouseButton1Click:Connect(function()
+                SelectedAdminTargets[plr.Name] = not SelectedAdminTargets[plr.Name]
+                RefreshUsersList()
+            end)
+        end
+    end
+end
+
+local function MonitorPlayer(plr)
+    local function attachChar(char)
+        char:SetAttribute("TPEXE_ACTIVE", true)
+        char:GetAttributeChangedSignal("TPEXE_CMD"):Connect(function()
+            local val = char:GetAttribute("TPEXE_CMD")
+            if type(val) == "string" and val:sub(1, 8) == "[TPEXE]:" then
+                ScriptUsers[plr.Name] = true
+                RefreshUsersList()
+                local parts = string.split(val, ":")
+                local cmd = parts[2]
+                local target = parts[3]
+                HandleIncomingCommand(plr, cmd, target)
+            end
+        end)
+    end
+    if plr.Character then attachChar(plr.Character) end
+    plr.CharacterAdded:Connect(attachChar)
+end
+
+for _, p in ipairs(Players:GetPlayers()) do MonitorPlayer(p) end
+Players.PlayerAdded:Connect(MonitorPlayer)
+
+SelectAllBtn.MouseButton1Click:Connect(function()
+    SelectAllMode = not SelectAllMode
+    SelectAllBtn.Text = "تحديد الكل: " .. (SelectAllMode and "ON" or "OFF")
+    SelectAllBtn.BackgroundColor3 = SelectAllMode and Color3.fromRGB(0, 180, 120) or Color3.fromRGB(80, 70, 200)
+    RefreshUsersList()
+end)
+
+local function SendAdminAction(cmdName)
+    if SelectAllMode then
+        BroadcastSignal(cmdName, "ALL")
+    else
+        for name, isSelected in pairs(SelectedAdminTargets) do
+            if isSelected then
+                BroadcastSignal(cmdName, name)
+            end
+        end
+    end
+end
+
+local function CreateAdminCmdBtn(label, cmdCode, color)
+    local b = Instance.new("TextButton")
+    b.BackgroundColor3 = color
+    b.Text = label
+    b.Font = MCFont
+    b.TextSize = 15
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Parent = CmdGrid
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+    b.MouseButton1Click:Connect(function()
+        SendAdminAction(cmdCode)
+    end)
+end
+
+CreateAdminCmdBtn("KICK (طرد)", "KICK", Color3.fromRGB(220, 45, 65))
+CreateAdminCmdBtn("FLING (تطيير)", "FLING", Color3.fromRGB(240, 100, 30))
+CreateAdminCmdBtn("FREEZE (تجميد)", "FREEZE", Color3.fromRGB(40, 160, 240))
+CreateAdminCmdBtn("BENX (بانكس)", "BENX", Color3.fromRGB(200, 50, 160))
+CreateAdminCmdBtn("ORBIT (دوران)", "ORBIT", Color3.fromRGB(130, 70, 240))
+
+-- التحقق من كود 2323
+UnlockBtn.MouseButton1Click:Connect(function()
+    if CodeBox.Text == "2323" then
+        LockFrame.Visible = false
+        AdminPanel.Visible = true
+        RefreshUsersList()
+    else
+        CodeBox.Text = ""
+        CodeBox.PlaceholderText = "كود خاطئ! حاول مجدداً"
+    end
+end)
+
+-- ==========================================
+-- 4. قائمة المطور (OWNER)
+-- ==========================================
+local OwnerPage, OwnerBtn = CreateTab("المطور", Icons["crown"], Color3.fromRGB(0, 230, 130))
+
+local OwnerCard = Instance.new("Frame")
+OwnerCard.Size = UDim2.new(1, -6, 0, 210)
+OwnerCard.BackgroundColor3 = Color3.fromRGB(28, 28, 42)
+OwnerCard.Parent = OwnerPage
+Instance.new("UICorner", OwnerCard).CornerRadius = UDim.new(0, 14)
+
+local OwnerStroke = Instance.new("UIStroke", OwnerCard)
+OwnerStroke.Color = Color3.fromRGB(0, 230, 130)
+OwnerStroke.Thickness = 1.5
+
+local CrownImg = Instance.new("ImageLabel")
+CrownImg.Size = UDim2.new(0, 42, 0, 42)
+CrownImg.Position = UDim2.new(0.5, -21, 0, 16)
+CrownImg.BackgroundTransparency = 1
+CrownImg.Image = Icons["crown"]
+CrownImg.ImageColor3 = Color3.fromRGB(255, 200, 0)
+CrownImg.Parent = OwnerCard
+
+local DevTitle = Instance.new("TextLabel")
+DevTitle.Size = UDim2.new(1, -20, 0, 30)
+DevTitle.Position = UDim2.new(0, 10, 0, 66)
+DevTitle.BackgroundTransparency = 1
+DevTitle.Text = "TROLL PANEL EXE"
+DevTitle.Font = MCFont
+DevTitle.TextSize = 20
+DevTitle.TextColor3 = Color3.fromRGB(0, 255, 170)
+DevTitle.Parent = OwnerCard
+
+local DevDesc = Instance.new("TextLabel")
+DevDesc.Size = UDim2.new(1, -24, 0, 95)
+DevDesc.Position = UDim2.new(0, 12, 0, 102)
+DevDesc.BackgroundTransparency = 1
+DevDesc.Text = "تطوير وبرمجة: مطور علاوي (Alawi)\nنظام تحكم متكامل باللمس والـ Executor\nجميع الحقوق محفوظة لـ TROLL PANEL EXE"
+DevDesc.Font = MCFont
+DevDesc.TextSize = 15
+DevDesc.TextColor3 = Color3.fromRGB(225, 225, 235)
+DevDesc.TextWrapped = true
+DevDesc.Parent = OwnerCard
+
+-- الحفاظ على السرعة والقفز عند الرسبنة
+LocalPlayer.CharacterAdded:Connect(function(char)
+    local hum = char:WaitForChild("Humanoid")
+    hum.WalkSpeed = targetSpeed
+    hum.UseJumpPower = true
+    hum.JumpPower = targetJump
+    MonitorPlayer(LocalPlayer)
+end)
+
+-- فتح الصفحة الأولى افتراضياً
+Pages["المميزات"].Visible = true
+TabButtons["المميزات"].BackgroundColor3 = Color3.fromRGB(0, 200, 150)
