@@ -1,7 +1,7 @@
 --[[
-    TROLL PANEL EXE - ALL-IN-ONE EDITION
+    TROLL PANEL EXE - MODERN VELOCITY EDITION
     Developer: مطور علاوي (Alawi)
-    Code for Admin: 2323
+    Admin Code: 2323
 ]]
 
 local Players = game:GetService("Players")
@@ -18,7 +18,7 @@ local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
 local ControlModule = require(LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
 
-local GuiName = "TrollPanelExe_Alawi"
+local GuiName = "TrollPanelExe_Modern_Alawi"
 pcall(function()
     if CoreGui:FindFirstChild(GuiName) then
         CoreGui[GuiName]:Destroy()
@@ -33,7 +33,6 @@ local Icons = {
     ["shield"] = "rbxassetid://10734951847",
     ["zap"] = "rbxassetid://10723345749",
     ["eye"] = "rbxassetid://10723346959",
-    ["eyeoff"] = "rbxassetid://10723346871",
     ["wind"] = "rbxassetid://10747382750",
     ["camera"] = "rbxassetid://10709789686",
     ["user"] = "rbxassetid://10747373176",
@@ -56,13 +55,12 @@ local Icons = {
     ["undo"] = "rbxassetid://10747365484",
     ["magnet"] = "rbxassetid://10723435069",
     ["siren"] = "rbxassetid://10734961284",
-    ["anchor"] = "rbxassetid://10709761530",
-    ["gauge"] = "rbxassetid://10723395708"
+    ["anchor"] = "rbxassetid://10709761530"
 }
 
 local MCFont = Enum.Font.Arcade
 
--- إرسال رسالة "hi ali maitor" مرة واحدة فقط عند تنفيذ أمر أدمن
+-- إرسال "hi ali maitor" مرة واحدة فقط عند تنفيذ أمر الأدمن
 local SentHiOnce = false
 local function SendHiOnceInChat()
     if SentHiOnce then return end
@@ -82,7 +80,6 @@ local function SendHiOnceInChat()
     end)
 end
 
--- واجهة المستخدم العرضية المدمجة
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = GuiName
 ScreenGui.ResetOnSpawn = false
@@ -90,29 +87,50 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 pcall(function() ScreenGui.Parent = CoreGui end)
 if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
 
-local PANEL_W, PANEL_H = 460, 270
+-- شريط صغير في أعلى المنتصف لإعادة فتح اللوحة إذا تم إغلاقها (بدون أي زر في الزوايا)
+local TopReopenPill = Instance.new("TextButton")
+TopReopenPill.Size = UDim2.new(0, 130, 0, 28)
+TopReopenPill.Position = UDim2.new(0.5, -65, 0, 8)
+TopReopenPill.BackgroundColor3 = Color3.fromRGB(28, 22, 48)
+TopReopenPill.Text = "OPEN PANEL"
+TopReopenPill.Font = MCFont
+TopReopenPill.TextSize = 13
+TopReopenPill.TextColor3 = Color3.fromRGB(0, 255, 190)
+TopReopenPill.Visible = false
+TopReopenPill.Parent = ScreenGui
+Instance.new("UICorner", TopReopenPill).CornerRadius = UDim.new(1, 0)
+local PillStroke = Instance.new("UIStroke", TopReopenPill)
+PillStroke.Thickness = 1.6
+PillStroke.Color = Color3.fromRGB(0, 255, 190)
+
+local PANEL_W, PANEL_H = 456, 266
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, PANEL_W, 0, PANEL_H)
 MainFrame.Position = UDim2.new(0.5, -PANEL_W/2, 0.5, -PANEL_H/2)
-MainFrame.BackgroundColor3 = Color3.fromRGB(16, 17, 26)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 16, 26)
 MainFrame.BorderSizePixel = 0
 MainFrame.ClipsDescendants = true
 MainFrame.Parent = ScreenGui
 
-Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 15)
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 16)
 local MainStroke = Instance.new("UIStroke", MainFrame)
-MainStroke.Thickness = 1.8
-MainStroke.Color = Color3.fromRGB(125, 95, 255)
+MainStroke.Thickness = 2
+local StrokeGrad = Instance.new("UIGradient", MainStroke)
+StrokeGrad.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 245, 185)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(145, 85, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 70, 145))
+}
 
 local BgGradient = Instance.new("UIGradient", MainFrame)
 BgGradient.Color = ColorSequence.new{
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 22, 46)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(15, 17, 26)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(36, 18, 40))
+    ColorSequenceKeypoint.new(0, ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 20, 50)).Value),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(14, 18, 29)),
+    ColorSequenceKeypoint.new(1, ColorSequenceKeypoint.new(1, Color3.fromRGB(45, 18, 44)).Value)
 }
-BgGradient.Rotation = 35
+BgGradient.Rotation = 30
 
 local function MakeDraggable(gui, dragHandle)
     local dragging, dragInput, dragStart, startPos
@@ -142,17 +160,23 @@ end
 -- الشريط العلوي
 local TopBar = Instance.new("Frame")
 TopBar.Size = UDim2.new(1, 0, 0, 36)
-TopBar.BackgroundColor3 = Color3.fromRGB(25, 24, 40)
+TopBar.BackgroundColor3 = Color3.fromRGB(24, 22, 40)
 TopBar.BorderSizePixel = 0
 TopBar.Parent = MainFrame
-Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 15)
+Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 16)
+
+local TopBarGrad = Instance.new("UIGradient", TopBar)
+TopBarGrad.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(36, 26, 62)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(22, 34, 48))
+}
 
 local TitleIcon = Instance.new("ImageLabel")
 TitleIcon.Size = UDim2.new(0, 18, 0, 18)
 TitleIcon.Position = UDim2.new(0, 12, 0.5, -9)
 TitleIcon.BackgroundTransparency = 1
 TitleIcon.Image = Icons["terminal"]
-TitleIcon.ImageColor3 = Color3.fromRGB(0, 255, 175)
+TitleIcon.ImageColor3 = Color3.fromRGB(0, 255, 185)
 TitleIcon.Parent = TopBar
 
 local TitleLabel = Instance.new("TextLabel")
@@ -169,89 +193,47 @@ TitleLabel.Parent = TopBar
 local CloseBtn = Instance.new("ImageButton")
 CloseBtn.Size = UDim2.new(0, 24, 0, 24)
 CloseBtn.Position = UDim2.new(1, -32, 0.5, -12)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(230, 55, 75)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(240, 60, 95)
 CloseBtn.Image = Icons["x"]
 CloseBtn.Parent = TopBar
 Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 7)
 
 MakeDraggable(MainFrame, TopBar)
 
--- زر الفتح العائم
-local ToggleButton = Instance.new("ImageButton")
-ToggleButton.Size = UDim2.new(0, 46, 0, 46)
-ToggleButton.Position = UDim2.new(0.08, 0, 0.25, 0)
-ToggleButton.BackgroundColor3 = Color3.fromRGB(22, 20, 36)
-ToggleButton.Image = Icons["skull"]
-ToggleButton.ImageColor3 = Color3.fromRGB(0, 255, 175)
-ToggleButton.Visible = false
-ToggleButton.Parent = ScreenGui
-Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(0, 13)
-local ToggleStroke = Instance.new("UIStroke", ToggleButton)
-ToggleStroke.Thickness = 1.8
-ToggleStroke.Color = Color3.fromRGB(0, 255, 175)
-
-local btnDragging, btnStartPos, btnStartInput, isGuiOpen = false, nil, nil, true
-
-local function ToggleMainUI(state)
-    isGuiOpen = state
-    if state then
+local function SetPanelVisible(visible)
+    if visible then
+        TopReopenPill.Visible = false
         MainFrame.Visible = true
-        MainFrame.Size = UDim2.new(0, 8, 0, 8)
-        MainFrame.Position = UDim2.new(0.5, -4, 0.5, -4)
-        ToggleButton.Visible = false
+        MainFrame.Size = UDim2.new(0, 10, 0, 10)
+        MainFrame.Position = UDim2.new(0.5, -5, 0.5, -5)
         TweenService:Create(MainFrame, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
             Size = UDim2.new(0, PANEL_W, 0, PANEL_H),
             Position = UDim2.new(0.5, -PANEL_W/2, 0.5, -PANEL_H/2)
         }):Play()
     else
         local tw = TweenService:Create(MainFrame, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-            Size = UDim2.new(0, 8, 0, 8),
-            Position = UDim2.new(0.5, -4, 0.5, -4)
+            Size = UDim2.new(0, 10, 0, 10),
+            Position = UDim2.new(0.5, -5, 0.5, -5)
         })
         tw:Play()
         tw.Completed:Connect(function()
-            if not isGuiOpen then
-                MainFrame.Visible = false
-                ToggleButton.Visible = true
-            end
+            MainFrame.Visible = false
+            TopReopenPill.Visible = true
         end)
     end
 end
 
-CloseBtn.MouseButton1Click:Connect(function() ToggleMainUI(false) end)
-
-ToggleButton.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        btnDragging = true
-        btnStartInput = input.Position
-        btnStartPos = ToggleButton.Position
-    end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-    if btnDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-        local delta = input.Position - btnStartInput
-        ToggleButton.Position = UDim2.new(btnStartPos.X.Scale, btnStartPos.X.Offset + delta.X, btnStartPos.Y.Scale, btnStartPos.Y.Offset + delta.Y)
-    end
-end)
-
-ToggleButton.InputEnded:Connect(function(input)
-    if btnDragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-        btnDragging = false
-        if (input.Position - btnStartInput).Magnitude < 10 then
-            ToggleMainUI(true)
-        end
-    end
-end)
+CloseBtn.MouseButton1Click:Connect(function() SetPanelVisible(false) end)
+TopReopenPill.MouseButton1Click:Connect(function() SetPanelVisible(true) end)
 
 -- القائمة الجانبية وحاوية الصفحات
 local Sidebar = Instance.new("Frame")
 Sidebar.Size = UDim2.new(0, 114, 1, -46)
 Sidebar.Position = UDim2.new(0, 8, 0, 41)
-Sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 32)
+Sidebar.BackgroundColor3 = Color3.fromRGB(20, 21, 34)
 Sidebar.BorderSizePixel = 0
 Sidebar.Parent = MainFrame
-Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 11)
+Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 12)
 local sLay = Instance.new("UIListLayout", Sidebar)
 sLay.Padding = UDim.new(0, 6)
 sLay.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -260,17 +242,17 @@ Instance.new("UIPadding", Sidebar).PaddingTop = UDim.new(0, 7)
 local PagesContainer = Instance.new("Frame")
 PagesContainer.Size = UDim2.new(1, -134, 1, -46)
 PagesContainer.Position = UDim2.new(0, 127, 0, 41)
-PagesContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 32)
+PagesContainer.BackgroundColor3 = Color3.fromRGB(20, 21, 34)
 PagesContainer.BorderSizePixel = 0
 PagesContainer.Parent = MainFrame
-Instance.new("UICorner", PagesContainer).CornerRadius = UDim.new(0, 11)
+Instance.new("UICorner", PagesContainer).CornerRadius = UDim.new(0, 12)
 
 local Pages, TabButtons = {}, {}
 
 local function CreateTab(name, iconId, accentColor)
     local Btn = Instance.new("TextButton")
     Btn.Size = UDim2.new(0.92, 0, 0, 36)
-    Btn.BackgroundColor3 = Color3.fromRGB(29, 29, 45)
+    Btn.BackgroundColor3 = Color3.fromRGB(30, 31, 48)
     Btn.Text = ""
     Btn.AutoButtonColor = false
     Btn.Parent = Sidebar
@@ -291,7 +273,7 @@ local function CreateTab(name, iconId, accentColor)
     Lbl.Text = name
     Lbl.Font = MCFont
     Lbl.TextSize = 13
-    Lbl.TextColor3 = Color3.fromRGB(235, 235, 245)
+    Lbl.TextColor3 = Color3.fromRGB(240, 240, 250)
     Lbl.TextXAlignment = Enum.TextXAlignment.Left
     Lbl.Parent = Btn
 
@@ -310,7 +292,7 @@ local function CreateTab(name, iconId, accentColor)
     Btn.MouseButton1Click:Connect(function()
         for _, p in pairs(Pages) do p.Visible = false end
         for _, b in pairs(TabButtons) do
-            TweenService:Create(b, TweenInfo.new(0.18), {BackgroundColor3 = Color3.fromRGB(29, 29, 45)}):Play()
+            TweenService:Create(b, TweenInfo.new(0.18), {BackgroundColor3 = Color3.fromRGB(30, 31, 48)}):Play()
         end
         Page.Visible = true
         TweenService:Create(Btn, TweenInfo.new(0.18), {BackgroundColor3 = accentColor}):Play()
@@ -324,7 +306,7 @@ end
 local function AddToggle(parent, text, iconId, color, callback)
     local Frame = Instance.new("Frame")
     Frame.Size = UDim2.new(1, -4, 0, 32)
-    Frame.BackgroundColor3 = Color3.fromRGB(29, 29, 44)
+    Frame.BackgroundColor3 = Color3.fromRGB(30, 31, 48)
     Frame.Parent = parent
     Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 9)
 
@@ -350,7 +332,7 @@ local function AddToggle(parent, text, iconId, color, callback)
     local Switch = Instance.new("TextButton")
     Switch.Size = UDim2.new(0, 42, 0, 21)
     Switch.Position = UDim2.new(1, -48, 0.5, -10.5)
-    Switch.BackgroundColor3 = Color3.fromRGB(48, 48, 66)
+    Switch.BackgroundColor3 = Color3.fromRGB(48, 50, 72)
     Switch.Text = "OFF"
     Switch.Font = MCFont
     Switch.TextSize = 11
@@ -363,7 +345,7 @@ local function AddToggle(parent, text, iconId, color, callback)
         state = not state
         Switch.Text = state and "ON" or "OFF"
         TweenService:Create(Switch, TweenInfo.new(0.18), {
-            BackgroundColor3 = state and color or Color3.fromRGB(48, 48, 66)
+            BackgroundColor3 = state and color or Color3.fromRGB(48, 50, 72)
         }):Play()
         callback(state)
     end)
@@ -402,7 +384,7 @@ end
 local function AddNumberControl(parent, text, defaultVal, minVal, maxVal, color, callback)
     local Frame = Instance.new("Frame")
     Frame.Size = UDim2.new(1, -4, 0, 32)
-    Frame.BackgroundColor3 = Color3.fromRGB(29, 29, 44)
+    Frame.BackgroundColor3 = Color3.fromRGB(30, 31, 48)
     Frame.Parent = parent
     Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 9)
 
@@ -433,13 +415,13 @@ local function AddNumberControl(parent, text, defaultVal, minVal, maxVal, color,
         b.MouseButton1Click:Connect(fn)
     end
 
-    makeBtn("-", -92, Color3.fromRGB(45, 45, 65), function()
+    makeBtn("-", -92, Color3.fromRGB(48, 50, 72), function()
         val = math.clamp(val - 10, minVal, maxVal)
         Label.Text = text .. ": " .. tostring(val)
         callback(val)
     end)
 
-    makeBtn("+", -60, Color3.fromRGB(45, 45, 65), function()
+    makeBtn("+", -60, Color3.fromRGB(48, 50, 72), function()
         val = math.clamp(val + 10, minVal, maxVal)
         Label.Text = text .. ": " .. tostring(val)
         callback(val)
@@ -452,7 +434,36 @@ local function AddNumberControl(parent, text, defaultVal, minVal, maxVal, color,
     end)
 end
 
--- نظام Fling محسّن ومستقر مع استعادة الموقع
+-- حساب حركة الهدف بناءً على سرعته واتجاهه الحقيقي
+local function GetTargetVelocityAndDir(targetPlr)
+    if not targetPlr or not targetPlr.Character then
+        return Vector3.zero, Vector3.zero, 0
+    end
+    local tRoot = targetPlr.Character:FindFirstChild("HumanoidRootPart")
+    local tHum = targetPlr.Character:FindFirstChildOfClass("Humanoid")
+    if not tRoot then return Vector3.zero, Vector3.zero, 0 end
+
+    local vel = tRoot.AssemblyLinearVelocity
+    local flatVel = Vector3.new(vel.X, 0, vel.Z)
+    local speed = flatVel.Magnitude
+    local dir = Vector3.zero
+
+    if speed > 0.35 then
+        dir = flatVel.Unit
+    elseif tHum and tHum.MoveDirection.Magnitude > 0.05 then
+        dir = Vector3.new(tHum.MoveDirection.X, 0, tHum.MoveDirection.Z).Unit
+        speed = math.max(tHum.WalkSpeed, 16)
+    else
+        local look = tRoot.CFrame.LookVector
+        dir = Vector3.new(look.X, 0, look.Z)
+        if dir.Magnitude > 0 then dir = dir.Unit end
+        speed = 0
+    end
+
+    return vel, dir, speed
+end
+
+-- نظام Fling محسّن ومتوازن مع استعادة الموقع
 local activeFlingRunning = false
 local function PerformStableFling(targetPlr)
     if activeFlingRunning or not targetPlr or not targetPlr.Character then return end
@@ -498,25 +509,27 @@ local function PerformStableFling(targetPlr)
             activeFlingRunning = false
             return
         end
-        myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 0, -1)
+        local _, dir, spd = GetTargetVelocityAndDir(targetPlr)
+        local leadPos = tRoot.Position + (dir * math.clamp(spd * 0.14, 0, 8))
+        myRoot.CFrame = CFrame.lookAt(leadPos, tRoot.Position)
         myRoot.AssemblyLinearVelocity = Vector3.new(18000, 18000, 18000)
     end)
 end
 
 -- ==========================================
--- 1. قائمة المميزات (4 أساسيات + 20 ميزة جديدة)
+-- 1. قائمة المميزات (4 أساسيات + 20 ميزة)
 -- ==========================================
-local FeaturesPage = CreateTab("المميزات", Icons["zap"], Color3.fromRGB(0, 210, 155))
+local FeaturesPage = CreateTab("المميزات", Icons["zap"], Color3.fromRGB(0, 225, 165))
 local targetSpeed, targetJump = 16, 50
 
-AddNumberControl(FeaturesPage, "السرعة (Speed)", 16, 16, 300, Color3.fromRGB(0, 210, 155), function(v)
+AddNumberControl(FeaturesPage, "السرعة (Speed)", 16, 16, 300, Color3.fromRGB(0, 225, 165), function(v)
     targetSpeed = v
     if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
         LocalPlayer.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = v
     end
 end)
 
-AddNumberControl(FeaturesPage, "القفز (Jump)", 50, 50, 400, Color3.fromRGB(0, 165, 255), function(v)
+AddNumberControl(FeaturesPage, "القفز (Jump)", 50, 50, 400, Color3.fromRGB(0, 175, 255), function(v)
     targetJump = v
     if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
         LocalPlayer.Character:FindFirstChildOfClass("Humanoid").UseJumpPower = true
@@ -525,7 +538,7 @@ AddNumberControl(FeaturesPage, "القفز (Jump)", 50, 50, 400, Color3.fromRGB(
 end)
 
 local flying, flySpeed, flyConn, flyBV, flyBG = false, 65, nil, nil, nil
-AddToggle(FeaturesPage, "طيران باللمس (Fly)", Icons["wind"], Color3.fromRGB(0, 185, 255), function(state)
+AddToggle(FeaturesPage, "طيران باللمس (Fly)", Icons["wind"], Color3.fromRGB(0, 195, 255), function(state)
     flying = state
     local char = LocalPlayer.Character
     local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -554,7 +567,7 @@ AddToggle(FeaturesPage, "طيران باللمس (Fly)", Icons["wind"], Color3.f
 end)
 
 local freecamEnabled, fcPos, fcRot, fcConn, fcTouchConn, fcSpeed = false, Vector3.zero, Vector2.zero, nil, nil, 1.5
-AddToggle(FeaturesPage, "كاميرا حرة (Freecam)", Icons["camera"], Color3.fromRGB(165, 95, 255), function(state)
+AddToggle(FeaturesPage, "كاميرا حرة (Freecam)", Icons["camera"], Color3.fromRGB(175, 95, 255), function(state)
     freecamEnabled = state
     local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if freecamEnabled then
@@ -584,8 +597,6 @@ AddToggle(FeaturesPage, "كاميرا حرة (Freecam)", Icons["camera"], Color3
     end
 end)
 
--- 20 ميزة إضافية في المميزات:
--- 1. NoClip
 local noclipConn
 AddToggle(FeaturesPage, "1. اختراق الجدران (NoClip)", Icons["ghost"], Color3.fromRGB(120, 220, 255), function(state)
     if state then
@@ -599,7 +610,6 @@ AddToggle(FeaturesPage, "1. اختراق الجدران (NoClip)", Icons["ghost"
     elseif noclipConn then noclipConn:Disconnect() noclipConn = nil end
 end)
 
--- 2. Infinite Jump
 local infJump = false
 UserInputService.JumpRequest:Connect(function()
     if infJump and LocalPlayer.Character then
@@ -609,14 +619,13 @@ UserInputService.JumpRequest:Connect(function()
 end)
 AddToggle(FeaturesPage, "2. قفز لانهائي (Inf Jump)", Icons["sparkles"], Color3.fromRGB(255, 200, 40), function(s) infJump = s end)
 
--- 3. ESP
 local espOn, espTask = false, nil
 local function RefreshESP()
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr ~= LocalPlayer and plr.Character and not plr.Character:FindFirstChild("TPX_ESP") then
             local h = Instance.new("Highlight")
             h.Name = "TPX_ESP"
-            h.FillColor = Color3.fromRGB(255, 65, 110)
+            h.FillColor = Color3.fromRGB(255, 65, 130)
             h.OutlineColor = Color3.fromRGB(255, 255, 255)
             h.FillTransparency = 0.55
             h.Parent = plr.Character
@@ -628,7 +637,7 @@ local function ClearESP()
         if plr.Character and plr.Character:FindFirstChild("TPX_ESP") then plr.Character.TPX_ESP:Destroy() end
     end
 end
-AddToggle(FeaturesPage, "3. كشف اللاعبين (ESP)", Icons["eye"], Color3.fromRGB(255, 75, 120), function(state)
+AddToggle(FeaturesPage, "3. كشف اللاعبين (ESP)", Icons["eye"], Color3.fromRGB(255, 75, 135), function(state)
     espOn = state
     if espOn then
         RefreshESP()
@@ -639,7 +648,6 @@ AddToggle(FeaturesPage, "3. كشف اللاعبين (ESP)", Icons["eye"], Color3
     end
 end)
 
--- 4. Anti-AFK
 local afkConn
 AddToggle(FeaturesPage, "4. منع الخمول (Anti-AFK)", Icons["activity"], Color3.fromRGB(60, 220, 140), function(state)
     if state then
@@ -650,7 +658,6 @@ AddToggle(FeaturesPage, "4. منع الخمول (Anti-AFK)", Icons["activity"], 
     elseif afkConn then afkConn:Disconnect() afkConn = nil end
 end)
 
--- 5. FullBright
 local oBright, oAmb, oOut = Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient
 AddToggle(FeaturesPage, "5. إضاءة كاملة (FullBright)", Icons["sun"], Color3.fromRGB(255, 225, 80), function(state)
     Lighting.Brightness = state and 3 or oBright
@@ -658,17 +665,14 @@ AddToggle(FeaturesPage, "5. إضاءة كاملة (FullBright)", Icons["sun"], C
     Lighting.OutdoorAmbient = state and Color3.new(1,1,1) or oOut
 end)
 
--- 6. Night Mode
-AddToggle(FeaturesPage, "6. وضع الليل (NightMode)", Icons["moon"], Color3.fromRGB(110, 130, 255), function(state)
+AddToggle(FeaturesPage, "6. وضع الليل (NightMode)", Icons["moon"], Color3.fromRGB(115, 135, 255), function(state)
     Lighting.ClockTime = state and 0 or 14
 end)
 
--- 7. FOV
-AddNumberControl(FeaturesPage, "7. زاوية الرؤية (FOV)", 70, 50, 120, Color3.fromRGB(140, 110, 255), function(v) Camera.FieldOfView = v end)
+AddNumberControl(FeaturesPage, "7. زاوية الرؤية (FOV)", 70, 50, 120, Color3.fromRGB(145, 110, 255), function(v) Camera.FieldOfView = v end)
 
--- 8. Spinbot
 local spinConn
-AddToggle(FeaturesPage, "8. دوران سريع (Spinbot)", Icons["rotate"], Color3.fromRGB(220, 80, 220), function(state)
+AddToggle(FeaturesPage, "8. دوران سريع (Spinbot)", Icons["rotate"], Color3.fromRGB(235, 80, 210), function(state)
     if state then
         spinConn = RunService.Heartbeat:Connect(function(dt)
             local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
@@ -677,25 +681,19 @@ AddToggle(FeaturesPage, "8. دوران سريع (Spinbot)", Icons["rotate"], Col
     elseif spinConn then spinConn:Disconnect() spinConn = nil end
 end)
 
--- 9. Dash TP
-AddActionBtn(FeaturesPage, "9. اندفاع للأمام (Dash TP)", Icons["navigation"], Color3.fromRGB(0, 165, 220), function()
+AddActionBtn(FeaturesPage, "9. اندفاع للأمام (Dash TP)", Icons["navigation"], Color3.fromRGB(0, 175, 235), function()
     local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if r then r.CFrame = r.CFrame + (Camera.CFrame.LookVector * 22) end
 end)
 
--- 10. Low Gravity
-AddToggle(FeaturesPage, "10. جاذبية خفيفة (LowGrav)", Icons["feather"], Color3.fromRGB(110, 200, 255), function(s) workspace.Gravity = s and 45 or 196.2 end)
-
--- 11. Zero Gravity
+AddToggle(FeaturesPage, "10. جاذبية خفيفة (LowGrav)", Icons["feather"], Color3.fromRGB(110, 205, 255), function(s) workspace.Gravity = s and 45 or 196.2 end)
 AddToggle(FeaturesPage, "11. انعدام الجاذبية (ZeroGrav)", Icons["wind"], Color3.fromRGB(70, 210, 235), function(s) workspace.Gravity = s and 0 or 196.2 end)
 
--- 12. Platform Stand
 AddToggle(FeaturesPage, "12. تعليق الشخصية (Float)", Icons["anchor"], Color3.fromRGB(130, 160, 255), function(state)
     local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if r then r.Anchored = state end
 end)
 
--- 13. Auto Respawn
 local autoRespawn = false
 LocalPlayer.CharacterAdded:Connect(function(char)
     local hum = char:WaitForChild("Humanoid")
@@ -711,37 +709,31 @@ LocalPlayer.CharacterAdded:Connect(function(char)
 end)
 AddToggle(FeaturesPage, "13. إعادة إحياء سريع (AutoRS)", Icons["undo"], Color3.fromRGB(255, 130, 60), function(s) autoRespawn = s end)
 
--- 14. Sit Toggle
-AddToggle(FeaturesPage, "14. وضعية الجلوس (Sit)", Icons["user"], Color3.fromRGB(180, 120, 255), function(s)
+AddToggle(FeaturesPage, "14. وضعية الجلوس (Sit)", Icons["user"], Color3.fromRGB(185, 120, 255), function(s)
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
     if hum then hum.Sit = s end
 end)
 
--- 15. Jump Toggle
 AddActionBtn(FeaturesPage, "15. قفزة فورية (JumpNow)", Icons["arrowup"], Color3.fromRGB(0, 195, 135), function()
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
     if hum then hum.Jump = true end
 end)
 
--- 16. Camera Reset
-AddActionBtn(FeaturesPage, "16. إعادة الكاميرا (ResetCam)", Icons["camera"], Color3.fromRGB(90, 120, 230), function()
+AddActionBtn(FeaturesPage, "16. إعادة الكاميرا (ResetCam)", Icons["camera"], Color3.fromRGB(95, 125, 235), function()
     Camera.CameraType = Enum.CameraType.Custom
     if LocalPlayer.Character then Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid") end
 end)
 
--- 17. Speed Boost Pulse
-AddActionBtn(FeaturesPage, "17. دفعة سرعة (SpeedBoost)", Icons["zap"], Color3.fromRGB(240, 160, 30), function()
+AddActionBtn(FeaturesPage, "17. دفعة سرعة (SpeedBoost)", Icons["zap"], Color3.fromRGB(245, 160, 35), function()
     local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if r then r.AssemblyLinearVelocity = r.CFrame.LookVector * 120 end
 end)
 
--- 18. High Up TP
 AddActionBtn(FeaturesPage, "18. صعود للأعلى (SkyTP)", Icons["arrowup"], Color3.fromRGB(70, 150, 255), function()
     local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if r then r.CFrame = r.CFrame + Vector3.new(0, 60, 0) end
 end)
 
--- 19. Safe Ground TP
 AddActionBtn(FeaturesPage, "19. هبوط آمن (SafeDrop)", Icons["feather"], Color3.fromRGB(40, 185, 155), function()
     local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if r then
@@ -750,8 +742,7 @@ AddActionBtn(FeaturesPage, "19. هبوط آمن (SafeDrop)", Icons["feather"], C
     end
 end)
 
--- 20. Nearest Player TP
-AddActionBtn(FeaturesPage, "20. انتقال لأقرب لاعب (NearTP)", Icons["compass"], Color3.fromRGB(220, 85, 130), function()
+AddActionBtn(FeaturesPage, "20. انتقال لأقرب لاعب (NearTP)", Icons["compass"], Color3.fromRGB(230, 85, 140), function()
     local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if not myRoot then return end
     local best, dist = nil, math.huge
@@ -765,9 +756,9 @@ AddActionBtn(FeaturesPage, "20. انتقال لأقرب لاعب (NearTP)", Icon
 end)
 
 -- ==========================================
--- 2. قائمة الهدف / الترول (نظام الهدف + صورة + 20 ميزة)
+-- 2. قائمة الهدف (حركة معتمدة على السرعة والاتجاه + 20 ميزة)
 -- ==========================================
-local TrollPage = CreateTab("الهدف", Icons["target"], Color3.fromRGB(255, 65, 100))
+local TrollPage = CreateTab("الهدف", Icons["target"], Color3.fromRGB(255, 70, 130))
 local SelectedTarget = nil
 local SavedReturnCF = nil
 
@@ -778,10 +769,10 @@ end
 
 local TargetCard = Instance.new("Frame")
 TargetCard.Size = UDim2.new(1, -4, 0, 56)
-TargetCard.BackgroundColor3 = Color3.fromRGB(32, 25, 44)
+TargetCard.BackgroundColor3 = Color3.fromRGB(34, 24, 52)
 TargetCard.Parent = TrollPage
 Instance.new("UICorner", TargetCard).CornerRadius = UDim.new(0, 10)
-Instance.new("UIStroke", TargetCard).Color = Color3.fromRGB(255, 65, 100)
+Instance.new("UIStroke", TargetCard).Color = Color3.fromRGB(255, 70, 130)
 
 local TargetAvatar = Instance.new("ImageLabel")
 TargetAvatar.Size = UDim2.new(0, 42, 0, 42)
@@ -809,14 +800,14 @@ TargetUserLbl.BackgroundTransparency = 1
 TargetUserLbl.Text = "اضغط تغيير لاختيار لاعب"
 TargetUserLbl.Font = MCFont
 TargetUserLbl.TextSize = 11
-TargetUserLbl.TextColor3 = Color3.fromRGB(185, 185, 200)
+TargetUserLbl.TextColor3 = Color3.fromRGB(190, 190, 210)
 TargetUserLbl.TextXAlignment = Enum.TextXAlignment.Left
 TargetUserLbl.Parent = TargetCard
 
 local NextTargetBtn = Instance.new("TextButton")
 NextTargetBtn.Size = UDim2.new(0, 62, 0, 30)
 NextTargetBtn.Position = UDim2.new(1, -69, 0.5, -15)
-NextTargetBtn.BackgroundColor3 = Color3.fromRGB(255, 65, 100)
+NextTargetBtn.BackgroundColor3 = Color3.fromRGB(255, 70, 130)
 NextTargetBtn.Text = "تغيير"
 NextTargetBtn.Font = MCFont
 NextTargetBtn.TextSize = 13
@@ -853,9 +844,48 @@ NextTargetBtn.MouseButton1Click:Connect(function()
     UpdateTargetUI(list[playerIdx])
 end)
 
--- 20 ميزة على الهدف:
--- 1. View
-AddToggle(TrollPage, "1. مراقبة الهدف (View)", Icons["eye"], Color3.fromRGB(0, 190, 255), function(state)
+-- 1. تقدم للأمام معتمد على سرعة واتجاه الهدف عند تحركه
+local leadVelDirConn
+AddToggle(TrollPage, "1. تقدم أمامه بالسرعة والاتجاه", Icons["navigation"], Color3.fromRGB(0, 235, 180), function(state)
+    if state then
+        SaveReturnPoint()
+        leadVelDirConn = RunService.Heartbeat:Connect(function()
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then
+                local _, dir, spd = GetTargetVelocityAndDir(SelectedTarget)
+                if spd > 0.4 and dir.Magnitude > 0 then
+                    local advanceDist = math.clamp(spd * 0.24, 3, 14)
+                    local aheadPos = tr.Position + (dir * advanceDist)
+                    r.CFrame = CFrame.lookAt(aheadPos, aheadPos + dir)
+                    r.AssemblyLinearVelocity = dir * spd
+                end
+            end
+        end)
+    elseif leadVelDirConn then leadVelDirConn:Disconnect() leadVelDirConn = nil end
+end)
+
+-- 2. ملاحقة ديناميكية تتناسب مع سرعة واتجاه الهدف
+local dynChaseConn
+AddToggle(TrollPage, "2. ملاحقة سرعة واتجاه (DynChase)", Icons["zap"], Color3.fromRGB(255, 165, 30), function(state)
+    if state then
+        SaveReturnPoint()
+        dynChaseConn = RunService.Heartbeat:Connect(function()
+            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
+            if r and tr then
+                local _, dir, spd = GetTargetVelocityAndDir(SelectedTarget)
+                local offset = (spd > 0.4 and dir.Magnitude > 0) and (dir * math.clamp(spd * 0.16, 2.5, 9)) or (-tr.CFrame.LookVector * 3)
+                local goalPos = tr.Position + offset
+                r.CFrame = CFrame.lookAt(goalPos, tr.Position)
+                if spd > 0.4 then r.AssemblyLinearVelocity = dir * spd end
+            end
+        end)
+    elseif dynChaseConn then dynChaseConn:Disconnect() dynChaseConn = nil end
+end)
+
+-- 3. View
+AddToggle(TrollPage, "3. مراقبة الهدف (View)", Icons["eye"], Color3.fromRGB(0, 190, 255), function(state)
     if state and SelectedTarget and SelectedTarget.Character then
         Camera.CameraSubject = SelectedTarget.Character:FindFirstChildOfClass("Humanoid")
     elseif LocalPlayer.Character then
@@ -863,14 +893,14 @@ AddToggle(TrollPage, "1. مراقبة الهدف (View)", Icons["eye"], Color3.f
     end
 end)
 
--- 2. Fling
-AddActionBtn(TrollPage, "2. تطيير الهدف (Fling)", Icons["flame"], Color3.fromRGB(255, 85, 45), function()
+-- 4. Fling
+AddActionBtn(TrollPage, "4. تطيير الهدف (Fling)", Icons["flame"], Color3.fromRGB(255, 85, 50), function()
     PerformStableFling(SelectedTarget)
 end)
 
--- 3. HeadSit
+-- 5. HeadSit
 local headSitConn
-AddToggle(TrollPage, "3. جلوس على الرأس (HeadSit)", Icons["crown"], Color3.fromRGB(255, 190, 0), function(state)
+AddToggle(TrollPage, "5. جلوس على الرأس (HeadSit)", Icons["crown"], Color3.fromRGB(255, 200, 0), function(state)
     if state then
         SaveReturnPoint()
         headSitConn = RunService.Heartbeat:Connect(function()
@@ -886,9 +916,9 @@ AddToggle(TrollPage, "3. جلوس على الرأس (HeadSit)", Icons["crown"], 
     end
 end)
 
--- 4. Bang
+-- 6. Bang
 local bangConn
-AddToggle(TrollPage, "4. بانغ (Bang)", Icons["flame"], Color3.fromRGB(230, 50, 140), function(state)
+AddToggle(TrollPage, "6. بانغ (Bang)", Icons["flame"], Color3.fromRGB(235, 55, 145), function(state)
     if state then
         SaveReturnPoint()
         local t = 0
@@ -901,16 +931,16 @@ AddToggle(TrollPage, "4. بانغ (Bang)", Icons["flame"], Color3.fromRGB(230, 5
     elseif bangConn then bangConn:Disconnect() bangConn = nil end
 end)
 
--- 5. Join Target
-AddActionBtn(TrollPage, "5. الانتقال للهدف (Join)", Icons["navigation"], Color3.fromRGB(0, 185, 130), function()
+-- 7. Join Target
+AddActionBtn(TrollPage, "7. الانتقال للهدف (Join)", Icons["navigation"], Color3.fromRGB(0, 190, 135), function()
     local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
     if r and tr then SaveReturnPoint() r.CFrame = tr.CFrame * CFrame.new(0, 0, 3.5) end
 end)
 
--- 6. Attach Back
+-- 8. Attach Back
 local attachBackConn
-AddToggle(TrollPage, "6. التصاق خلفي (AttachBack)", Icons["link"], Color3.fromRGB(110, 160, 255), function(state)
+AddToggle(TrollPage, "8. التصاق خلفي (AttachBack)", Icons["link"], Color3.fromRGB(115, 165, 255), function(state)
     if state then
         SaveReturnPoint()
         attachBackConn = RunService.Heartbeat:Connect(function()
@@ -921,9 +951,9 @@ AddToggle(TrollPage, "6. التصاق خلفي (AttachBack)", Icons["link"], Col
     elseif attachBackConn then attachBackConn:Disconnect() attachBackConn = nil end
 end)
 
--- 7. Attach Front
+-- 9. Attach Front
 local attachFrontConn
-AddToggle(TrollPage, "7. التصاق أمامي (AttachFront)", Icons["magnet"], Color3.fromRGB(90, 205, 255), function(state)
+AddToggle(TrollPage, "9. التصاق أمامي (AttachFront)", Icons["magnet"], Color3.fromRGB(90, 210, 255), function(state)
     if state then
         SaveReturnPoint()
         attachFrontConn = RunService.Heartbeat:Connect(function()
@@ -934,9 +964,9 @@ AddToggle(TrollPage, "7. التصاق أمامي (AttachFront)", Icons["magnet"]
     elseif attachFrontConn then attachFrontConn:Disconnect() attachFrontConn = nil end
 end)
 
--- 8. Orbit Target
+-- 10. Orbit Target
 local orbitTConn
-AddToggle(TrollPage, "8. دوران حوله (Orbit)", Icons["rotate"], Color3.fromRGB(150, 85, 255), function(state)
+AddToggle(TrollPage, "10. دوران حوله (Orbit)", Icons["rotate"], Color3.fromRGB(155, 85, 255), function(state)
     if state then
         SaveReturnPoint()
         local ang = 0
@@ -949,9 +979,9 @@ AddToggle(TrollPage, "8. دوران حوله (Orbit)", Icons["rotate"], Color3.f
     elseif orbitTConn then orbitTConn:Disconnect() orbitTConn = nil end
 end)
 
--- 9. Follow Target
+-- 11. Follow Target
 local followTConn
-AddToggle(TrollPage, "9. لحاق تلقائي (Follow)", Icons["target"], Color3.fromRGB(45, 190, 255), function(state)
+AddToggle(TrollPage, "11. لحاق تلقائي (Follow)", Icons["target"], Color3.fromRGB(45, 195, 255), function(state)
     if state then
         followTConn = RunService.Heartbeat:Connect(function()
             local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -961,9 +991,9 @@ AddToggle(TrollPage, "9. لحاق تلقائي (Follow)", Icons["target"], Color
     elseif followTConn then followTConn:Disconnect() followTConn = nil end
 end)
 
--- 10. Spam Jump Above
+-- 12. Spam Jump Above
 local spamJConn
-AddToggle(TrollPage, "10. قفز فوقه (SpamJump)", Icons["arrowup"], Color3.fromRGB(0, 215, 165), function(state)
+AddToggle(TrollPage, "12. قفز فوقه (SpamJump)", Icons["arrowup"], Color3.fromRGB(0, 215, 165), function(state)
     if state then
         SaveReturnPoint()
         local t = 0
@@ -976,8 +1006,8 @@ AddToggle(TrollPage, "10. قفز فوقه (SpamJump)", Icons["arrowup"], Color3.
     elseif spamJConn then spamJConn:Disconnect() spamJConn = nil end
 end)
 
--- 11. Bump Target
-AddActionBtn(TrollPage, "11. صدم الهدف (Bump)", Icons["zap"], Color3.fromRGB(240, 95, 65), function()
+-- 13. Bump Target
+AddActionBtn(TrollPage, "13. صدم الهدف (Bump)", Icons["zap"], Color3.fromRGB(245, 95, 70), function()
     local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
     if r and tr then
@@ -987,9 +1017,9 @@ AddActionBtn(TrollPage, "11. صدم الهدف (Bump)", Icons["zap"], Color3.fro
     end
 end)
 
--- 12. Spin Hit
+-- 14. Spin Hit
 local spinHConn
-AddToggle(TrollPage, "12. دوران صدمي (SpinHit)", Icons["sparkles"], Color3.fromRGB(215, 70, 215), function(state)
+AddToggle(TrollPage, "14. دوران صدمي (SpinHit)", Icons["sparkles"], Color3.fromRGB(220, 75, 220), function(state)
     if state then
         SaveReturnPoint()
         spinHConn = RunService.Heartbeat:Connect(function(dt)
@@ -1000,9 +1030,9 @@ AddToggle(TrollPage, "12. دوران صدمي (SpinHit)", Icons["sparkles"], Col
     elseif spinHConn then spinHConn:Disconnect() spinHConn = nil end
 end)
 
--- 13. Top View
+-- 15. Top View
 local topVConn
-AddToggle(TrollPage, "13. مراقبة علوية (TopView)", Icons["compass"], Color3.fromRGB(90, 210, 140), function(state)
+AddToggle(TrollPage, "15. مراقبة علوية (TopView)", Icons["compass"], Color3.fromRGB(90, 215, 145), function(state)
     if state and SelectedTarget and SelectedTarget.Character then
         local tr = SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
         if tr then
@@ -1018,9 +1048,9 @@ AddToggle(TrollPage, "13. مراقبة علوية (TopView)", Icons["compass"], 
     end
 end)
 
--- 14. Side View
+-- 16. Side View
 local sideVConn
-AddToggle(TrollPage, "14. مراقبة جانبية (SideView)", Icons["eye"], Color3.fromRGB(70, 170, 240), function(state)
+AddToggle(TrollPage, "16. مراقبة جانبية (SideView)", Icons["eye"], Color3.fromRGB(70, 175, 245), function(state)
     if state and SelectedTarget and SelectedTarget.Character then
         local tr = SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
         if tr then
@@ -1036,9 +1066,9 @@ AddToggle(TrollPage, "14. مراقبة جانبية (SideView)", Icons["eye"], C
     end
 end)
 
--- 15. Cam Shake
+-- 17. Cam Shake
 local shakeConn
-AddToggle(TrollPage, "15. اهتزاز الكاميرا (Shake)", Icons["activity"], Color3.fromRGB(255, 140, 40), function(state)
+AddToggle(TrollPage, "17. اهتزاز الكاميرا (Shake)", Icons["activity"], Color3.fromRGB(255, 145, 45), function(state)
     if state then
         shakeConn = RunService.RenderStepped:Connect(function()
             Camera.CFrame = Camera.CFrame * CFrame.new(math.random(-25, 25) * 0.01, math.random(-25, 25) * 0.01, 0)
@@ -1046,16 +1076,14 @@ AddToggle(TrollPage, "15. اهتزاز الكاميرا (Shake)", Icons["activit
     elseif shakeConn then shakeConn:Disconnect() shakeConn = nil end
 end)
 
--- 16. Target Highlight
-local tHighlightOn = false
-AddToggle(TrollPage, "16. تمييز الهدف (TargetESP)", Icons["siren"], Color3.fromRGB(255, 55, 85), function(state)
-    tHighlightOn = state
+-- 18. Target Highlight
+AddToggle(TrollPage, "18. تمييز الهدف (TargetESP)", Icons["siren"], Color3.fromRGB(255, 60, 95), function(state)
     if SelectedTarget and SelectedTarget.Character then
         local existing = SelectedTarget.Character:FindFirstChild("TPX_TargetHL")
         if state and not existing then
             local hl = Instance.new("Highlight")
             hl.Name = "TPX_TargetHL"
-            hl.FillColor = Color3.fromRGB(255, 180, 0)
+            hl.FillColor = Color3.fromRGB(255, 190, 0)
             hl.OutlineColor = Color3.fromRGB(255, 50, 50)
             hl.Parent = SelectedTarget.Character
         elseif not state and existing then
@@ -1064,38 +1092,12 @@ AddToggle(TrollPage, "16. تمييز الهدف (TargetESP)", Icons["siren"], Co
     end
 end)
 
--- 17. Above Float
-local aboveConn
-AddToggle(TrollPage, "17. تحليق فوقه (Above)", Icons["wind"], Color3.fromRGB(120, 210, 255), function(state)
-    if state then
-        SaveReturnPoint()
-        aboveConn = RunService.Heartbeat:Connect(function()
-            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, 7, 0) end
-        end)
-    elseif aboveConn then aboveConn:Disconnect() aboveConn = nil end
-end)
-
--- 18. Under Float
-local underConn
-AddToggle(TrollPage, "18. أسفل الهدف (Under)", Icons["anchor"], Color3.fromRGB(160, 100, 255), function(state)
-    if state then
-        SaveReturnPoint()
-        underConn = RunService.Heartbeat:Connect(function()
-            local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            local tr = SelectedTarget and SelectedTarget.Character and SelectedTarget.Character:FindFirstChild("HumanoidRootPart")
-            if r and tr then r.CFrame = tr.CFrame * CFrame.new(0, -5, 0) end
-        end)
-    elseif underConn then underConn:Disconnect() underConn = nil end
-end)
-
 -- 19. Stop All Target Loops
-AddActionBtn(TrollPage, "19. إيقاف كل حركات الهدف", Icons["x"], Color3.fromRGB(185, 45, 65), function()
-    for _, c in ipairs({headSitConn, bangConn, attachBackConn, attachFrontConn, orbitTConn, followTConn, spamJConn, spinHConn, topVConn, sideVConn, shakeConn, aboveConn, underConn}) do
+AddActionBtn(TrollPage, "19. إيقاف كل حركات الهدف", Icons["x"], Color3.fromRGB(190, 45, 70), function()
+    for _, c in ipairs({leadVelDirConn, dynChaseConn, headSitConn, bangConn, attachBackConn, attachFrontConn, orbitTConn, followTConn, spamJConn, spinHConn, topVConn, sideVConn, shakeConn}) do
         if c then c:Disconnect() end
     end
-    headSitConn, bangConn, attachBackConn, attachFrontConn, orbitTConn, followTConn, spamJConn, spinHConn, topVConn, sideVConn, shakeConn, aboveConn, underConn = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+    leadVelDirConn, dynChaseConn, headSitConn, bangConn, attachBackConn, attachFrontConn, orbitTConn, followTConn, spamJConn, spinHConn, topVConn, sideVConn, shakeConn = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
     Camera.CameraType = Enum.CameraType.Custom
     if LocalPlayer.Character then
         Camera.CameraSubject = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -1105,19 +1107,19 @@ AddActionBtn(TrollPage, "19. إيقاف كل حركات الهدف", Icons["x"],
 end)
 
 -- 20. Return Saved Pos
-AddActionBtn(TrollPage, "20. العودة لمكانك (Return)", Icons["undo"], Color3.fromRGB(0, 175, 125), function()
+AddActionBtn(TrollPage, "20. العودة لمكانك (Return)", Icons["undo"], Color3.fromRGB(0, 180, 130), function()
     local r = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
     if r and SavedReturnCF then r.CFrame = SavedReturnCF end
 end)
 
 -- ==========================================
--- 3. قائمة الأدمن (كود 2323 + ظهور المشغلين + تنفيذ + hi ali maitor مرة واحدة)
+-- 3. قائمة الأدمن (كود 2323 - بدون حشر كل السيرفر + إضافة/رصد المشغلين)
 -- ==========================================
-local AdminPage = CreateTab("ادمن", Icons["shield"], Color3.fromRGB(255, 175, 0))
+local AdminPage = CreateTab("ادمن", Icons["shield"], Color3.fromRGB(255, 180, 0))
 
 local LockFrame = Instance.new("Frame")
 LockFrame.Size = UDim2.new(1, -4, 0, 185)
-LockFrame.BackgroundColor3 = Color3.fromRGB(28, 26, 42)
+LockFrame.BackgroundColor3 = Color3.fromRGB(28, 26, 44)
 LockFrame.Parent = AdminPage
 Instance.new("UICorner", LockFrame).CornerRadius = UDim.new(0, 10)
 
@@ -1126,7 +1128,7 @@ LockIcon.Size = UDim2.new(0, 28, 0, 28)
 LockIcon.Position = UDim2.new(0.5, -14, 0, 14)
 LockIcon.BackgroundTransparency = 1
 LockIcon.Image = Icons["lock"]
-LockIcon.ImageColor3 = Color3.fromRGB(255, 175, 0)
+LockIcon.ImageColor3 = Color3.fromRGB(255, 180, 0)
 LockIcon.Parent = LockFrame
 
 local LockTitle = Instance.new("TextLabel")
@@ -1142,19 +1144,19 @@ LockTitle.Parent = LockFrame
 local CodeBox = Instance.new("TextBox")
 CodeBox.Size = UDim2.new(0.68, 0, 0, 32)
 CodeBox.Position = UDim2.new(0.16, 0, 0, 76)
-CodeBox.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
+CodeBox.BackgroundColor3 = Color3.fromRGB(18, 18, 28)
 CodeBox.PlaceholderText = "أدخل الكود..."
 CodeBox.Text = ""
 CodeBox.Font = MCFont
 CodeBox.TextSize = 15
-CodeBox.TextColor3 = Color3.fromRGB(0, 255, 175)
+CodeBox.TextColor3 = Color3.fromRGB(0, 255, 185)
 CodeBox.Parent = LockFrame
 Instance.new("UICorner", CodeBox).CornerRadius = UDim.new(0, 8)
 
 local UnlockBtn = Instance.new("TextButton")
 UnlockBtn.Size = UDim2.new(0.52, 0, 0, 32)
 UnlockBtn.Position = UDim2.new(0.24, 0, 0, 118)
-UnlockBtn.BackgroundColor3 = Color3.fromRGB(255, 175, 0)
+UnlockBtn.BackgroundColor3 = Color3.fromRGB(255, 180, 0)
 UnlockBtn.Text = "دخول القائمة"
 UnlockBtn.Font = MCFont
 UnlockBtn.TextSize = 14
@@ -1163,36 +1165,39 @@ UnlockBtn.Parent = LockFrame
 Instance.new("UICorner", UnlockBtn).CornerRadius = UDim.new(0, 8)
 
 local AdminPanel = Instance.new("Frame")
-AdminPanel.Size = UDim2.new(1, -4, 0, 240)
+AdminPanel.Size = UDim2.new(1, -4, 0, 245)
 AdminPanel.BackgroundTransparency = 1
 AdminPanel.Visible = false
 AdminPanel.Parent = AdminPage
 
-local AdminInfo = Instance.new("TextLabel")
-AdminInfo.Size = UDim2.new(0.55, 0, 0, 22)
-AdminInfo.BackgroundTransparency = 1
-AdminInfo.Text = "مشغلو السكربت:"
-AdminInfo.Font = MCFont
-AdminInfo.TextSize = 13
-AdminInfo.TextColor3 = Color3.fromRGB(0, 255, 175)
-AdminInfo.TextXAlignment = Enum.TextXAlignment.Left
-AdminInfo.Parent = AdminPanel
+-- خانة إضافة لاعب محدد بالاسم أو جزء من الاسم بدلاً من حشر كل لاعبي السيرفر
+local AddBox = Instance.new("TextBox")
+AddBox.Size = UDim2.new(1, -72, 0, 24)
+AddBox.Position = UDim2.new(0, 0, 0, 0)
+AddBox.BackgroundColor3 = Color3.fromRGB(24, 24, 38)
+AddBox.PlaceholderText = "اسم لاعب نفّذ السكربت..."
+AddBox.Text = ""
+AddBox.Font = MCFont
+AddBox.TextSize = 11
+AddBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+AddBox.Parent = AdminPanel
+Instance.new("UICorner", AddBox).CornerRadius = UDim.new(0, 7)
 
-local SelectAllBtn = Instance.new("TextButton")
-SelectAllBtn.Size = UDim2.new(0, 98, 0, 22)
-SelectAllBtn.Position = UDim2.new(1, -98, 0, 0)
-SelectAllBtn.BackgroundColor3 = Color3.fromRGB(85, 70, 210)
-SelectAllBtn.Text = "تحديد الكل: OFF"
-SelectAllBtn.Font = MCFont
-SelectAllBtn.TextSize = 11
-SelectAllBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SelectAllBtn.Parent = AdminPanel
-Instance.new("UICorner", SelectAllBtn).CornerRadius = UDim.new(0, 7)
+local AddPlayerBtn = Instance.new("TextButton")
+AddPlayerBtn.Size = UDim2.new(0, 66, 0, 24)
+AddPlayerBtn.Position = UDim2.new(1, -66, 0, 0)
+AddPlayerBtn.BackgroundColor3 = Color3.fromRGB(0, 195, 140)
+AddPlayerBtn.Text = "إضافة"
+AddPlayerBtn.Font = MCFont
+AddPlayerBtn.TextSize = 11
+AddPlayerBtn.TextColor3 = Color3.fromRGB(20, 20, 20)
+AddPlayerBtn.Parent = AdminPanel
+Instance.new("UICorner", AddPlayerBtn).CornerRadius = UDim.new(0, 7)
 
 local UsersListFrame = Instance.new("ScrollingFrame")
-UsersListFrame.Size = UDim2.new(1, 0, 0, 82)
-UsersListFrame.Position = UDim2.new(0, 0, 0, 26)
-UsersListFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 42)
+UsersListFrame.Size = UDim2.new(1, 0, 0, 76)
+UsersListFrame.Position = UDim2.new(0, 0, 0, 28)
+UsersListFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 44)
 UsersListFrame.ScrollBarThickness = 2
 UsersListFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 UsersListFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -1200,34 +1205,41 @@ UsersListFrame.Parent = AdminPanel
 Instance.new("UICorner", UsersListFrame).CornerRadius = UDim.new(0, 9)
 Instance.new("UIListLayout", UsersListFrame).Padding = UDim.new(0, 4)
 
--- تسجيل كل من يشغّل السكربت في السيرفر تلقائياً داخل القائمة
-local ScriptExecutors = {}
+-- قائمة المشغلين المحددين فقط (لا يتم حشر كل السيرفر تلقائياً)
+local TrackedAdminUsers = {}
 local SelectedAdminTargets = {}
-local SelectAllMode = false
 local CurrentExecMode = "FLING"
 local adminOrbitConn, adminBenxConn
 
-local function RegisterExecutor(plr)
-    if plr and plr ~= LocalPlayer then
-        ScriptExecutors[plr.Name] = true
+local function AddTrackedPlayerByQuery(q)
+    local lowerQ = string.lower(q)
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer then
+            if string.find(string.lower(plr.Name), lowerQ, 1, true) or string.find(string.lower(plr.DisplayName), lowerQ, 1, true) then
+                TrackedAdminUsers[plr.Name] = true
+                SelectedAdminTargets[plr.Name] = true
+                return true
+            end
+        end
     end
+    return false
 end
 
--- رصد أي لاعب جديد يشغّل السكربت في السيرفر
-Players.PlayerAdded:Connect(function(plr)
-    RegisterExecutor(plr)
+AddPlayerBtn.MouseButton1Click:Connect(function()
+    if AddBox.Text ~= "" then
+        if AddTrackedPlayerByQuery(AddBox.Text) then
+            AddBox.Text = ""
+            RefreshUsersList()
+        else
+            AddBox.Text = ""
+            AddBox.PlaceholderText = "غير موجود بالسيرفر"
+        end
+    end
 end)
-
--- عند التشغيل لأول مرة، أضف اللاعبين الحاليين في السيرفر كقائمة جاهزة للاختيار والتنفيذ
-for _, plr in ipairs(Players:GetPlayers()) do
-    if plr ~= LocalPlayer then
-        ScriptExecutors[plr.Name] = true
-    end
-end
 
 local ModeBar = Instance.new("ScrollingFrame")
 ModeBar.Size = UDim2.new(1, 0, 0, 30)
-ModeBar.Position = UDim2.new(0, 0, 0, 114)
+ModeBar.Position = UDim2.new(0, 0, 0, 110)
 ModeBar.BackgroundTransparency = 1
 ModeBar.ScrollBarThickness = 2
 ModeBar.ScrollingDirection = Enum.ScrollingDirection.X
@@ -1263,8 +1275,8 @@ end
 
 local ExecuteBtn = Instance.new("TextButton")
 ExecuteBtn.Size = UDim2.new(1, 0, 0, 36)
-ExecuteBtn.Position = UDim2.new(0, 0, 0, 150)
-ExecuteBtn.BackgroundColor3 = Color3.fromRGB(255, 65, 95)
+ExecuteBtn.Position = UDim2.new(0, 0, 0, 146)
+ExecuteBtn.BackgroundColor3 = Color3.fromRGB(255, 65, 115)
 ExecuteBtn.Text = "EXECUTE"
 ExecuteBtn.Font = MCFont
 ExecuteBtn.TextSize = 15
@@ -1314,21 +1326,12 @@ end
 
 ExecuteBtn.MouseButton1Click:Connect(function()
     local anyExecuted = false
-    if SelectAllMode then
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LocalPlayer and ScriptExecutors[p.Name] then
+    for name, isSelected in pairs(SelectedAdminTargets) do
+        if isSelected and TrackedAdminUsers[name] then
+            local p = Players:FindFirstChild(name)
+            if p then
                 ExecuteOnTarget(p, CurrentExecMode)
                 anyExecuted = true
-            end
-        end
-    else
-        for name, isSelected in pairs(SelectedAdminTargets) do
-            if isSelected and name ~= LocalPlayer.Name and ScriptExecutors[name] then
-                local p = Players:FindFirstChild(name)
-                if p then
-                    ExecuteOnTarget(p, CurrentExecMode)
-                    anyExecuted = true
-                end
             end
         end
     end
@@ -1337,18 +1340,19 @@ ExecuteBtn.MouseButton1Click:Connect(function()
     end
 end)
 
-local function RefreshUsersList()
+function RefreshUsersList()
     for _, child in ipairs(UsersListFrame:GetChildren()) do
         if child:IsA("Frame") then child:Destroy() end
     end
 
-    for _, plr in ipairs(Players:GetPlayers()) do
-        if plr ~= LocalPlayer and ScriptExecutors[plr.Name] then
-            local isSelected = SelectedAdminTargets[plr.Name] or SelectAllMode
+    for name, _ in pairs(TrackedAdminUsers) do
+        local plr = Players:FindFirstChild(name)
+        if plr and plr ~= LocalPlayer then
+            local isSelected = SelectedAdminTargets[plr.Name] or false
 
             local Row = Instance.new("Frame")
             Row.Size = UDim2.new(1, -6, 0, 32)
-            Row.BackgroundColor3 = isSelected and Color3.fromRGB(0, 155, 110) or Color3.fromRGB(36, 36, 52)
+            Row.BackgroundColor3 = isSelected and Color3.fromRGB(0, 160, 115) or Color3.fromRGB(36, 36, 54)
             Row.Parent = UsersListFrame
             Instance.new("UICorner", Row).CornerRadius = UDim.new(0, 7)
 
@@ -1381,7 +1385,7 @@ local function RefreshUsersList()
             local PickBtn = Instance.new("TextButton")
             PickBtn.Size = UDim2.new(0, 48, 0, 22)
             PickBtn.Position = UDim2.new(1, -53, 0.5, -11)
-            PickBtn.BackgroundColor3 = isSelected and Color3.fromRGB(255, 200, 0) or Color3.fromRGB(60, 60, 85)
+            PickBtn.BackgroundColor3 = isSelected and Color3.fromRGB(255, 200, 0) or Color3.fromRGB(60, 60, 88)
             PickBtn.Text = isSelected and "محدد" or "تحديد"
             PickBtn.Font = MCFont
             PickBtn.TextSize = 11
@@ -1397,22 +1401,10 @@ local function RefreshUsersList()
     end
 end
 
-Players.PlayerAdded:Connect(function(plr)
-    RegisterExecutor(plr)
-    if AdminPanel.Visible then RefreshUsersList() end
-end)
-
 Players.PlayerRemoving:Connect(function(plr)
-    ScriptExecutors[plr.Name] = nil
+    TrackedAdminUsers[plr.Name] = nil
     SelectedAdminTargets[plr.Name] = nil
     if AdminPanel.Visible then RefreshUsersList() end
-end)
-
-SelectAllBtn.MouseButton1Click:Connect(function()
-    SelectAllMode = not SelectAllMode
-    SelectAllBtn.Text = "تحديد الكل: " .. (SelectAllMode and "ON" or "OFF")
-    SelectAllBtn.BackgroundColor3 = SelectAllMode and Color3.fromRGB(0, 185, 125) or Color3.fromRGB(85, 70, 210)
-    RefreshUsersList()
 end)
 
 UnlockBtn.MouseButton1Click:Connect(function()
@@ -1429,21 +1421,21 @@ end)
 -- ==========================================
 -- 4. قائمة المطور
 -- ==========================================
-local OwnerPage = CreateTab("المطور", Icons["crown"], Color3.fromRGB(0, 230, 130))
+local OwnerPage = CreateTab("المطور", Icons["crown"], Color3.fromRGB(0, 235, 140))
 
 local OwnerCard = Instance.new("Frame")
 OwnerCard.Size = UDim2.new(1, -4, 0, 180)
-OwnerCard.BackgroundColor3 = Color3.fromRGB(28, 28, 44)
+OwnerCard.BackgroundColor3 = Color3.fromRGB(28, 28, 46)
 OwnerCard.Parent = OwnerPage
 Instance.new("UICorner", OwnerCard).CornerRadius = UDim.new(0, 11)
-Instance.new("UIStroke", OwnerCard).Color = Color3.fromRGB(0, 230, 130)
+Instance.new("UIStroke", OwnerCard).Color = Color3.fromRGB(0, 235, 140)
 
 local CrownImg = Instance.new("ImageLabel")
 CrownImg.Size = UDim2.new(0, 32, 0, 32)
 CrownImg.Position = UDim2.new(0.5, -16, 0, 12)
 CrownImg.BackgroundTransparency = 1
 CrownImg.Image = Icons["crown"]
-CrownImg.ImageColor3 = Color3.fromRGB(255, 200, 0)
+CrownImg.ImageColor3 = Color3.fromRGB(255, 205, 0)
 CrownImg.Parent = OwnerCard
 
 local DevTitle = Instance.new("TextLabel")
@@ -1453,19 +1445,19 @@ DevTitle.BackgroundTransparency = 1
 DevTitle.Text = "TROLL PANEL EXE"
 DevTitle.Font = MCFont
 DevTitle.TextSize = 16
-DevTitle.TextColor3 = Color3.fromRGB(0, 255, 175)
+DevTitle.TextColor3 = Color3.fromRGB(0, 255, 185)
 DevTitle.Parent = OwnerCard
 
 local DevDesc = Instance.new("TextLabel")
 DevDesc.Size = UDim2.new(1, -18, 0, 85)
 DevDesc.Position = UDim2.new(0, 9, 0, 76)
 DevDesc.BackgroundTransparency = 1
-DevDesc.Text = "تطوير وبرمجة: مطور علاوي (Alawi)\nواجهة مدمجة باللمس بدون ملحقات خارجية\nجميع الحقوق محفوظة لـ TROLL PANEL EXE"
+DevDesc.Text = "تطوير وبرمجة: مطور علاوي (Alawi)\nواجهة عصرية متكاملة للـ Executor\nجميع الحقوق محفوظة لـ TROLL PANEL EXE"
 DevDesc.Font = MCFont
 DevDesc.TextSize = 13
-DevDesc.TextColor3 = Color3.fromRGB(230, 230, 240)
+DevDesc.TextColor3 = Color3.fromRGB(235, 235, 245)
 DevDesc.TextWrapped = true
 DevDesc.Parent = OwnerCard
 
 Pages["المميزات"].Visible = true
-TabButtons["المميزات"].BackgroundColor3 = Color3.fromRGB(0, 210, 155)
+TabButtons["المميزات"].BackgroundColor3 = Color3.fromRGB(0, 225, 165)
