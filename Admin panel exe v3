@@ -1,0 +1,3661 @@
+--[[
+    PROJECT: ADMIN Panel exe (Full Organized + Multi-Language + Complete Disable Commands)
+    LANGUAGES: EN | AR | ES | FR
+    THEME:   Minecraft Block Aesthetic + Roblox Rounded UI (UICorner)
+--]]
+
+--// =========================================================================
+--// 1. BOOTSTRAP, SERVICES & EXECUTOR COMPATIBILITY
+--// =========================================================================
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+	task.wait(1)
+end
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
+local StarterGui = game:GetService("StarterGui")
+local SoundService = game:GetService("SoundService")
+local HttpService = game:GetService("HttpService")
+local TextChatService = game:GetService("TextChatService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+
+local LocalPlayer = Players.LocalPlayer
+local sethidden = sethiddenproperty or set_hidden_property or set_hidden_prop or function() end
+local queueteleport = (syn and syn.queue_on_teleport) or queue_on_teleport or (fluxus and fluxus.queue_on_teleport) or function() end
+local setclipboard = setclipboard or toclipboard or set_clipboard or function() end
+local getcustomasset = getcustomasset or getsynasset
+
+local function safeHttpGet(url)
+	local ok, res = pcall(function()
+		return game:HttpGet(url, true)
+	end)
+	if ok and type(res) == "string" and #res > 0 then
+		return res
+	end
+	return nil
+end
+
+local function safeLoadUrl(url)
+	local src = safeHttpGet(url)
+	if not src then return false, "Failed to fetch source" end
+	local fn, loadErr = loadstring(src)
+	if not fn then return false, tostring(loadErr) end
+	return pcall(fn)
+end
+
+--// Complete Icons_2.txt Icon Table
+local Icons2 = {
+	["accessibility"] = "rbxassetid://10709751939",
+	["activity"] = "rbxassetid://10709752035",
+	["airvent"] = "rbxassetid://10709752131",
+	["airplay"] = "rbxassetid://10709752254",
+	["alarmcheck"] = "rbxassetid://10709752405",
+	["alarmclock"] = "rbxassetid://10709752630",
+	["alarmclockoff"] = "rbxassetid://10709752508",
+	["alarmminus"] = "rbxassetid://10709752732",
+	["alarmplus"] = "rbxassetid://10709752825",
+	["album"] = "rbxassetid://10709752906",
+	["alertcircle"] = "rbxassetid://10709752996",
+	["alertoctagon"] = "rbxassetid://10709753064",
+	["alerttriangle"] = "rbxassetid://10709753149",
+	["aligncenter"] = "rbxassetid://10709753570",
+	["alignjustify"] = "rbxassetid://10709753640",
+	["alignleft"] = "rbxassetid://10709753800",
+	["alignright"] = "rbxassetid://10709753955",
+	["anchor"] = "rbxassetid://10709761530",
+	["angry"] = "rbxassetid://10709761629",
+	["annoyed"] = "rbxassetid://10709761722",
+	["aperture"] = "rbxassetid://10709761813",
+	["apple"] = "rbxassetid://10709761920",
+	["archive"] = "rbxassetid://10709762004",
+	["arrowbigdown"] = "rbxassetid://10709762120",
+	["arrowbigleft"] = "rbxassetid://10709762235",
+	["arrowbigright"] = "rbxassetid://10709762340",
+	["arrowbigup"] = "rbxassetid://10709762465",
+	["arrowdown"] = "rbxassetid://10709767827",
+	["arrowdowncircle"] = "rbxassetid://10709767085",
+	["arrowdownleft"] = "rbxassetid://10709767260",
+	["arrowdownright"] = "rbxassetid://10709767540",
+	["arrowleft"] = "rbxassetid://10709768104",
+	["arrowleftcircle"] = "rbxassetid://10709767940",
+	["arrowright"] = "rbxassetid://10709768347",
+	["arrowrightcircle"] = "rbxassetid://10709768220",
+	["arrowup"] = "rbxassetid://10709768939",
+	["arrowupcircle"] = "rbxassetid://10709768500",
+	["arrowupleft"] = "rbxassetid://10709768680",
+	["arrowupright"] = "rbxassetid://10709768815",
+	["asterisk"] = "rbxassetid://10709769090",
+	["atsign"] = "rbxassetid://10709769260",
+	["award"] = "rbxassetid://10709769406",
+	["axe"] = "rbxassetid://10709769508",
+	["axis3d"] = "rbxassetid://10709769670",
+	["baby"] = "rbxassetid://10709769770",
+	["backpack"] = "rbxassetid://10709769841",
+	["baggageclaim"] = "rbxassetid://10709769965",
+	["banana"] = "rbxassetid://10709770095",
+	["banknote"] = "rbxassetid://10709770240",
+	["barcodelookup"] = "rbxassetid://10709770375",
+	["battery"] = "rbxassetid://10709774640",
+	["batterycharging"] = "rbxassetid://10709774010",
+	["batteryfull"] = "rbxassetid://10709774205",
+	["batterylow"] = "rbxassetid://10709774380",
+	["batterymedium"] = "rbxassetid://10709774515",
+	["beaker"] = "rbxassetid://10709774780",
+	["bed"] = "rbxassetid://10709774920",
+	["beddouble"] = "rbxassetid://10709774845",
+	["bedsingle"] = "rbxassetid://10709775050",
+	["beer"] = "rbxassetid://10709775160",
+	["bell"] = "rbxassetid://10709775704",
+	["bellminus"] = "rbxassetid://10709775320",
+	["belloff"] = "rbxassetid://10709775425",
+	["bellplus"] = "rbxassetid://10709775545",
+	["bellring"] = "rbxassetid://10709775620",
+	["bike"] = "rbxassetid://10709775860",
+	["binary"] = "rbxassetid://10709775975",
+	["bird"] = "rbxassetid://10709776110",
+	["bitcoin"] = "rbxassetid://10709776240",
+	["bluetooth"] = "rbxassetid://10709776655",
+	["bluetoothconnected"] = "rbxassetid://10709776340",
+	["bluetoothoff"] = "rbxassetid://10709776470",
+	["bluetoothsearching"] = "rbxassetid://10709776565",
+	["bold"] = "rbxassetid://10709776820",
+	["bomb"] = "rbxassetid://10709781460",
+	["bone"] = "rbxassetid://10709781610",
+	["book"] = "rbxassetid://10709781824",
+	["bookopen"] = "rbxassetid://10709781725",
+	["bookmark"] = "rbxassetid://10709782154",
+	["bookmarkminus"] = "rbxassetid://10709781930",
+	["bookmarkplus"] = "rbxassetid://10709782045",
+	["bot"] = "rbxassetid://10709782230",
+	["box"] = "rbxassetid://10709782497",
+	["boxes"] = "rbxassetid://10709782582",
+	["briefcase"] = "rbxassetid://10709782665",
+	["brush"] = "rbxassetid://10709782758",
+	["bug"] = "rbxassetid://10709782845",
+	["building"] = "rbxassetid://10709783050",
+	["building2"] = "rbxassetid://10709782935",
+	["bus"] = "rbxassetid://10709783135",
+	["cake"] = "rbxassetid://10709783217",
+	["calculator"] = "rbxassetid://10709783311",
+	["calendar"] = "rbxassetid://10709789505",
+	["camerafill"] = "rbxassetid://10709789686",
+	["camera"] = "rbxassetid://10709789686",
+	["cameraoff"] = "rbxassetid://10709789580",
+	["car"] = "rbxassetid://10709789810",
+	["carrot"] = "rbxassetid://10709789960",
+	["cast"] = "rbxassetid://10709790090",
+	["check"] = "rbxassetid://10709790644",
+	["checkcircle"] = "rbxassetid://10709790387",
+	["checksquare"] = "rbxassetid://10709790537",
+	["chevrondown"] = "rbxassetid://10709790948",
+	["chevronleft"] = "rbxassetid://10709791281",
+	["chevronright"] = "rbxassetid://10709791437",
+	["chevronup"] = "rbxassetid://10709791523",
+	["chevronsdown"] = "rbxassetid://10709790680",
+	["chevronsleft"] = "rbxassetid://10709790820",
+	["chevronsright"] = "rbxassetid://10709791125",
+	["chevronsup"] = "rbxassetid://10709791615",
+	["chrome"] = "rbxassetid://10709791725",
+	["circle"] = "rbxassetid://10709798174",
+	["circledollar"] = "rbxassetid://10709797830",
+	["circleoff"] = "rbxassetid://10709797970",
+	["clipboard"] = "rbxassetid://10709799288",
+	["clipboardcheck"] = "rbxassetid://10709798443",
+	["clipboardcopy"] = "rbxassetid://10709798574",
+	["clipboardedit"] = "rbxassetid://10709798682",
+	["clipboardlist"] = "rbxassetid://10709798792",
+	["clipboardpaste"] = "rbxassetid://10709798890",
+	["clipboardx"] = "rbxassetid://10709799018",
+	["clock"] = "rbxassetid://10709805144",
+	["clock1"] = "rbxassetid://10709803171",
+	["clock2"] = "rbxassetid://10709803695",
+	["clock3"] = "rbxassetid://10709804200",
+	["clock4"] = "rbxassetid://10709804650",
+	["clock5"] = "rbxassetid://10709804890",
+	["clock6"] = "rbxassetid://10709805010",
+	["cloud"] = "rbxassetid://10709806740",
+	["clouddrizzle"] = "rbxassetid://10709805274",
+	["cloudlightning"] = "rbxassetid://10709805727",
+	["cloudoff"] = "rbxassetid://10709805942",
+	["cloudrain"] = "rbxassetid://10709806277",
+	["cloudsnow"] = "rbxassetid://10709806596",
+	["code"] = "rbxassetid://10709810463",
+	["code2"] = "rbxassetid://10709807111",
+	["codepen"] = "rbxassetid://10709810203",
+	["codesandbox"] = "rbxassetid://10709810326",
+	["coffee"] = "rbxassetid://10709810814",
+	["cog"] = "rbxassetid://10709810948",
+	["coins"] = "rbxassetid://10709811110",
+	["command"] = "rbxassetid://10709811263",
+	["compass"] = "rbxassetid://10709811445",
+	["contact"] = "rbxassetid://10709811595",
+	["contrast"] = "rbxassetid://10709811706",
+	["cookie"] = "rbxassetid://10709811834",
+	["copy"] = "rbxassetid://10709812159",
+	["copyleft"] = "rbxassetid://10709812030",
+	["copyright"] = "rbxassetid://10709812276",
+	["cornerdownleft"] = "rbxassetid://10709812396",
+	["cornerdownright"] = "rbxassetid://10709812595",
+	["cornerupleft"] = "rbxassetid://10709812702",
+	["cornerupright"] = "rbxassetid://10709812845",
+	["cpu"] = "rbxassetid://10709813383",
+	["creditcard"] = "rbxassetid://10709818232",
+	["crop"] = "rbxassetid://10709818399",
+	["cross"] = "rbxassetid://10709818472",
+	["crosshair"] = "rbxassetid://10709818534",
+	["crown"] = "rbxassetid://10709818626",
+	["cupcake"] = "rbxassetid://10709818763",
+	["cursor"] = "rbxassetid://10709818847",
+	["database"] = "rbxassetid://10709818996",
+	["delete"] = "rbxassetid://10709819059",
+	["diamond"] = "rbxassetid://10709819149",
+	["dices"] = "rbxassetid://10723343321",
+	["disc"] = "rbxassetid://10723343598",
+	["divide"] = "rbxassetid://10723343805",
+	["dollar"] = "rbxassetid://10723343958",
+	["download"] = "rbxassetid://10723344270",
+	["downloadcloud"] = "rbxassetid://10723344088",
+	["droplet"] = "rbxassetid://10723344432",
+	["droplets"] = "rbxassetid://10723344558",
+	["drumstick"] = "rbxassetid://10723344726",
+	["edit"] = "rbxassetid://10734883598",
+	["edit2"] = "rbxassetid://10734883184",
+	["edit3"] = "rbxassetid://10734883356",
+	["egg"] = "rbxassetid://10723345518",
+	["eggfried"] = "rbxassetid://10723345347",
+	["electricity"] = "rbxassetid://10723345749",
+	["electricityoff"] = "rbxassetid://10723345643",
+	["equal"] = "rbxassetid://10723345992",
+	["equaltwo"] = "rbxassetid://10723345854",
+	["eraser"] = "rbxassetid://10723346158",
+	["euro"] = "rbxassetid://10723346372",
+	["expand"] = "rbxassetid://10723346553",
+	["external"] = "rbxassetid://10723346684",
+	["eye"] = "rbxassetid://10723346959",
+	["eyeoff"] = "rbxassetid://10723346871",
+	["facebook"] = "rbxassetid://10723347051",
+	["fastforward"] = "rbxassetid://10723347272",
+	["feather"] = "rbxassetid://10723354671",
+	["figma"] = "rbxassetid://10723354801",
+	["file"] = "rbxassetid://10723374641",
+	["filecheck"] = "rbxassetid://10723355144",
+	["filecheck2"] = "rbxassetid://10723355029",
+	["filecode"] = "rbxassetid://10723356507",
+	["filecode2"] = "rbxassetid://10723355317",
+	["filediff"] = "rbxassetid://10723356729",
+	["filedigit"] = "rbxassetid://10723356892",
+	["fileedit"] = "rbxassetid://10723357039",
+	["fileheart"] = "rbxassetid://10723357135",
+	["fileinput"] = "rbxassetid://10723357322",
+	["filelock"] = "rbxassetid://10723357570",
+	["filelock2"] = "rbxassetid://10723357445",
+	["fileminus"] = "rbxassetid://10723357790",
+	["fileminus2"] = "rbxassetid://10723357678",
+	["fileoutput"] = "rbxassetid://10723357933",
+	["fileplus"] = "rbxassetid://10723358129",
+	["fileplus2"] = "rbxassetid://10723358024",
+	["filesearch"] = "rbxassetid://10723358326",
+	["filesearch2"] = "rbxassetid://10723358210",
+	["filespreadsheet"] = "rbxassetid://10723358505",
+	["filetext"] = "rbxassetid://10723367380",
+	["filetext2"] = "rbxassetid://10723358709",
+	["filewarning"] = "rbxassetid://10723374270",
+	["filex"] = "rbxassetid://10723374532",
+	["filex2"] = "rbxassetid://10723374400",
+	["files"] = "rbxassetid://10723374759",
+	["film"] = "rbxassetid://10723374981",
+	["filter"] = "rbxassetid://10723375128",
+	["fingerprint"] = "rbxassetid://10723375250",
+	["fish"] = "rbxassetid://10723375479",
+	["flag"] = "rbxassetid://10723375890",
+	["flagoff"] = "rbxassetid://10723375608",
+	["flagtriangleleft"] = "rbxassetid://10723375727",
+	["flagtriangleright"] = "rbxassetid://10723375800",
+	["flame"] = "rbxassetid://10723376114",
+	["flashlight"] = "rbxassetid://10723376471",
+	["flashlightoff"] = "rbxassetid://10723376362",
+	["flaskconical"] = "rbxassetid://10734883986",
+	["flaskconicaloff"] = "rbxassetid://10734883868",
+	["flaskround"] = "rbxassetid://10734884123",
+	["fliphorizontal"] = "rbxassetid://10734884240",
+	["fliphorizontal2"] = "rbxassetid://10734884200",
+	["flipvertical"] = "rbxassetid://10734884405",
+	["flipvertical2"] = "rbxassetid://10734884355",
+	["flower"] = "rbxassetid://10747830374",
+	["flower2"] = "rbxassetid://10747830200",
+	["focus"] = "rbxassetid://10723377100",
+	["folder"] = "rbxassetid://10723387563",
+	["foldercheck"] = "rbxassetid://10723387135",
+	["folderclock"] = "rbxassetid://10723387265",
+	["folderclosed"] = "rbxassetid://10723387385",
+	["folderheart"] = "rbxassetid://10723387685",
+	["folderminus"] = "rbxassetid://10723387795",
+	["folderopen"] = "rbxassetid://10723387890",
+	["folderplus"] = "rbxassetid://10723388000",
+	["foldersearch"] = "rbxassetid://10723388120",
+	["foldersearch2"] = "rbxassetid://10723388070",
+	["folderx"] = "rbxassetid://10723388240",
+	["folders"] = "rbxassetid://10723388350",
+	["forward"] = "rbxassetid://10723388016",
+	["frame"] = "rbxassetid://10723394389",
+	["framer"] = "rbxassetid://10723394565",
+	["frown"] = "rbxassetid://10723394681",
+	["fuel"] = "rbxassetid://10723394846",
+	["functionsquare"] = "rbxassetid://10723395041",
+	["gamepad"] = "rbxassetid://10723395457",
+	["gamepad2"] = "rbxassetid://10723395215",
+	["gauge"] = "rbxassetid://10723395708",
+	["gavel"] = "rbxassetid://10723395896",
+	["gem"] = "rbxassetid://10723396000",
+	["ghost"] = "rbxassetid://10723396107",
+	["gift"] = "rbxassetid://10723396402",
+	["gitbranch"] = "rbxassetid://10723396676",
+	["gitbranchplus"] = "rbxassetid://10723396542",
+	["gitcommit"] = "rbxassetid://10723396812",
+	["gitcompare"] = "rbxassetid://10723396953",
+	["gitfork"] = "rbxassetid://10723397049",
+	["gitmerge"] = "rbxassetid://10723397165",
+	["gitpullrequest"] = "rbxassetid://10723397431",
+	["gitpullrequestclosed"] = "rbxassetid://10723397266",
+	["github"] = "rbxassetid://10723399000",
+	["gitlab"] = "rbxassetid://10723399120",
+	["glasses"] = "rbxassetid://10723399235",
+	["globe"] = "rbxassetid://10723404337",
+	["globe2"] = "rbxassetid://10723404210",
+	["grab"] = "rbxassetid://10723404472",
+	["graduationcap"] = "rbxassetid://10723404691",
+	["grid"] = "rbxassetid://10723404936",
+	["grip"] = "rbxassetid://10723405236",
+	["griphorizontal"] = "rbxassetid://10723405085",
+	["gripvertical"] = "rbxassetid://10723405175",
+	["hammer"] = "rbxassetid://10723405360",
+	["hand"] = "rbxassetid://10723405649",
+	["handmetal"] = "rbxassetid://10723405508",
+	["harddrive"] = "rbxassetid://10723405749",
+	["harddriveupload"] = "rbxassetid://10723405680",
+	["hardhat"] = "rbxassetid://10723405859",
+	["hash"] = "rbxassetid://10723405975",
+	["haze"] = "rbxassetid://10723406266",
+	["heading"] = "rbxassetid://10723406690",
+	["heading1"] = "rbxassetid://10723406360",
+	["heading2"] = "rbxassetid://10723406480",
+	["heading3"] = "rbxassetid://10723406560",
+	["headphones"] = "rbxassetid://10723406795",
+	["heart"] = "rbxassetid://10723406885",
+	["heartcrack"] = "rbxassetid://10723406825",
+	["hearthandshake"] = "rbxassetid://10723406855",
+	["heartoff"] = "rbxassetid://10723406870",
+	["heartpulse"] = "rbxassetid://10723406878",
+	["helpcircle"] = "rbxassetid://10723406988",
+	["hexagon"] = "rbxassetid://10723407092",
+	["highlighter"] = "rbxassetid://10723407210",
+	["history"] = "rbxassetid://10723407335",
+	["home"] = "rbxassetid://10723407389",
+	["hourglass"] = "rbxassetid://10723407498",
+	["icecream"] = "rbxassetid://10723414672",
+	["image"] = "rbxassetid://10723415040",
+	["imageff"] = "rbxassetid://10723414820",
+	["imagemin"] = "rbxassetid://10723414920",
+	["imageplus"] = "rbxassetid://10723414980",
+	["inbox"] = "rbxassetid://10723415165",
+	["indent"] = "rbxassetid://10723415335",
+	["indianrupee"] = "rbxassetid://10723415495",
+	["infinity"] = "rbxassetid://10723415766",
+	["info"] = "rbxassetid://10723415903",
+	["inspect"] = "rbxassetid://10723416057",
+	["instagram"] = "rbxassetid://10723416195",
+	["italic"] = "rbxassetid://10723416340",
+	["japaneseen"] = "rbxassetid://10723416480",
+	["key"] = "rbxassetid://10723416652",
+	["keyboard"] = "rbxassetid://10723416765",
+	["lamp"] = "rbxassetid://10723417510",
+	["lampceiling"] = "rbxassetid://10723417120",
+	["lampdesk"] = "rbxassetid://10723417240",
+	["lampfloor"] = "rbxassetid://10723417360",
+	["lampwalldown"] = "rbxassetid://10723417420",
+	["lampwallup"] = "rbxassetid://10723417470",
+	["languages"] = "rbxassetid://10723417703",
+	["laptop"] = "rbxassetid://10723423881",
+	["laptop2"] = "rbxassetid://10723423760",
+	["laugh"] = "rbxassetid://10723424372",
+	["layers"] = "rbxassetid://10723424505",
+	["layout"] = "rbxassetid://10723425376",
+	["layoutdashboard"] = "rbxassetid://10723424646",
+	["layoutgrid"] = "rbxassetid://10723424838",
+	["layoutlist"] = "rbxassetid://10723424963",
+	["layouttemplate"] = "rbxassetid://10723425187",
+	["leaf"] = "rbxassetid://10723425539",
+	["library"] = "rbxassetid://10723425615",
+	["lifebuoy"] = "rbxassetid://10723425685",
+	["lightbulb"] = "rbxassetid://10723425852",
+	["lightbulboff"] = "rbxassetid://10723425762",
+	["linechart"] = "rbxassetid://10723426393",
+	["link"] = "rbxassetid://10723426722",
+	["link2"] = "rbxassetid://10723426595",
+	["link2off"] = "rbxassetid://10723426513",
+	["linkedin"] = "rbxassetid://10723426840",
+	["list"] = "rbxassetid://10723433811",
+	["listchecks"] = "rbxassetid://10723433188",
+	["listend"] = "rbxassetid://10723433300",
+	["listminus"] = "rbxassetid://10723433420",
+	["listmusic"] = "rbxassetid://10723433530",
+	["listordered"] = "rbxassetid://10723433610",
+	["listplus"] = "rbxassetid://10723433690",
+	["liststart"] = "rbxassetid://10723433750",
+	["listvideo"] = "rbxassetid://10723433780",
+	["listx"] = "rbxassetid://10723433795",
+	["loader"] = "rbxassetid://10723434070",
+	["loader2"] = "rbxassetid://10723433939",
+	["locate"] = "rbxassetid://10723434557",
+	["locatefixed"] = "rbxassetid://10723434236",
+	["locateoff"] = "rbxassetid://10723434379",
+	["lock"] = "rbxassetid://10723434711",
+	["login"] = "rbxassetid://10723434830",
+	["logout"] = "rbxassetid://10723434906",
+	["luggage"] = "rbxassetid://10723434993",
+	["magnet"] = "rbxassetid://10723435069",
+	["mail"] = "rbxassetid://10734885430",
+	["mailcheck"] = "rbxassetid://10734884750",
+	["mailminus"] = "rbxassetid://10734884910",
+	["mailopen"] = "rbxassetid://10734885050",
+	["mailplus"] = "rbxassetid://10734885180",
+	["mailquestion"] = "rbxassetid://10734885260",
+	["mailsearch"] = "rbxassetid://10734885330",
+	["mails"] = "rbxassetid://10734885614",
+	["mailx"] = "rbxassetid://10734885510",
+	["map"] = "rbxassetid://10734886202",
+	["mappin"] = "rbxassetid://10734886004",
+	["mappinoff"] = "rbxassetid://10734885803",
+	["maximize"] = "rbxassetid://10734886735",
+	["maximize2"] = "rbxassetid://10734886535",
+	["medal"] = "rbxassetid://10734887072",
+	["megaphone"] = "rbxassetid://10734887454",
+	["megaphoneoff"] = "rbxassetid://10734887311",
+	["meh"] = "rbxassetid://10734887603",
+	["menu"] = "rbxassetid://10734887784",
+	["messagecircle"] = "rbxassetid://10734888000",
+	["messagesquare"] = "rbxassetid://10734888228",
+	["messagesquareplus"] = "rbxassetid://10734888100",
+	["mic"] = "rbxassetid://10734888864",
+	["mic2"] = "rbxassetid://10734888372",
+	["micoff"] = "rbxassetid://10734888646",
+	["microscope"] = "rbxassetid://10734889106",
+	["microwave"] = "rbxassetid://10734895076",
+	["milestone"] = "rbxassetid://10734895310",
+	["minimize"] = "rbxassetid://10734895698",
+	["minimize2"] = "rbxassetid://10734895530",
+	["minus"] = "rbxassetid://10734896206",
+	["minuscircle"] = "rbxassetid://10734895856",
+	["minussquare"] = "rbxassetid://10734896029",
+	["monitor"] = "rbxassetid://10734896881",
+	["monitoroff"] = "rbxassetid://10734896360",
+	["monitorspeaker"] = "rbxassetid://10734896530",
+	["moon"] = "rbxassetid://10734897102",
+	["morehorizontal"] = "rbxassetid://10734897250",
+	["morevertical"] = "rbxassetid://10734897387",
+	["mountain"] = "rbxassetid://10734897956",
+	["mountainsnow"] = "rbxassetid://10734897665",
+	["mouse"] = "rbxassetid://10734898592",
+	["mousepointer"] = "rbxassetid://10734898476",
+	["mousepointer2"] = "rbxassetid://10734898194",
+	["mousepointerclick"] = "rbxassetid://10734898355",
+	["move"] = "rbxassetid://10734900011",
+	["move3d"] = "rbxassetid://10734898756",
+	["movediagonal"] = "rbxassetid://10734899164",
+	["movediagonal2"] = "rbxassetid://10734898934",
+	["movehorizontal"] = "rbxassetid://10734899414",
+	["movevertical"] = "rbxassetid://10734899648",
+	["music"] = "rbxassetid://10734905958",
+	["music2"] = "rbxassetid://10734905665",
+	["music3"] = "rbxassetid://10734905823",
+	["music4"] = "rbxassetid://10734905910",
+	["navigation"] = "rbxassetid://10734906744",
+	["navigation2"] = "rbxassetid://10734906332",
+	["navigation2off"] = "rbxassetid://10734906144",
+	["navigationoff"] = "rbxassetid://10734906580",
+	["network"] = "rbxassetid://10734906975",
+	["newspapernotfound"] = "rbxassetid://10734907100",
+	["nfc"] = "rbxassetid://10734907210",
+	["nut"] = "rbxassetid://10734907340",
+	["nutoff"] = "rbxassetid://10734907450",
+	["octagon"] = "rbxassetid://10734907561",
+	["option"] = "rbxassetid://10734907680",
+	["outdent"] = "rbxassetid://10734907810",
+	["package"] = "rbxassetid://10734909540",
+	["package2"] = "rbxassetid://10734908796",
+	["packagecheck"] = "rbxassetid://10734908947",
+	["packageminus"] = "rbxassetid://10734909094",
+	["packageopen"] = "rbxassetid://10734909196",
+	["packageplus"] = "rbxassetid://10734909287",
+	["packagesearch"] = "rbxassetid://10734909410",
+	["packagex"] = "rbxassetid://10734909490",
+	["paintbrush"] = "rbxassetid://10734910187",
+	["paintbrush2"] = "rbxassetid://10734910030",
+	["palette"] = "rbxassetid://10734910430",
+	["palmtree"] = "rbxassetid://10734910680",
+	["paperclip"] = "rbxassetid://10734910922",
+	["partypopper"] = "rbxassetid://10734918735",
+	["pause"] = "rbxassetid://10734919336",
+	["pausecircle"] = "rbxassetid://10734918962",
+	["pauserectangle"] = "rbxassetid://10734919143",
+	["pen"] = "rbxassetid://10734923033",
+	["pentool"] = "rbxassetid://10734922827",
+	["percent"] = "rbxassetid://10734923214",
+	["personstanding"] = "rbxassetid://10734920149",
+	["phone"] = "rbxassetid://10734921524",
+	["phonecall"] = "rbxassetid://10734920461",
+	["phoneforwarded"] = "rbxassetid://10734920611",
+	["phoneincoming"] = "rbxassetid://10734920774",
+	["phonemissed"] = "rbxassetid://10734920916",
+	["phoneoff"] = "rbxassetid://10734921077",
+	["phoneoutgoing"] = "rbxassetid://10734921231",
+	["piechart"] = "rbxassetid://10734921727",
+	["piggybank"] = "rbxassetid://10734921935",
+	["pin"] = "rbxassetid://10734922324",
+	["pinoff"] = "rbxassetid://10734922180",
+	["pipette"] = "rbxassetid://10734922497",
+	["pizza"] = "rbxassetid://10734922774",
+	["plane"] = "rbxassetid://10734922978",
+	["play"] = "rbxassetid://10734923549",
+	["playcircle"] = "rbxassetid://10734923346",
+	["plus"] = "rbxassetid://10734924532",
+	["pluscircle"] = "rbxassetid://10734923868",
+	["plussquare"] = "rbxassetid://10734924219",
+	["pocket"] = "rbxassetid://10734924684",
+	["podcast"] = "rbxassetid://10734929553",
+	["pointer"] = "rbxassetid://10734929723",
+	["poundsterling"] = "rbxassetid://10734929981",
+	["power"] = "rbxassetid://10734930466",
+	["poweroff"] = "rbxassetid://10734930257",
+	["printer"] = "rbxassetid://10734930632",
+	["puzzle"] = "rbxassetid://10734930886",
+	["qrr"] = "rbxassetid://10734931221",
+	["quote"] = "rbxassetid://10734931470",
+	["radio"] = "rbxassetid://10734931596",
+	["radioreceiver"] = "rbxassetid://10734931490",
+	["rectanglehorizontal"] = "rbxassetid://10734931777",
+	["rectanglevertical"] = "rbxassetid://10734931947",
+	["recycle"] = "rbxassetid://10734932081",
+	["redo"] = "rbxassetid://10734932375",
+	["redo2"] = "rbxassetid://10734932235",
+	["refreshccw"] = "rbxassetid://10734932692",
+	["refreshcw"] = "rbxassetid://10734933222",
+	["refrigerator"] = "rbxassetid://10734933465",
+	["regex"] = "rbxassetid://10734933655",
+	["repeat"] = "rbxassetid://10734933966",
+	["repeat1"] = "rbxassetid://10734933826",
+	["reply"] = "rbxassetid://10734934252",
+	["replyall"] = "rbxassetid://10734934132",
+	["rewind"] = "rbxassetid://10734934347",
+	["rocket"] = "rbxassetid://10734934585",
+	["rockingchair"] = "rbxassetid://10734939942",
+	["rotateccw"] = "rbxassetid://10734940376",
+	["rotatecw"] = "rbxassetid://10734940654",
+	["rss"] = "rbxassetid://10734940825",
+	["ruler"] = "rbxassetid://10734941018",
+	["russianruble"] = "rbxassetid://10734941190",
+	["sailboat"] = "rbxassetid://10734941354",
+	["save"] = "rbxassetid://10734941499",
+	["scale"] = "rbxassetid://10734941912",
+	["scale3d"] = "rbxassetid://10734941739",
+	["scaling"] = "rbxassetid://10734941806",
+	["scan"] = "rbxassetid://10734942565",
+	["scanface"] = "rbxassetid://10734942198",
+	["scanline"] = "rbxassetid://10734942351",
+	["scissors"] = "rbxassetid://10734942778",
+	["screenplay"] = "rbxassetid://10734943193",
+	["screenshare"] = "rbxassetid://10734943458",
+	["screenshareoff"] = "rbxassetid://10734943325",
+	["search"] = "rbxassetid://10734943674",
+	["send"] = "rbxassetid://10734943902",
+	["separatorhorizontal"] = "rbxassetid://10734944115",
+	["separatorvertical"] = "rbxassetid://10734944297",
+	["server"] = "rbxassetid://10734949856",
+	["servercog"] = "rbxassetid://10734949199",
+	["servercrash"] = "rbxassetid://10734949320",
+	["serveroff"] = "rbxassetid://10734949448",
+	["serverplus"] = "rbxassetid://10734949572",
+	["servershare"] = "rbxassetid://10734949700",
+	["serverx"] = "rbxassetid://10734949780",
+	["settings"] = "rbxassetid://10734950309",
+	["settings2"] = "rbxassetid://10734950020",
+	["share"] = "rbxassetid://10734950813",
+	["share2"] = "rbxassetid://10734950627",
+	["sheet"] = "rbxassetid://10734951038",
+	["shield"] = "rbxassetid://10734951847",
+	["shieldalert"] = "rbxassetid://10734951173",
+	["shieldcheck"] = "rbxassetid://10734951367",
+	["shieldclose"] = "rbxassetid://10734951546",
+	["shieldoff"] = "rbxassetid://10734951684",
+	["shirt"] = "rbxassetid://10734952036",
+	["shoppingbag"] = "rbxassetid://10734952273",
+	["shoppingcart"] = "rbxassetid://10734952479",
+	["shovel"] = "rbxassetid://10734952773",
+	["showerhead"] = "rbxassetid://10734952942",
+	["shrink"] = "rbxassetid://10734953073",
+	["shrub"] = "rbxassetid://10734953241",
+	["shuffle"] = "rbxassetid://10734953451",
+	["sidebar"] = "rbxassetid://10734954301",
+	["sidebarclose"] = "rbxassetid://10734953715",
+	["sidebaropen"] = "rbxassetid://10734954000",
+	["sigma"] = "rbxassetid://10734954538",
+	["signal"] = "rbxassetid://10734961133",
+	["signalhigh"] = "rbxassetid://10734954807",
+	["signallow"] = "rbxassetid://10734955080",
+	["signalmedium"] = "rbxassetid://10734955307",
+	["signalzero"] = "rbxassetid://10734960878",
+	["siren"] = "rbxassetid://10734961284",
+	["skipback"] = "rbxassetid://10734961526",
+	["skipforward"] = "rbxassetid://10734961809",
+	["skull"] = "rbxassetid://10734962068",
+	["slack"] = "rbxassetid://10734962339",
+	["slash"] = "rbxassetid://10734962600",
+	["slice"] = "rbxassetid://10734963024",
+	["sliders"] = "rbxassetid://10734963400",
+	["slidershorizontal"] = "rbxassetid://10734963191",
+	["smartphone"] = "rbxassetid://10734963940",
+	["smartphonecharging"] = "rbxassetid://10734963671",
+	["smile"] = "rbxassetid://10734964441",
+	["smileplus"] = "rbxassetid://10734964188",
+	["snowflake"] = "rbxassetid://10734964600",
+	["sofa"] = "rbxassetid://10734964852",
+	["sortasc"] = "rbxassetid://10734965115",
+	["sortdesc"] = "rbxassetid://10734965287",
+	["speaker"] = "rbxassetid://10734965419",
+	["sparkles"] = "rbxassetid://10734965572",
+	["sprout"] = "rbxassetid://10734965702",
+	["square"] = "rbxassetid://10734966050",
+	["star"] = "rbxassetid://10734966248",
+	["starhalf"] = "rbxassetid://10734966150",
+	["staroff"] = "rbxassetid://10734966200",
+	["stepback"] = "rbxassetid://10734966300",
+	["stepforward"] = "rbxassetid://10734966350",
+	["stethoscope"] = "rbxassetid://10734966400",
+	["sticker"] = "rbxassetid://10734972960",
+	["stopcircle"] = "rbxassetid://10734972621",
+	["strikethrough"] = "rbxassetid://10734973050",
+	["subtitles"] = "rbxassetid://10734973120",
+	["sun"] = "rbxassetid://10734974297",
+	["sunrise"] = "rbxassetid://10734974100",
+	["sunset"] = "rbxassetid://10734974200",
+	["swissfranc"] = "rbxassetid://10734974400",
+	["switchcamera"] = "rbxassetid://10734974500",
+	["sword"] = "rbxassetid://10734975486",
+	["swords"] = "rbxassetid://10734975692",
+	["syringe"] = "rbxassetid://10734975800",
+	["table"] = "rbxassetid://10734975900",
+	["tablet"] = "rbxassetid://10734976000",
+	["tag"] = "rbxassetid://10734976528",
+	["tags"] = "rbxassetid://10734976400",
+	["target"] = "rbxassetid://10734977012",
+	["terminal"] = "rbxassetid://10734982144",
+	["terminalsquare"] = "rbxassetid://10734982000",
+	["textcursor"] = "rbxassetid://10734982300",
+	["textcursorinput"] = "rbxassetid://10734982400",
+	["thermometer"] = "rbxassetid://10734983134",
+	["thermometersnowflake"] = "rbxassetid://10734982800",
+	["thermometersun"] = "rbxassetid://10734982950",
+	["thumbsdown"] = "rbxassetid://10734983300",
+	["thumbsup"] = "rbxassetid://10734983500",
+	["ticket"] = "rbxassetid://10734983700",
+	["timer"] = "rbxassetid://10734984606",
+	["timeroff"] = "rbxassetid://10734984400",
+	["timerreset"] = "rbxassetid://10734984500",
+	["toggleleft"] = "rbxassetid://10734984800",
+	["toggleright"] = "rbxassetid://10734985040",
+	["tornado"] = "rbxassetid://10734985247",
+	["toybrick"] = "rbxassetid://10747361919",
+	["train"] = "rbxassetid://10747362050",
+	["trash"] = "rbxassetid://10747362180",
+	["trash2"] = "rbxassetid://10747362241",
+	["tree"] = "rbxassetid://10747362900",
+	["treedeciduous"] = "rbxassetid://10747362700",
+	["treeevergreen"] = "rbxassetid://10747362800",
+	["trees"] = "rbxassetid://10747363016",
+	["trello"] = "rbxassetid://10747363200",
+	["trendingdown"] = "rbxassetid://10747363350",
+	["trendingup"] = "rbxassetid://10747363465",
+	["triangle"] = "rbxassetid://10747363600",
+	["trophy"] = "rbxassetid://10747363809",
+	["truck"] = "rbxassetid://10747364000",
+	["tv"] = "rbxassetid://10747364200",
+	["tv2"] = "rbxassetid://10747364100",
+	["twitch"] = "rbxassetid://10747364400",
+	["twitter"] = "rbxassetid://10747364600",
+	["type"] = "rbxassetid://10747364800",
+	["umbrella"] = "rbxassetid://10747365000",
+	["underline"] = "rbxassetid://10747365200",
+	["undo"] = "rbxassetid://10747365500",
+	["undo2"] = "rbxassetid://10747365350",
+	["unlink"] = "rbxassetid://10747365700",
+	["unlink2"] = "rbxassetid://10747365600",
+	["unlock"] = "rbxassetid://10747366027",
+	["upload"] = "rbxassetid://10747366434",
+	["uploadcloud"] = "rbxassetid://10747366250",
+	["user"] = "rbxassetid://10747373176",
+	["usercheck"] = "rbxassetid://10747371901",
+	["usercog"] = "rbxassetid://10747372050",
+	["userminus"] = "rbxassetid://10747372300",
+	["userplus"] = "rbxassetid://10747372702",
+	["userx"] = "rbxassetid://10747372992",
+	["users"] = "rbxassetid://10747373426",
+	["utensils"] = "rbxassetid://10747373600",
+	["utensilscrossed"] = "rbxassetid://10747373520",
+	["variable"] = "rbxassetid://10747373800",
+	["venetianmask"] = "rbxassetid://10747373950",
+	["verified"] = "rbxassetid://10747374131",
+	["vibrate"] = "rbxassetid://10747374400",
+	["vibrateoff"] = "rbxassetid://10747374280",
+	["video"] = "rbxassetid://10747374900",
+	["videooff"] = "rbxassetid://10747374650",
+	["view"] = "rbxassetid://10747375132",
+	["voicemail"] = "rbxassetid://10747375300",
+	["volume"] = "rbxassetid://10747376008",
+	["volume1"] = "rbxassetid://10747375480",
+	["volume2"] = "rbxassetid://10747375679",
+	["volumex"] = "rbxassetid://10747375880",
+	["wallet"] = "rbxassetid://10747376200",
+	["wand"] = "rbxassetid://10747376565",
+	["wand2"] = "rbxassetid://10747376400",
+	["warehouse"] = "rbxassetid://10747376600",
+	["watch"] = "rbxassetid://10747376722",
+	["waves"] = "rbxassetid://10747376931",
+	["webcam"] = "rbxassetid://10747377100",
+	["webhook"] = "rbxassetid://10747377300",
+	["wifi"] = "rbxassetid://10747382504",
+	["wifioff"] = "rbxassetid://10747382300",
+	["wind"] = "rbxassetid://10747382750",
+	["wine"] = "rbxassetid://10747382900",
+	["wrench"] = "rbxassetid://10747383470",
+	["x"] = "rbxassetid://10747384394",
+	["xcircle"] = "rbxassetid://10747383819",
+	["xoctagon"] = "rbxassetid://10747384050",
+	["xsquare"] = "rbxassetid://10747384220",
+	["youtube"] = "rbxassetid://10747384500",
+	["zap"] = "rbxassetid://10723345749",
+	["zapoff"] = "rbxassetid://10723345643",
+	["zoomin"] = "rbxassetid://10747384700",
+	["zoomout"] = "rbxassetid://10747384800",
+}
+
+local function getIcon(name)
+	if type(name) == "string" and name:sub(1, 13) == "rbxassetid://" then
+		return name
+	end
+	if type(name) == "string" and getcustomasset and isfile and isfile("ADMIN_Panel_exe/Icons/" .. name .. ".png") then
+		local ok, asset = pcall(getcustomasset, "ADMIN_Panel_exe/Icons/" .. name .. ".png")
+		if ok and asset then return asset end
+	end
+	return Icons2[name] or Icons2["toybrick"] or "rbxassetid://10747361919"
+end
+
+--// =========================================================================
+--// 2. MULTI-LANGUAGE LOCALIZATION ENGINE (EN / AR / ES / FR)
+--// =========================================================================
+local Locales = {
+	EN = {
+		Rtl = false,
+		CmdPlaceholder = "Type command (e.g. ;fly 12 or unfakelag)...",
+		Run = "RUN",
+		SearchPlaceholder = "Search commands...",
+		InspectDefaultTitle = "Select a command to inspect",
+		InspectDefaultDesc = "Tap to run with selected target; right-click to fill syntax.",
+		TargetHeader = "TARGET SYSTEM",
+		TargetPlaceholder = "Name / me / all / others",
+		TargetNone = "Target: NONE",
+		TargetPrefix = "Target: ",
+		Pick3D = "Pick 3D / Clear",
+		TapPlayer = "Tap player...",
+		CatAll = "All",
+		CatCombat = "Combat",
+		CatMovement = "Movement",
+		CatTools = "Tools",
+		CatVisual = "Visual",
+		CatWorld = "World",
+		CatUtility = "Utility",
+		CatFun = "Fun",
+		CatInfo = "Info",
+		FakeLagOn = "Fake lag enabled (run unfakelag to stop)",
+		FakeLagOff = "Fake lag disabled",
+		AllStopped = "Stopped active loops and toggles",
+		LangSwitched = "Language switched to ",
+	},
+	AR = {
+		Rtl = true,
+		CmdPlaceholder = "اكتب أمراً (مثال: ;fly 12 أو unfakelag)...",
+		Run = "تنفيذ",
+		SearchPlaceholder = "ابحث عن أمر...",
+		InspectDefaultTitle = "اختر أمراً لعرض تفاصيله",
+		InspectDefaultDesc = "انقر للتشغيل على الهدف المحدد، أو انقر بالزر الأيمن لملء الصيغة.",
+		TargetHeader = "نظام الاستهداف",
+		TargetPlaceholder = "اسم / me / all / others",
+		TargetNone = "الهدف: لا يوجد",
+		TargetPrefix = "الهدف: ",
+		Pick3D = "تحديد 3D / مسح",
+		TapPlayer = "اضغط على لاعب...",
+		CatAll = "الكل",
+		CatCombat = "قتال",
+		CatMovement = "حركة",
+		CatTools = "أدوات",
+		CatVisual = "بصريات",
+		CatWorld = "العالم",
+		CatUtility = "أدوات مساعدة",
+		CatFun = "ترفيه",
+		CatInfo = "معلومات",
+		FakeLagOn = "تم تفعيل Fake Lag (استخدم unfakelag للإيقاف)",
+		FakeLagOff = "تم إيقاف Fake Lag",
+		AllStopped = "تم إيقاف جميع الحلقات والأنظمة النشطة",
+		LangSwitched = "تم تغيير اللغة إلى ",
+	},
+	ES = {
+		Rtl = false,
+		CmdPlaceholder = "Escribe un comando (ej. ;fly 12 o unfakelag)...",
+		Run = "EJECUTAR",
+		SearchPlaceholder = "Buscar comandos...",
+		InspectDefaultTitle = "Selecciona un comando para ver detalles",
+		InspectDefaultDesc = "Clic para ejecutar con el objetivo; clic derecho para autocompletar.",
+		TargetHeader = "OBJETIVO",
+		TargetPlaceholder = "Nombre / me / all / others",
+		TargetNone = "Objetivo: NINGUNO",
+		TargetPrefix = "Objetivo: ",
+		Pick3D = "3D / Limpiar",
+		TapPlayer = "Toca jugador...",
+		CatAll = "Todo",
+		CatCombat = "Combate",
+		CatMovement = "Movimiento",
+		CatTools = "Herramientas",
+		CatVisual = "Visual",
+		CatWorld = "Mundo",
+		CatUtility = "Utilidad",
+		CatFun = "Diversión",
+		CatInfo = "Info",
+		FakeLagOn = "Fake lag activado (usa unfakelag para detener)",
+		FakeLagOff = "Fake lag desactivado",
+		AllStopped = "Se detuvieron los bucles y funciones activas",
+		LangSwitched = "Idioma cambiado a ",
+	},
+	FR = {
+		Rtl = false,
+		CmdPlaceholder = "Tapez une commande (ex. ;fly 12 ou unfakelag)...",
+		Run = "LANCER",
+		SearchPlaceholder = "Rechercher des commandes...",
+		InspectDefaultTitle = "Sélectionnez une commande pour l'inspecter",
+		InspectDefaultDesc = "Clic pour lancer sur la cible ; clic droit pour préremplir.",
+		TargetHeader = "SYSTÈME CIBLE",
+		TargetPlaceholder = "Nom / me / all / others",
+		TargetNone = "Cible : AUCUNE",
+		TargetPrefix = "Cible : ",
+		Pick3D = "3D / Effacer",
+		TapPlayer = "Touchez joueur...",
+		CatAll = "Tout",
+		CatCombat = "Combat",
+		CatMovement = "Déplacement",
+		CatTools = "Outils",
+		CatVisual = "Visuel",
+		CatWorld = "Monde",
+		CatUtility = "Utilitaire",
+		CatFun = "Fun",
+		CatInfo = "Infos",
+		FakeLagOn = "Fake lag activé (utilisez unfakelag pour arrêter)",
+		FakeLagOff = "Fake lag désactivé",
+		AllStopped = "Boucles et fonctions actives arrêtées",
+		LangSwitched = "Langue changée en ",
+	},
+}
+
+local CurrentLang = "EN"
+local function tr(key)
+	local dict = Locales[CurrentLang] or Locales.EN
+	return dict[key] or Locales.EN[key] or tostring(key)
+end
+
+--// File Support & Config Persistence
+local HasFileOps = (type(isfile) == "function") and (type(isfolder) == "function") and (type(writefile) == "function") and (type(readfile) == "function")
+
+if HasFileOps then
+	pcall(function()
+		if not isfolder("ADMIN_Panel_exe") then makefolder("ADMIN_Panel_exe") end
+		if not isfolder("ADMIN_Panel_exe/Icons") then makefolder("ADMIN_Panel_exe/Icons") end
+		if not isfolder("ADMIN_Panel_exe/Plugins") then makefolder("ADMIN_Panel_exe/Plugins") end
+		if not isfile("ADMIN_Panel_exe/Prefix.txt") then
+			writefile("ADMIN_Panel_exe/Prefix.txt", ";")
+		end
+		if not isfile("ADMIN_Panel_exe/Lang.txt") then
+			writefile("ADMIN_Panel_exe/Lang.txt", "EN")
+		end
+	end)
+end
+
+local savedPrefix = ";"
+if HasFileOps and isfile("ADMIN_Panel_exe/Prefix.txt") then
+	local ok, content = pcall(readfile, "ADMIN_Panel_exe/Prefix.txt")
+	if ok and type(content) == "string" and #content > 0 then
+		savedPrefix = content:sub(1, 3)
+	end
+end
+
+if HasFileOps and isfile("ADMIN_Panel_exe/Lang.txt") then
+	local ok, langContent = pcall(readfile, "ADMIN_Panel_exe/Lang.txt")
+	if ok and type(langContent) == "string" then
+		local cleanLang = langContent:upper():gsub("%s+", "")
+		if Locales[cleanLang] then CurrentLang = cleanLang end
+	end
+end
+
+local opt = {
+	prefix = savedPrefix,
+	tupleSeparator = ",",
+}
+
+--// Notification System
+local ExternalNotifyLib = nil
+pcall(function()
+	ExternalNotifyLib = loadstring(game:HttpGet("https://raw.githubusercontent.com/FilteringEnabled/FE/main/notificationtest"))()
+end)
+
+local PanelNotify
+local function Notify(data)
+	local title = (type(data) == "table" and data.Title) or "ADMIN Panel exe"
+	local desc = (type(data) == "table" and data.Description) or tostring(data)
+	local dur = (type(data) == "table" and data.Duration) or 4
+	local icon = (type(data) == "table" and data.Icon) or "info"
+	if PanelNotify then
+		pcall(PanelNotify, title, desc, dur, icon)
+	end
+	if ExternalNotifyLib and type(ExternalNotifyLib.Notify) == "function" then
+		pcall(ExternalNotifyLib.Notify, {
+			Title = title,
+			Description = desc,
+			Duration = dur,
+		})
+	end
+end
+
+--// =========================================================================
+--// 3. STATE, CONNECTION REGISTRY & CENTRAL CLEANUP
+--// =========================================================================
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local Humanoid = Character:FindFirstChildWhichIsA("Humanoid")
+local Mouse = LocalPlayer:GetMouse()
+local Camera = Workspace.CurrentCamera
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+	Character = char
+	Humanoid = char:FindFirstChildWhichIsA("Humanoid")
+end)
+
+local AdminWhitelist = {}
+local connections = {}
+local Commands, Aliases, CommandList = {}, {}, {}
+local SelectedCommandEntry = nil
+local ActiveTargetOverride = ""
+
+local State = {
+	view = false,
+	anniblockspam = false,
+	FakeLag = false,
+	Loopvoid = false,
+	Loopkill = false,
+	Loopbring = false,
+	Loopbanish = false,
+	Loopcuff = false,
+	loopgrab = false,
+	Loopstand = false,
+	Looptornado = false,
+	Loopmute = false,
+	Loopglitch = false,
+	alreadyantilag = false,
+	hiddenfling = false,
+	annoyloop = false,
+	massplay = false,
+	npcfollowloop = false,
+	AntiFling = false,
+	Control = false,
+	glueloop = false,
+	loopspook = false,
+	TPWalk = false,
+	loopws = false,
+	loopwave = false,
+	Staring = nil,
+	headSit = nil,
+	bangLoop = nil,
+	bang = nil,
+	bangAnim = nil,
+	theanim = nil,
+	FLYING = false,
+	speedofthefly = 10,
+	speedofthevfly = 10,
+	vehicleloopspeed = nil,
+	AAttach = nil,
+	ANTIAFK = nil,
+	bringc = nil,
+	DONE = false,
+}
+
+--// Hat Orbit Variables
+local Offset = 10
+local Rotation = 0
+local Speed = 1
+local Height = 2
+local EditingPos = false
+local Power = 50000
+local Damping = 500
+local Mode = 1
+local NormalSpin = true
+
+local lib = {}
+function lib.wrap(f)
+	return coroutine.wrap(f)()
+end
+local wrap = lib.wrap
+
+function lib.connect(name, connection)
+	local key = name .. "_" .. tostring(math.random(100000, 999999))
+	connections[key] = connection
+	return connection
+end
+
+function lib.disconnect(prefixName)
+	for key, conn in pairs(connections) do
+		if key:sub(1, #prefixName) == prefixName then
+			pcall(function() conn:Disconnect() end)
+			connections[key] = nil
+		end
+	end
+end
+
+--// =========================================================================
+--// 4. SHARED CHARACTER, TARGET & MOVEMENT ENGINES
+--// =========================================================================
+local function getChar()
+	return LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+end
+
+local function getBp()
+	return LocalPlayer:FindFirstChildOfClass("Backpack") or LocalPlayer:WaitForChild("Backpack")
+end
+
+local function getRoot(char)
+	local c = char or getChar()
+	return c:FindFirstChild("HumanoidRootPart") or c:FindFirstChild("Torso") or c:FindFirstChild("UpperTorso") or c.PrimaryPart
+end
+
+local function getTorso(char)
+	local c = char or getChar()
+	return c:FindFirstChild("Torso") or c:FindFirstChild("UpperTorso") or c:FindFirstChild("LowerTorso") or c:FindFirstChild("HumanoidRootPart")
+end
+
+local function isR15(plr)
+	local p = plr or LocalPlayer
+	local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+	return hum and hum.RigType == Enum.HumanoidRigType.R15
+end
+
+local function getPlr(name)
+	local query = (name and tostring(name) ~= "" and tostring(name)) or (ActiveTargetOverride ~= "" and ActiveTargetOverride) or "me"
+	local clean = query:lower():gsub("%s", "")
+	if clean == "me" then
+		return LocalPlayer
+	elseif clean == "random" then
+		local list = Players:GetPlayers()
+		return #list > 0 and list[math.random(1, #list)] or LocalPlayer
+	end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr.Name:lower():find(clean, 1, true) or (plr.DisplayName and plr.DisplayName:lower():find(clean, 1, true)) then
+			return plr
+		end
+	end
+	return nil
+end
+
+function lib.parseText(text, watch)
+	local parsed = {}
+	if not text then return parsed end
+	for arg in text:gmatch("[^" .. watch .. "]+") do
+		local pos = text:find(arg, 1, true)
+		if pos then
+			local prev = text:sub(math.max(1, pos - #opt.prefix), pos - 1)
+			if (prev == opt.prefix and watch == opt.prefix) or watch ~= opt.prefix then
+				table.insert(parsed, arg)
+			end
+		end
+	end
+	return parsed
+end
+
+local argument = {}
+function argument.getPlayers(str)
+	local sourceStr = (str and tostring(str) ~= "" and tostring(str)) or (ActiveTargetOverride ~= "" and ActiveTargetOverride) or "me"
+	local names = lib.parseText(sourceStr, opt.tupleSeparator)
+	local result = {}
+	for _, arg in ipairs(#names > 0 and names or {sourceStr}) do
+		local low = arg:lower()
+		local list = Players:GetPlayers()
+		if low == "me" then
+			table.insert(result, LocalPlayer)
+		elseif low == "all" then
+			for _, p in ipairs(list) do table.insert(result, p) end
+		elseif low == "others" then
+			for _, p in ipairs(list) do if p ~= LocalPlayer then table.insert(result, p) end end
+		elseif low == "random" and #list > 0 then
+			table.insert(result, list[math.random(1, #list)])
+		elseif low:sub(1, 1) == "%" then
+			local teamQuery = low:sub(2)
+			for _, p in ipairs(list) do
+				if tostring(p.Team):lower():find(teamQuery, 1, true) then
+					table.insert(result, p)
+				end
+			end
+		else
+			for _, p in ipairs(list) do
+				if p.Name:lower():find(low, 1, true) or (p.DisplayName and p.DisplayName:lower():find(low, 1, true)) or tostring(p.UserId) == low then
+					table.insert(result, p)
+				end
+			end
+		end
+	end
+	return result
+end
+
+local function sendChat(msg, channel)
+	if not msg or tostring(msg) == "" then return end
+	local text = tostring(msg)
+	pcall(function()
+		if TextChatService:FindFirstChild("TextChannels") and TextChatService.TextChannels:FindFirstChild("RBXGeneral") then
+			TextChatService.TextChannels.RBXGeneral:SendAsync(text)
+		elseif ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents") and ReplicatedStorage.DefaultChatSystemChatEvents:FindFirstChild("SayMessageRequest") then
+			ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer(text, channel or "All")
+		end
+	end)
+end
+
+local function safeFireTouch(part0, part1)
+	if typeof(firetouchinterest) == "function" and part0 and part1 then
+		pcall(function()
+			firetouchinterest(part0, part1, 0)
+			firetouchinterest(part0, part1, 1)
+		end)
+	end
+end
+
+local function respawn()
+	local char = getChar()
+	local root = getRoot(char)
+	local cf = root and root.CFrame
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then hum.Health = 0 end
+	local newChar = LocalPlayer.CharacterAdded:Wait()
+	task.wait(0.25)
+	local newRoot = getRoot(newChar)
+	if cf and newRoot then newRoot.CFrame = cf end
+end
+
+local function getAllTools()
+	local tools = {}
+	local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
+	if bp then
+		for _, v in ipairs(bp:GetChildren()) do
+			if v:IsA("Tool") then table.insert(tools, v) end
+		end
+	end
+	for _, v in ipairs(getChar():GetChildren()) do
+		if v:IsA("Tool") then table.insert(tools, v) end
+	end
+	return tools
+end
+
+local function attachTool(tool, cf)
+	if not tool then return end
+	for _, v in ipairs(tool:GetDescendants()) do
+		if not (v:IsA("BasePart") or v:IsA("SpecialMesh") or v:IsA("Mesh")) then
+			pcall(function() v:Destroy() end)
+		end
+	end
+	task.wait()
+	local char = getChar()
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.Name = "1"
+		local clone = hum:Clone()
+		clone.Name = "Humanoid"
+		clone.Parent = char
+		hum:Destroy()
+	end
+	Camera.CameraSubject = char
+	if char:FindFirstChild("Animate") then char.Animate.Disabled = true end
+	task.wait()
+	local newHum = char:FindFirstChildOfClass("Humanoid")
+	if newHum then newHum.DisplayDistanceType = "None" end
+	if cf and tool:FindFirstChild("Handle") then
+		tool.Grip = cf
+	end
+	tool.Parent = char
+end
+
+local function runSkidFling(targetNames)
+	local char = LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local root = hum and hum.RootPart
+	if not char or not hum or not root then return end
+
+	local oldPos = root.CFrame
+	local oldFPDH = Workspace.FallenPartsDestroyHeight
+	local allBool = false
+	local targetsToFling = {}
+	local listToCheck = (#targetNames > 0 and targetNames) or {ActiveTargetOverride ~= "" and ActiveTargetOverride or "me"}
+
+	for _, rawName in ipairs(listToCheck) do
+		local low = tostring(rawName):lower()
+		if low == "all" or low == "others" then
+			allBool = true
+			break
+		else
+			local p = getPlr(rawName)
+			if p and p ~= LocalPlayer and p.UserId ~= 1414978355 then
+				table.insert(targetsToFling, p)
+			end
+		end
+	end
+
+	if allBool then
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p ~= LocalPlayer and p.UserId ~= 1414978355 then
+				table.insert(targetsToFling, p)
+			end
+		end
+	end
+
+	local function flingSingle(targetPlr)
+		local tChar = targetPlr.Character
+		local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+		local tRoot = tHum and tHum.RootPart
+		local tHead = tChar and tChar:FindFirstChild("Head")
+		if not tChar or not tHum or not tRoot then return end
+
+		Camera.CameraSubject = tHead or tHum
+		Workspace.FallenPartsDestroyHeight = 0 / 0
+
+		local bv = Instance.new("BodyVelocity")
+		bv.Name = "EpixVel"
+		bv.Velocity = Vector3.new(9e8, 9e8, 9e8)
+		bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+		bv.Parent = root
+
+		hum:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+		local partToChase = (tHead and (tRoot.Position - tHead.Position).Magnitude > 5) and tHead or tRoot
+		local startTick = tick()
+		local angle = 0
+
+		repeat
+			if not root.Parent or not tHum.Parent or hum.Health <= 0 then break end
+			angle = angle + 100
+			local baseCF = CFrame.new(partToChase.Position)
+			local offsets = {
+				CFrame.new(0, 1.5, 0) + tHum.MoveDirection * partToChase.Velocity.Magnitude / 1.25,
+				CFrame.new(0, -1.5, 0) + tHum.MoveDirection * partToChase.Velocity.Magnitude / 1.25,
+				CFrame.new(2.25, 1.5, -2.25) + tHum.MoveDirection * partToChase.Velocity.Magnitude / 1.25,
+				CFrame.new(-2.25, -1.5, 2.25) + tHum.MoveDirection * partToChase.Velocity.Magnitude / 1.25,
+			}
+			for _, off in ipairs(offsets) do
+				root.CFrame = baseCF * off * CFrame.Angles(math.rad(angle), 0, 0)
+				root.Velocity = Vector3.new(9e7, 9e7 * 10, 9e7)
+				root.RotVelocity = Vector3.new(9e8, 9e8, 9e8)
+				task.wait()
+			end
+		until partToChase.Velocity.Magnitude > 500 or partToChase.Parent ~= tChar or tHum.Sit or (tick() - startTick) > 2
+
+		bv:Destroy()
+		hum:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+		Camera.CameraSubject = hum
+
+		local recoverStart = tick()
+		repeat
+			root.CFrame = oldPos * CFrame.new(0, 0.5, 0)
+			hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+			for _, part in ipairs(char:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.Velocity = Vector3.zero
+					part.RotVelocity = Vector3.zero
+				end
+			end
+			task.wait()
+		until (root.Position - oldPos.Position).Magnitude < 25 or (tick() - recoverStart) > 2
+
+		Workspace.FallenPartsDestroyHeight = oldFPDH
+	end
+
+	for _, tp in ipairs(targetsToFling) do
+		flingSingle(tp)
+	end
+end
+
+local function sFLY(vfly)
+	State.FLYING = false
+	task.wait()
+	local char = getChar()
+	local root = getRoot(char)
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not root or not hum then return end
+
+	State.FLYING = true
+	local bg = Instance.new("BodyGyro")
+	bg.P = 9e4
+	bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+	bg.CFrame = root.CFrame
+	bg.Parent = root
+
+	local bv = Instance.new("BodyVelocity")
+	bv.Velocity = Vector3.zero
+	bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+	bv.Parent = root
+
+	local ctrl = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+	local spd = vfly and State.speedofthevfly or State.speedofthefly
+
+	local bCon = UserInputService.InputBegan:Connect(function(input, gp)
+		if gp then return end
+		local k = input.KeyCode
+		if k == Enum.KeyCode.W then ctrl.F = spd
+		elseif k == Enum.KeyCode.S then ctrl.B = -spd
+		elseif k == Enum.KeyCode.A then ctrl.L = -spd
+		elseif k == Enum.KeyCode.D then ctrl.R = spd
+		elseif k == Enum.KeyCode.Y or k == Enum.KeyCode.Q then ctrl.Q = spd * 2
+		elseif k == Enum.KeyCode.T or k == Enum.KeyCode.E then ctrl.E = -spd * 2
+		end
+	end)
+
+	local eCon = UserInputService.InputEnded:Connect(function(input)
+		local k = input.KeyCode
+		if k == Enum.KeyCode.W or k == Enum.KeyCode.S then ctrl.F, ctrl.B = 0, 0
+		elseif k == Enum.KeyCode.A or k == Enum.KeyCode.D then ctrl.L, ctrl.R = 0, 0
+		elseif k == Enum.KeyCode.Y or k == Enum.KeyCode.Q or k == Enum.KeyCode.T or k == Enum.KeyCode.E then ctrl.Q, ctrl.E = 0, 0
+		end
+	end)
+
+	task.spawn(function()
+		while State.FLYING and root.Parent do
+			if not vfly and hum.Parent then hum.PlatformStand = true end
+			local camCF = Workspace.CurrentCamera.CFrame
+			local moveVec = (camCF.LookVector * (ctrl.F + ctrl.B)) + (camCF.RightVector * (ctrl.L + ctrl.R)) + (camCF.UpVector * (ctrl.Q + ctrl.E))
+			bv.Velocity = moveVec.Magnitude > 0 and (moveVec.Unit * 50) or Vector3.zero
+			bg.CFrame = camCF
+			RunService.RenderStepped:Wait()
+		end
+		pcall(function() bCon:Disconnect() end)
+		pcall(function() eCon:Disconnect() end)
+		pcall(function() bg:Destroy() end)
+		pcall(function() bv:Destroy() end)
+		if hum and hum.Parent then hum.PlatformStand = false end
+	end)
+end
+
+local mobileFlyGui, mobileFlyConn
+local function unmobilefly()
+	lib.disconnect("mfly")
+	if mobileFlyConn then pcall(function() mobileFlyConn:Disconnect() end) mobileFlyConn = nil end
+	local root = getRoot()
+	if root then
+		if root:FindFirstChild("VelocityHandler") then root.VelocityHandler:Destroy() end
+		if root:FindFirstChild("GyroHandler") then root.GyroHandler:Destroy() end
+	end
+	local hum = getChar():FindFirstChildOfClass("Humanoid")
+	if hum then hum.PlatformStand = false end
+end
+
+local function mobilefly(speed)
+	unmobilefly()
+	local spd = tonumber(speed) or 69
+	local okMod, controlModule = pcall(function()
+		return require(LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
+	end)
+
+	local function attachBodyMovers(char)
+		local root = char:WaitForChild("HumanoidRootPart", 5)
+		if not root then return end
+		local bv = Instance.new("BodyVelocity")
+		bv.Name = "VelocityHandler"
+		bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+		bv.Velocity = Vector3.zero
+		bv.Parent = root
+
+		local bg = Instance.new("BodyGyro")
+		bg.Name = "GyroHandler"
+		bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+		bg.P = 1000
+		bg.D = 50
+		bg.Parent = root
+	end
+
+	attachBodyMovers(getChar())
+	lib.connect("mfly", LocalPlayer.CharacterAdded:Connect(attachBodyMovers))
+
+	mobileFlyConn = RunService.RenderStepped:Connect(function()
+		local char = LocalPlayer.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if root and hum and root:FindFirstChild("VelocityHandler") and root:FindFirstChild("GyroHandler") then
+			hum.PlatformStand = true
+			local camCF = Workspace.CurrentCamera.CFrame
+			root.GyroHandler.CFrame = camCF
+			local dir = (okMod and controlModule and controlModule:GetMoveVector()) or hum.MoveDirection
+			root.VelocityHandler.Velocity = (camCF.RightVector * (dir.X * spd)) - (camCF.LookVector * (dir.Z * spd))
+		end
+	end)
+end
+
+--// =========================================================================
+--// 5. COMMAND REGISTRY & MODULES (FULL SET + ALL DISABLE COMMANDS)
+--// =========================================================================
+local function addCmd(aliases, syntax, desc, category, icon, func)
+	local primary = aliases[1]:lower()
+	local entry = {
+		Name = primary,
+		Aliases = aliases,
+		Syntax = syntax,
+		Description = desc,
+		Category = category or "Utility",
+		Icon = icon or "toybrick",
+		RequiresTarget = syntax:find("<player>") ~= nil,
+		Func = func,
+	}
+	table.insert(CommandList, entry)
+	for i, alias in ipairs(aliases) do
+		local low = alias:lower()
+		if i == 1 then Commands[low] = entry else Aliases[low] = entry end
+	end
+end
+
+local function runCmd(caller, ...)
+	if not caller then return end
+	local entry = Commands[caller:lower()] or Aliases[caller:lower()]
+	if not entry then
+		Notify({ Title = "ADMIN Panel exe", Description = "Unknown command: " .. tostring(caller), Duration = 3, Icon = "alertcircle" })
+		return
+	end
+	local args = {...}
+	local ok, err = pcall(function() entry.Func(unpack(args)) end)
+	if not ok then
+		Notify({ Title = "Error (" .. entry.Name .. ")", Description = tostring(err), Duration = 4, Icon = "alerttriangle" })
+	end
+end
+
+function lib.parseCommand(text)
+	wrap(function()
+		local cmds = lib.parseText(text, opt.prefix)
+		for _, parsed in ipairs(cmds) do
+			local tokens = {}
+			for token in parsed:gmatch("%S+") do table.insert(tokens, token) end
+			if #tokens > 0 then
+				local caller = table.remove(tokens, 1)
+				runCmd(caller, unpack(tokens))
+			end
+		end
+	end)
+end
+
+RunService.Stepped:Connect(function()
+	if State.anniblockspam then
+		pcall(function()
+			local root = getRoot()
+			if Workspace:FindFirstChild("Tools") and Workspace.Tools:FindFirstChild("Chest_Invisibility_Cloak") then
+				Workspace.Tools.Chest_Invisibility_Cloak.Part.CFrame = CFrame.new(root.Position)
+			end
+			local bp = getBp()
+			local hum = getChar():FindFirstChildOfClass("Humanoid")
+			if bp:FindFirstChild("InvisibilityCloak") and hum then hum:EquipTool(bp.InvisibilityCloak) end
+			for _, v in ipairs(getChar():GetChildren()) do
+				if v:IsA("Tool") then
+					if v:FindFirstChild("Handle") and v.Handle:FindFirstChild("Mesh") then v.Handle.Mesh:Destroy() end
+					v.Parent = Workspace
+				end
+			end
+		end)
+	end
+end)
+
+--// Language & Global Stop Commands
+addCmd({"lang", "language"}, "lang <en|ar|es|fr>", "Switch UI language (EN, AR, ES, FR)", "Utility", "languages", function(code)
+	local targetLang = tostring(code or ""):upper()
+	if not Locales[targetLang] then
+		local order = {"EN", "AR", "ES", "FR"}
+		local idx = 1
+		for i, k in ipairs(order) do
+			if k == CurrentLang then idx = (i % #order) + 1 break end
+		end
+		targetLang = order[idx]
+	end
+	CurrentLang = targetLang
+	if HasFileOps then pcall(writefile, "ADMIN_Panel_exe/Lang.txt", CurrentLang) end
+	if _G.RefreshPanelLanguage then _G.RefreshPanelLanguage() end
+	Notify({ Title = "Language / اللغة", Description = tr("LangSwitched") .. CurrentLang, Duration = 3, Icon = "languages" })
+end)
+
+addCmd({"stopall", "unstops", "disableall"}, "stopall", "Disable active loops, fake lag, flings, and toggles", "Utility", "xcircle", function()
+	State.FakeLag = false
+	State.Loopvoid = false
+	State.Loopkill = false
+	State.Loopbring = false
+	State.Loopbanish = false
+	State.Loopcuff = false
+	State.loopgrab = false
+	State.Loopstand = false
+	State.Looptornado = false
+	State.Loopmute = false
+	State.Loopglitch = false
+	State.hiddenfling = false
+	State.annoyloop = false
+	State.massplay = false
+	State.npcfollowloop = false
+	State.AntiFling = false
+	State.Control = false
+	State.glueloop = false
+	State.loopspook = false
+	State.TPWalk = false
+	State.loopws = false
+	State.loopwave = false
+	State.FLYING = false
+	State.anniblockspam = false
+	State.view = false
+	getgenv().AntiVoid = false
+	if State.bangLoop then pcall(function() State.bangLoop:Disconnect() end) State.bangLoop = nil end
+	if State.bang then pcall(function() State.bang:Destroy() end) State.bang = nil end
+	if State.bangAnim then pcall(function() State.bangAnim:Stop() State.bangAnim:Destroy() end) State.bangAnim = nil end
+	if State.headSit then pcall(function() State.headSit:Disconnect() end) State.headSit = nil end
+	if State.Staring then pcall(function() State.Staring:Disconnect() end) State.Staring = nil end
+	for _, prefix in ipairs({"fakelag", "orbit", "follow", "seizure", "noclip", "freecam", "shiftlock", "antifling", "tpwalk", "loopws", "antivoid", "valk", "controlnpcs", "attachpart", "tooldance", "spam", "hatorbit", "esp"}) do
+		lib.disconnect(prefix)
+	end
+	local r = getRoot()
+	if r then r.Anchored = false end
+	Notify({ Title = "ADMIN Panel exe", Description = tr("AllStopped"), Duration = 3, Icon = "xcircle" })
+end)
+
+--// Fake Lag (Enable + Complete Disable)
+addCmd({"fakelag", "flag"}, "fakelag", "Enable simulated movement lag/chop (use unfakelag to stop)", "Movement", "hourglass", function()
+	if State.FakeLag then return end
+	State.FakeLag = true
+	lib.disconnect("fakelag")
+	Notify({ Title = "Fake Lag", Description = tr("FakeLagOn"), Duration = 3, Icon = "hourglass" })
+	task.spawn(function()
+		while State.FakeLag do
+			local r = getRoot()
+			if r then
+				r.Anchored = true
+				task.wait(0.06)
+				if not State.FakeLag then break end
+				r.Anchored = false
+			end
+			task.wait(0.06)
+		end
+		local finalRoot = getRoot()
+		if finalRoot then finalRoot.Anchored = false end
+	end)
+end)
+
+addCmd({"unfakelag", "unflag", "stopfakelag"}, "unfakelag", "Disable fake lag and unanchor character", "Movement", "xcircle", function()
+	State.FakeLag = false
+	lib.disconnect("fakelag")
+	local r = getRoot()
+	if r then r.Anchored = false end
+	Notify({ Title = "Fake Lag", Description = tr("FakeLagOff"), Duration = 3, Icon = "xcircle" })
+end)
+
+--// Additional Pairwise Disable Commands
+addCmd({"unloopkill"}, "unloopkill", "Stop loopkill", "Combat", "xcircle", function() State.Loopkill = false end)
+addCmd({"unloopvoid"}, "unloopvoid", "Stop loopvoid", "Combat", "xcircle", function() State.Loopvoid = false end)
+addCmd({"unloopbring"}, "unloopbring", "Stop loopbring", "Combat", "xcircle", function() State.Loopbring = false end)
+addCmd({"unloopbanish"}, "unloopbanish", "Stop loopbanish", "Combat", "xcircle", function() State.Loopbanish = false end)
+addCmd({"unloopcuff"}, "unloopcuff", "Stop loopcuff", "Combat", "xcircle", function() State.Loopcuff = false end)
+addCmd({"unloopstand"}, "unloopstand", "Stop loopstand", "Combat", "xcircle", function() State.Loopstand = false end)
+addCmd({"unlooptornado"}, "unlooptornado", "Stop looptornado", "Combat", "xcircle", function() State.Looptornado = false end)
+addCmd({"unloopmute"}, "unloopmute", "Stop loopmute", "Utility", "xcircle", function() State.Loopmute = false end)
+addCmd({"unloopglitch"}, "unloopglitch", "Stop loopglitch", "Fun", "xcircle", function() State.Loopglitch = false end)
+addCmd({"unglue"}, "unglue", "Stop glue loop", "Combat", "xcircle", function() State.glueloop = false end)
+addCmd({"unspook"}, "unspook", "Stop spook loop", "Fun", "xcircle", function() State.loopspook = false end)
+addCmd({"unloopwave"}, "unloopwave", "Stop wave loop", "Fun", "xcircle", function() State.loopwave = false end)
+
+addCmd({"unheadsit"}, "unheadsit", "Stop sitting on target's head", "Fun", "xcircle", function()
+	if State.headSit then pcall(function() State.headSit:Disconnect() end) State.headSit = nil end
+end)
+
+addCmd({"unbang"}, "unbang", "Stop bang animation and loop", "Fun", "xcircle", function()
+	if State.bangLoop then pcall(function() State.bangLoop:Disconnect() end) State.bangLoop = nil end
+	if State.bang then pcall(function() State.bang:Destroy() end) State.bang = nil end
+	if State.bangAnim then pcall(function() State.bangAnim:Stop() State.bangAnim:Destroy() end) State.bangAnim = nil end
+end)
+
+addCmd({"unhatorbit", "unho"}, "unhatorbit", "Stop hat orbit loops", "Visual", "xcircle", function()
+	lib.disconnect("hatorbit")
+end)
+
+addCmd({"unvalk"}, "unvalk", "Stop automatic Valkyrie giver listener", "Tools", "xcircle", function()
+	lib.disconnect("valk")
+end)
+
+addCmd({"unresizechat", "unrc"}, "unresizechat", "Reset chat window drag/resize flags", "Utility", "xcircle", function()
+	pcall(function()
+		local settingsMod = require(game:GetService("Chat").ClientChatModules.ChatSettings)
+		settingsMod.WindowResizable = false
+		settingsMod.WindowDraggable = false
+	end)
+end)
+
+addCmd({"untrap"}, "untrap", "Reset equipped tool grip offset", "Combat", "xcircle", function()
+	local tool = getChar():FindFirstChildOfClass("Tool") or getBp():FindFirstChildOfClass("Tool")
+	if tool then tool.Grip = CFrame.new() end
+end)
+
+addCmd({"untoolfling", "unpush"}, "untoolfling", "Reset tool fling grip offset", "Combat", "xcircle", function()
+	local tool = getChar():FindFirstChildOfClass("Tool") or getBp():FindFirstChildOfClass("Tool")
+	if tool then tool.GripPos = Vector3.zero end
+end)
+
+addCmd({"uncontrolnpcs", "uncnpcs"}, "uncontrolnpcs", "Disable LeftControl + Click NPC pull", "World", "xcircle", function()
+	lib.disconnect("controlnpcs")
+end)
+
+addCmd({"unattachpart"}, "unattachpart", "Disable LeftControl + Click part pull", "Tools", "xcircle", function()
+	lib.disconnect("attachpart")
+end)
+
+addCmd({"unhatsleash"}, "unhatsleash", "Remove RopeConstraints on hats", "Fun", "xcircle", function()
+	local r = getRoot()
+	if r then
+		for _, c in ipairs(r:GetChildren()) do
+			if c:IsA("RopeConstraint") then c:Destroy() end
+		end
+	end
+end)
+
+addCmd({"untoolleash", "untl"}, "untoolleash", "Remove RopeConstraints on tools", "Fun", "xcircle", function()
+	local r = getRoot()
+	if r then
+		for _, c in ipairs(r:GetChildren()) do
+			if c:IsA("RopeConstraint") then c:Destroy() end
+		end
+	end
+end)
+
+addCmd({"unclaimua", "unclaimunanchored"}, "unclaimua", "Stop unanchored part traversal", "World", "xcircle", function()
+	lib.disconnect("claimua")
+end)
+
+addCmd({"unanticlientkick", "unantickick"}, "unanticlientkick", "Mark client kick protection flag off", "Utility", "shieldoff", function()
+	getgenv().AdminAntiClientKick = false
+	Notify({ Title = "Anti Kick", Description = "Disabled", Duration = 3, Icon = "shieldoff" })
+end)
+
+addCmd({"unantichatlogger", "unacl"}, "unantichatlogger", "Mark anti chat logger flag off", "Utility", "shieldoff", function()
+	getgenv().AdminAntiChatLogger = false
+	Notify({ Title = "Anti Chat Logger", Description = "Disabled", Duration = 3, Icon = "shieldoff" })
+end)
+
+addCmd({"unfreegamepass", "unfreegp"}, "unfreegamepass", "Mark free gamepass hook flag off", "Utility", "xcircle", function()
+	getgenv().AdminFreeGamepass = false
+	Notify({ Title = "Free Gamepass", Description = "Disabled", Duration = 3, Icon = "xcircle" })
+end)
+
+addCmd({"unantivoid"}, "unantivoid", "Disable anti-void tool check", "Combat", "shieldoff", function()
+	getgenv().AntiVoid = false
+	lib.disconnect("antivoid")
+	Notify({ Title = "Anti Void", Description = "Disabled", Duration = 3, Icon = "shieldoff" })
+end)
+
+--// Full Command Set
+addCmd({"script", "ls", "s", "run"}, "script <source>", "Run Lua script from URL via HttpGet", "Utility", "filecode", function(source)
+	if not source then return end
+	local ok, err = safeLoadUrl(source)
+	if not ok then Notify({ Title = "Script Error", Description = tostring(err), Duration = 4, Icon = "alerttriangle" }) end
+end)
+
+addCmd({"executor"}, "executor", "Open extra lightweight executor", "Utility", "terminal", function()
+	safeLoadUrl("https://raw.githubusercontent.com/FilteringEnabled/FE/main/executor")
+end)
+
+addCmd({"scripthub"}, "scripthub", "Open ScriptHub via ScriptBlox API", "Utility", "layers", function()
+	safeLoadUrl("https://raw.githubusercontent.com/FilteringEnabled/FE/main/ScriptHub")
+end)
+
+addCmd({"stand"}, "stand <player>", "Make target player your tool stand", "Combat", "shieldcheck", function(username)
+	local target = getPlr(username)
+	if not target or not target.Character then return end
+	local tTorso, tRoot = getTorso(target.Character), getRoot(target.Character)
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not tTorso or not tRoot or not tool then return end
+	attachTool(tool, CFrame.new(0, 0, 0.2) * CFrame.Angles(math.rad(-90), 0, 0))
+	tool.Grip = tTorso.CFrame
+	task.wait(0.07)
+	tool.Grip = CFrame.new(0, 3, -1)
+	if tool:FindFirstChild("Handle") then safeFireTouch(tRoot, tool.Handle) end
+	task.wait(1.3)
+end)
+
+addCmd({"loopstand"}, "loopstand <player>", "Continuously stand on target", "Combat", "repeat", function(username)
+	State.Loopstand = true
+	task.spawn(function()
+		while State.Loopstand do
+			runCmd("stand", username)
+			task.wait(1.5)
+		end
+	end)
+end)
+
+addCmd({"valk"}, "valk", "Auto-claim Valkyrie Helm giver on spawn", "Tools", "crown", function()
+	local giver = Workspace:FindFirstChild("Valkyrie Helm giver", true)
+	if not giver then return end
+	local head = getChar():FindFirstChild("Head")
+	if head then safeFireTouch(head, giver) end
+	lib.disconnect("valk")
+	lib.connect("valk", LocalPlayer.CharacterAdded:Connect(function(c)
+		local h = c:WaitForChild("Head", 5)
+		if h then safeFireTouch(h, giver) end
+	end))
+end)
+
+addCmd({"httpget", "hl", "get"}, "httpget <url>", "Load script from URL", "Utility", "download", function(url)
+	if url then safeLoadUrl(url) end
+end)
+
+addCmd({"resizechat", "rc"}, "resizechat", "Make legacy chat window draggable and resizable", "Utility", "move", function()
+	pcall(function()
+		local settingsMod = require(game:GetService("Chat").ClientChatModules.ChatSettings)
+		settingsMod.WindowResizable = true
+		settingsMod.WindowDraggable = true
+	end)
+end)
+
+addCmd({"lag"}, "lag <player>", "Send chat spam payload and filter invisible spam", "Utility", "zap", function()
+	local msg = "a" .. (" "):rep(199)
+	local sayReq = ReplicatedStorage:FindFirstChild("SayMessageRequest", true)
+	if sayReq then
+		for _ = 1, 7 do pcall(function() sayReq:FireServer(msg, "All") end) end
+	end
+	if not State.alreadyantilag then
+		local chatGui = LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Chat")
+		local scroller = chatGui and chatGui:FindFirstChild("Scroller", true)
+		if scroller then
+			scroller.ChildAdded:Connect(function(x)
+				local lbl = x:FindFirstChildWhichIsA("TextLabel")
+				if lbl then
+					repeat task.wait() until not lbl.Text:match("__+")
+					if lbl.Text:gsub("^%s+", ""):match(" ") then x:Destroy() end
+				end
+			end)
+		end
+		State.alreadyantilag = true
+	end
+end)
+
+addCmd({"plugins"}, "plugins", "Load Nameless Admin plugin manager", "Utility", "puzzle", function()
+	safeLoadUrl("https://raw.githubusercontent.com/FilteringEnabled/FE/main/NamelessAdminPlugin")
+end)
+
+addCmd({"prefix"}, "prefix <prefix>", "Change command prefix for current session", "Utility", "tag", function(newPrefix)
+	if not newPrefix or newPrefix == "" or newPrefix:lower() == "p" or newPrefix == "[" then
+		Notify({ Title = "ADMIN Panel exe", Description = "Invalid or restricted prefix", Duration = 3, Icon = "alerttriangle" })
+		return
+	end
+	opt.prefix = newPrefix
+	Notify({ Title = "ADMIN Panel exe", Description = "Prefix: " .. newPrefix, Duration = 3, Icon = "checkcircle" })
+end)
+
+addCmd({"saveprefix"}, "saveprefix <prefix>", "Save command prefix to Prefix.txt", "Utility", "save", function(newPrefix)
+	if not newPrefix or newPrefix == "" or newPrefix:lower() == "p" or newPrefix == "[" then
+		Notify({ Title = "ADMIN Panel exe", Description = "Invalid or restricted prefix", Duration = 3, Icon = "alerttriangle" })
+		return
+	end
+	opt.prefix = newPrefix
+	if HasFileOps then pcall(writefile, "ADMIN_Panel_exe/Prefix.txt", newPrefix) end
+	Notify({ Title = "ADMIN Panel exe", Description = "Saved prefix: " .. newPrefix, Duration = 3, Icon = "save" })
+end)
+
+addCmd({"chatlogs", "clogs"}, "chatlogs", "Log player chat messages to output", "Utility", "messagesquare", function()
+	for _, p in ipairs(Players:GetPlayers()) do
+		p.Chatted:Connect(function(m) print("[CHATLOG] " .. p.Name .. ": " .. m) end)
+	end
+	Notify({ Title = "Chat Logs", Description = "Chat logging active in output", Duration = 3, Icon = "messagecircle" })
+end)
+
+addCmd({"gotocampos", "tocampos", "tcp"}, "gotocampos", "Teleport character to current camera position", "Movement", "camera", function()
+	getChar():PivotTo(CFrame.new(Workspace.CurrentCamera.CFrame.Position))
+end)
+
+addCmd({"kanye"}, "kanye", "Post a random Kanye quote in chat", "Fun", "megaphone", function()
+	local raw = safeHttpGet("https://api.kanye.rest/")
+	if raw then
+		local ok, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
+		local quote = (ok and decoded and decoded.quote) or raw:gsub('"quote"', ""):gsub("[%{%}:}]", "")
+		sendChat(tostring(quote) .. " - Kanye West", "All")
+	end
+end)
+
+addCmd({"hatorbit", "ho"}, "hatorbit", "Orbit hats around target with .orbit/.mode/.speed chat controls", "Visual", "sparkles", function()
+	local char = getChar()
+	local root = getRoot(char)
+	if not root then return end
+	local hats = {}
+	for _, item in ipairs(char:GetChildren()) do
+		if item:IsA("Accessory") and item:FindFirstChild("Handle") then table.insert(hats, item) end
+	end
+	if #hats == 0 then return end
+	local targetChar, targetPos = char, root.Position
+	for _, hat in ipairs(hats) do
+		local handle = hat.Handle
+		if handle:FindFirstChild("AccessoryWeld") then handle.AccessoryWeld:Destroy() end
+		local bp = Instance.new("BodyPosition")
+		bp.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+		bp.P, bp.D, bp.Position, bp.Parent = Power, Damping, targetPos, handle
+		local bg = Instance.new("BodyGyro")
+		bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+		bg.P, bg.D, bg.Parent = Power, Damping, handle
+	end
+	lib.disconnect("hatorbit")
+	lib.connect("hatorbit_chat", LocalPlayer.Chatted:Connect(function(msg)
+		local parts = msg:lower():split(" ")
+		if parts[1] == ".mode" and tonumber(parts[2]) then
+			Mode = tonumber(parts[2])
+			EditingPos = (Mode == 4)
+			NormalSpin = (Mode == 1 or Mode == 4)
+		elseif parts[1] == ".offset" and tonumber(parts[2]) then Offset = tonumber(parts[2])
+		elseif parts[1] == ".speed" and tonumber(parts[2]) then Speed = tonumber(parts[2])
+		elseif parts[1] == ".height" and tonumber(parts[2]) then Height = tonumber(parts[2])
+		elseif parts[1] == ".orbit" then
+			local p = getPlr(parts[2])
+			if p and p.Character then targetChar = p.Character end
+		end
+	end))
+	lib.connect("hatorbit_loop", RunService.Heartbeat:Connect(function()
+		if not targetChar or not targetChar.Parent or not getRoot(targetChar) then return end
+		if not EditingPos then targetPos = getRoot(targetChar).Position end
+		Rotation = (Rotation + Speed / 20) % (math.pi * 2)
+		local step = (math.pi * 2) / #hats
+		for i, hat in ipairs(hats) do
+			local handle = hat and hat:FindFirstChild("Handle")
+			local bp = handle and handle:FindFirstChildOfClass("BodyPosition")
+			local bg = handle and handle:FindFirstChildOfClass("BodyGyro")
+			if bp and bg then
+				local angle = Rotation + step * (i - 1)
+				bp.P = Power
+				bp.Position = targetPos + Vector3.new(math.sin(angle) * Offset, Height + (Mode == 6 and i or 0), math.cos(angle) * Offset)
+				bg.CFrame = CFrame.lookAt(handle.Position, targetPos)
+			end
+		end
+	end))
+end)
+
+addCmd({"ospeed", "orbitspeed"}, "ospeed <speed>", "Set hat orbit speed", "Visual", "gauge", function(s) if tonumber(s) then Speed = tonumber(s) end end)
+addCmd({"omode", "orbitmode"}, "omode <1-17>", "Set hat orbit mode", "Visual", "sliders", function(m) if tonumber(m) then Mode = tonumber(m) end end)
+addCmd({"orbitpower", "opower"}, "orbitpower <power>", "Set hat orbit power", "Visual", "zap", function(p) if tonumber(p) then Power = tonumber(p) end end)
+addCmd({"orbitheight", "oheight"}, "orbitheight <height>", "Set hat orbit height", "Visual", "arrowup", function(h) if tonumber(h) then Height = tonumber(h) end end)
+addCmd({"orbitoffset", "offset"}, "orbitoffset <offset>", "Set hat orbit distance", "Visual", "ruler", function(o) if tonumber(o) then Offset = tonumber(o) end end)
+addCmd({"godmode", "god"}, "godmode", "Run godmode script", "Combat", "shield", function() safeLoadUrl("https://pastebin.com/raw/bbyuynM1") end)
+
+addCmd({"clickfling", "mousefling"}, "clickfling", "Fling clicked player character", "Combat", "mousepointerclick", function()
+	lib.connect("clickfling", Mouse.Button1Down:Connect(function()
+		local target = Mouse.Target
+		if target and target.Parent then
+			local plr = Players:GetPlayerFromCharacter(target.Parent) or (target.Parent.Parent and Players:GetPlayerFromCharacter(target.Parent.Parent))
+			if plr and plr ~= LocalPlayer then runSkidFling({plr.Name}) end
+		end
+	end))
+end)
+
+addCmd({"ping"}, "ping", "Show live network ping HUD", "Info", "wifi", function()
+	if LocalPlayer.PlayerGui:FindFirstChild("ADMIN_Ping_Gui") then return end
+	local sg = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+	sg.Name = "ADMIN_Ping_Gui"
+	sg.ResetOnSpawn = false
+	local lbl = Instance.new("TextLabel", sg)
+	lbl.Size = UDim2.fromOffset(170, 28)
+	lbl.Position = UDim2.fromOffset(12, 44)
+	lbl.BackgroundColor3 = Color3.fromRGB(72, 114, 43)
+	lbl.TextColor3 = Color3.new(1, 1, 1)
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextScaled = true
+	Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 8)
+	lib.connect("ping_hud", RunService.RenderStepped:Connect(function()
+		pcall(function() lbl.Text = "Ping: " .. game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValueString() end)
+	end))
+end)
+
+addCmd({"fps"}, "fps", "Show live FPS HUD", "Info", "activity", function()
+	if LocalPlayer.PlayerGui:FindFirstChild("ADMIN_FPS_Gui") then return end
+	local sg = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+	sg.Name = "ADMIN_FPS_Gui"
+	sg.ResetOnSpawn = false
+	local lbl = Instance.new("TextLabel", sg)
+	lbl.Size = UDim2.fromOffset(170, 28)
+	lbl.Position = UDim2.fromOffset(12, 10)
+	lbl.BackgroundColor3 = Color3.fromRGB(92, 64, 51)
+	lbl.TextColor3 = Color3.new(1, 1, 1)
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextScaled = true
+	Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 8)
+	lib.connect("fps_hud", RunService.RenderStepped:Connect(function(dt)
+		lbl.Text = "FPS: " .. tostring(math.round(1 / math.max(dt, 0.001)))
+	end))
+end)
+
+addCmd({"commands", "cmds"}, "commands", "Show loaded command count", "Info", "list", function()
+	Notify({ Title = "ADMIN Panel exe", Description = #CommandList .. " commands loaded", Duration = 3, Icon = "list" })
+end)
+
+addCmd({"walkfling", "wfling"}, "walkfling", "Enable hidden walkfling", "Combat", "personstanding", function()
+	State.hiddenfling = true
+	Notify({ Title = "WalkFling", Description = "Enabled", Duration = 3, Icon = "zap" })
+	if ReplicatedStorage:FindFirstChild("juisdfj0i32i0eidsuf0iok") then return end
+	Instance.new("Decal", ReplicatedStorage).Name = "juisdfj0i32i0eidsuf0iok"
+	task.spawn(function()
+		local movel = 0.1
+		while true do
+			RunService.Heartbeat:Wait()
+			if State.hiddenfling then
+				local hrp = getRoot(LocalPlayer.Character)
+				if hrp then
+					local vel = hrp.Velocity
+					hrp.Velocity = vel * 10000 + Vector3.new(0, 10000, 0)
+					RunService.RenderStepped:Wait()
+					if hrp.Parent then hrp.Velocity = vel end
+					RunService.Stepped:Wait()
+					if hrp.Parent then hrp.Velocity = vel + Vector3.new(0, movel, 0); movel = -movel end
+				end
+			end
+		end
+	end)
+end)
+
+addCmd({"unwalkfling", "unwfling"}, "unwalkfling", "Disable hidden walkfling", "Combat", "shieldoff", function()
+	State.hiddenfling = false
+	Notify({ Title = "WalkFling", Description = "Disabled", Duration = 3, Icon = "shieldoff" })
+end)
+
+addCmd({"fling3"}, "fling3 <player>", "Fling target and return to previous position", "Combat", "flame", function(username)
+	local root = getRoot()
+	if not root then return end
+	local oldCF = root.CFrame
+	State.hiddenfling = true
+	runSkidFling({username})
+	task.wait(0.25)
+	if getRoot() then getRoot().CFrame = oldCF end
+	State.hiddenfling = false
+end)
+
+addCmd({"rjre", "rejoinrefresh"}, "rjre", "Rejoin same server and restore position", "Utility", "refreshcw", function()
+	if State.DONE then return end
+	State.DONE = true
+	local root = getRoot()
+	if root then
+		pcall(queueteleport, "repeat task.wait() until game:IsLoaded() local lp=game:GetService('Players').LocalPlayer local c=lp.Character or lp.CharacterAdded:Wait() local r=c:WaitForChild('HumanoidRootPart',10) if r then r.CFrame=CFrame.new(" .. tostring(root.CFrame) .. ") end")
+	end
+	pcall(function() TeleportService:TeleportCancel() end)
+	TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+end)
+
+addCmd({"rejoin", "rj"}, "rejoin", "Rejoin current game", "Utility", "rotatecw", function()
+	TeleportService:Teleport(game.PlaceId, LocalPlayer)
+end)
+
+addCmd({"joke"}, "joke", "Send a random programming joke to chat", "Fun", "laugh", function()
+	task.spawn(function()
+		local raw = safeHttpGet("https://official-joke-api.appspot.com/jokes/programming/random")
+		if raw then
+			local ok, d = pcall(HttpService.JSONDecode, HttpService, raw:gsub("^%[", ""):gsub("%]$", ""))
+			if ok and d and d.setup then
+				sendChat(d.setup, "All")
+				task.wait(2)
+				sendChat(d.punchline or "", "All")
+			end
+		end
+	end)
+end)
+
+addCmd({"idiot"}, "idiot <player>", "Teleport to target, send joke lines, and return", "Fun", "smile", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	if not target or not target.Character or not getRoot(target.Character) or not root then return end
+	local oldCF = root.CFrame
+	root.CFrame = getRoot(target.Character).CFrame * CFrame.new(0, 1, 4)
+	for _, line in ipairs({"Hey " .. target.Name, "Sorry to tell you this, but..", "You are an idiot!", "HAHAHA!"}) do
+		sendChat(line, "All")
+		task.wait(1)
+	end
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"bringto"}, "bringto <player1> <player2>", "Bring player1 to player2 using a tool", "Combat", "arrowright", function(p1, p2)
+	local t1, t2 = getPlr(p1), getPlr(p2)
+	local root = getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not t1 or not t2 or not t1.Character or not t2.Character or not root or not tool then return end
+	local oldCF = root.CFrame
+	local t1Root, t2Root = getRoot(t1.Character), getRoot(t2.Character)
+	if not t1Root or not t2Root then return end
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, t1Root) end
+	task.wait(0.3)
+	local tw = TweenService:Create(root, TweenInfo.new(1), { CFrame = t2Root.CFrame })
+	tw:Play()
+	tw.Completed:Wait()
+	task.wait(0.2)
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"accountage", "accage"}, "accountage <player>", "Show target account age in days", "Info", "usercheck", function(username)
+	local target = getPlr(username)
+	if target then Notify({ Title = "Account Age", Description = target.Name .. ": " .. tostring(target.AccountAge) .. "d", Duration = 4, Icon = "usercheck" }) end
+end)
+
+addCmd({"notoolscripts", "nts"}, "notoolscripts", "Disable and remove scripts inside backpack tools", "Tools", "trash2", function()
+	for _, item in ipairs(getBp():GetChildren()) do
+		for _, obj in ipairs(item:GetDescendants()) do
+			if obj:IsA("Script") or obj:IsA("LocalScript") then obj.Disabled = true; obj:Destroy() end
+		end
+	end
+end)
+
+addCmd({"spblockspam", "starterblockscam"}, "spblockspam", "Start block spam loop", "Tools", "boxes", function() State.anniblockspam = true end)
+addCmd({"unspblockspam", "unstarterblockscam"}, "unspblockspam", "Stop block spam loop", "Tools", "xcircle", function() State.anniblockspam = false end)
+
+addCmd({"febtools"}, "febtools", "Client accessory movement handles", "Tools", "wrench", function()
+	local char = getChar()
+	local head = char:FindFirstChild("Head")
+	if not head then return end
+	local folder = Instance.new("Folder", Workspace)
+	folder.Name = "ADMIN_FE_BTools_Parts"
+	local moveTool = Instance.new("Tool", getBp())
+	moveTool.Name = "Move"
+	moveTool.CanBeDropped = false
+	local mHandle = Instance.new("Part", moveTool)
+	mHandle.Name, mHandle.Transparency = "Handle", 1
+	for _, acc in ipairs(char:GetChildren()) do
+		if acc:IsA("Accessory") and acc:FindFirstChild("Handle") then
+			local part = Instance.new("Part", folder)
+			part.Name, part.Anchored, part.Size, part.CanCollide = acc.Name, true, acc.Handle.Size, false
+			part.Position = head.Position + Vector3.new(math.random(-4, 4), 1, math.random(-4, 4))
+			part.Color = Color3.fromRGB(92, 64, 51)
+			part:SetAttribute("Moveable", true)
+			local hatHandle = acc.Handle
+			if hatHandle:FindFirstChild("AccessoryWeld") then hatHandle.AccessoryWeld:Destroy() end
+			task.spawn(function()
+				while part.Parent and hatHandle.Parent do
+					hatHandle.CFrame = part.CFrame
+					RunService.Heartbeat:Wait()
+				end
+			end)
+		end
+	end
+end)
+
+addCmd({"blockspam"}, "blockspam <amount>", "Spawn unmeshed accessories as blocks", "Tools", "box", function(amt)
+	local count = tonumber(amt) or 1
+	local root = getRoot()
+	if not root then return end
+	local lastCF = root.CFrame
+	local created = 0
+	repeat
+		respawn()
+		local c = getChar()
+		task.wait(0.4)
+		for _, item in ipairs(c:GetChildren()) do
+			if item:IsA("Accoutrement") and item:FindFirstChild("Handle") then
+				item.Handle.CanCollide = true
+				local mesh = item:FindFirstChildWhichIsA("DataModelMesh", true)
+				if mesh then mesh:Destroy() end
+				item.Parent = Workspace
+				created += 1
+				if created >= count then break end
+			end
+		end
+	until created >= count
+	if getRoot() then getRoot().CFrame = lastCF end
+end)
+
+addCmd({"hitboxes"}, "hitboxes", "Show bounding boxes", "Visual", "frame", function()
+	pcall(function() settings():GetService("RenderSettings").ShowBoundingBoxes = true end)
+end)
+
+addCmd({"unhitboxes"}, "unhitboxes", "Hide bounding boxes", "Visual", "eyeoff", function()
+	pcall(function() settings():GetService("RenderSettings").ShowBoundingBoxes = false end)
+end)
+
+addCmd({"punch"}, "punch", "Load punch fling tool", "Combat", "hand", function() safeLoadUrl("https://raw.githubusercontent.com/FilteringEnabled/FE/main/punch") end)
+addCmd({"vfly", "vehiclefly"}, "vehiclefly [speed]", "Enable vehicle fly", "Movement", "car", function(spd) State.speedofthevfly = tonumber(spd) or 2; sFLY(true) end)
+addCmd({"unvfly", "unvehiclefly"}, "unvehiclefly", "Disable vehicle fly", "Movement", "xcircle", function() State.FLYING = false end)
+
+addCmd({"trap"}, "trap", "Extend tool grip to fling touching players", "Combat", "swords", function()
+	local tool = getBp():FindFirstChildOfClass("Tool")
+	local hum = getChar():FindFirstChildOfClass("Humanoid")
+	if not tool or not hum then return end
+	tool.Grip = CFrame.new(0, 2, 19)
+	hum:EquipTool(tool)
+	if tool:FindFirstChild("Handle") then
+		tool.Handle.Touched:Connect(function(hit)
+			local plr = Players:GetPlayerFromCharacter(hit.Parent) or (hit.Parent.Parent and Players:GetPlayerFromCharacter(hit.Parent.Parent))
+			if plr and plr ~= LocalPlayer then runSkidFling({plr.Name}) end
+		end)
+	end
+end)
+
+addCmd({"kill"}, "kill <player>", "Attempt tool kill on target", "Combat", "skull", function(username)
+	if not username or username == "all" or username == "others" then return end
+	local target = getPlr(username)
+	local root = getRoot()
+	local tool = getChar():FindFirstChildOfClass("Tool") or getBp():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	local tRoot = getRoot(target.Character)
+	if tool:FindFirstChild("Handle") and tRoot then
+		tool.Grip = tool.Handle.CFrame:ToObjectSpace(tRoot.CFrame):Inverse()
+		safeFireTouch(tool.Handle, tRoot)
+	end
+	task.wait(0.35)
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"loopkill"}, "loopkill <player>", "Continuously attempt tool kill on target", "Combat", "repeat", function(username)
+	State.Loopkill = true
+	task.spawn(function()
+		while State.Loopkill do
+			runCmd("kill", username)
+			task.wait(1)
+		end
+	end)
+end)
+
+addCmd({"toolblockspam"}, "toolblockspam <amount>", "Drop tools with meshes stripped", "Tools", "package", function(amt)
+	local count = tonumber(amt) or 1
+	local tools = getAllTools()
+	for i = 1, math.min(count, #tools) do
+		local t = tools[i]
+		t.Parent = getChar()
+		t.CanBeDropped = true
+		for _, m in ipairs(t:GetDescendants()) do if m:IsA("DataModelMesh") then m:Destroy() end end
+		t.Parent = Workspace
+	end
+end)
+
+addCmd({"equiptools", "equipall"}, "equiptools", "Equip all backpack tools", "Tools", "backpack", function()
+	local hum = getChar():FindFirstChildOfClass("Humanoid")
+	for _, t in ipairs(getBp():GetChildren()) do
+		if t:IsA("Tool") then
+			if hum then hum:EquipTool(t) else t.Parent = getChar() end
+		end
+	end
+end)
+
+addCmd({"tweento", "tweengoto"}, "tweento <player>", "Tween smoothly to target player", "Movement", "navigation", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	if target and target.Character and getRoot(target.Character) and root then
+		TweenService:Create(root, TweenInfo.new(1.5, Enum.EasingStyle.Linear), { CFrame = getRoot(target.Character).CFrame + Vector3.new(3, 1, 0) }):Play()
+	end
+end)
+
+addCmd({"reach"}, "reach <number>", "Extend equipped/backpack tool reach", "Combat", "sword", function(size)
+	local tool = getChar():FindFirstChildOfClass("Tool") or getBp():FindFirstChildOfClass("Tool")
+	if tool and tool:FindFirstChild("Handle") then
+		tool.Handle.Massless = true
+		tool.Handle.Size = Vector3.new(tool.Handle.Size.X, tool.Handle.Size.Y, tonumber(size) or 25)
+	end
+end)
+
+addCmd({"aura"}, "aura <number>", "Expand tool hitbox cube", "Combat", "aperture", function(size)
+	local s = tonumber(size) or 25
+	local tool = getChar():FindFirstChildOfClass("Tool") or getBp():FindFirstChildOfClass("Tool")
+	if tool and tool:FindFirstChild("Handle") then
+		tool.Handle.Massless = true
+		tool.Handle.Size = Vector3.new(s, s, s)
+	end
+end)
+
+addCmd({"droptools", "dropalltools"}, "droptools", "Drop all tools into workspace", "Tools", "upload", function()
+	for _, t in ipairs(getAllTools()) do
+		t.CanBeDropped = true
+		t.Parent = getChar()
+		task.wait()
+		t.Parent = Workspace
+	end
+end)
+
+addCmd({"notools"}, "notools", "Destroy all tools", "Tools", "eraser", function()
+	for _, t in ipairs(getAllTools()) do t:Destroy() end
+end)
+
+addCmd({"breaklayeredclothing", "blc"}, "breaklayeredclothing", "Run R15 leg resize script", "Visual", "shirt", function()
+	safeLoadUrl("https://raw.githubusercontent.com/DigitalityScripts/roblox-scripts/main/Leg%20Resize")
+end)
+
+addCmd({"fpsbooster", "lowgraphics", "boostfps", "lowg"}, "fpsbooster", "Lower graphics quality and effects for higher FPS", "Visual", "gauge", function()
+	pcall(function() sethidden(Lighting, "Technology", 2); sethidden(Workspace.Terrain, "Decoration", false); settings().Rendering.QualityLevel = Enum.QualityLevel.Level01 end)
+	Lighting.GlobalShadows = false
+	Lighting.FogEnd = 9e9
+	for _, v in ipairs(Workspace:GetDescendants()) do
+		if v:IsA("BasePart") then v.Material = Enum.Material.Plastic; v.Reflectance = 0
+		elseif v:IsA("Decal") or v:IsA("Texture") then v.Transparency = 1
+		elseif v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Fire") or v:IsA("Smoke") then v.Enabled = false end
+	end
+end)
+
+addCmd({"vr", "clovr", "vrscript", "fevr"}, "vr", "Load CloVR script", "Fun", "gamepad2", function() safeLoadUrl("https://raw.githubusercontent.com/FilteringEnabled/FE/main/CloVR") end)
+
+addCmd({"flash"}, "flash <player>", "Rapidly blink with attached tool", "Combat", "zap", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	for _ = 1, 25 do
+		if not getRoot() then break end
+		getRoot().CFrame = CFrame.new(0, 1e6, 0)
+		task.wait(0.04)
+		getRoot().CFrame = oldCF
+		task.wait(0.04)
+	end
+end)
+
+addCmd({"void"}, "void <player>", "Void target via tool", "Combat", "arrowdown", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	task.wait(0.2)
+	if getRoot() then getRoot().CFrame = CFrame.new(0, -1000, 0) end
+	task.wait(0.3)
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"annoy"}, "annoy <player>", "Harass target with position hops", "Fun", "annoyed", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	if not target or not root then return end
+	local saveCF = root.CFrame
+	State.annoyloop = true
+	task.spawn(function()
+		while State.annoyloop do
+			local tRoot = target.Character and getRoot(target.Character)
+			local myRoot = getRoot()
+			if tRoot and myRoot then myRoot.CFrame = tRoot.CFrame + Vector3.new(math.random(-2, 2), math.random(0, 2), math.random(-2, 2)) end
+			task.wait(0.1)
+		end
+		if getRoot() then getRoot().CFrame = saveCF end
+	end)
+end)
+
+addCmd({"unannoy"}, "unannoy", "Stop annoy loop", "Fun", "xcircle", function() State.annoyloop = false end)
+
+addCmd({"seat"}, "seat", "Sit in nearest available Seat", "Movement", "anchor", function()
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if not hum then return end
+	for _, v in ipairs(Workspace:GetDescendants()) do
+		if v:IsA("Seat") and not v.Occupant then v:Sit(hum); break end
+	end
+end)
+
+addCmd({"banish", "punish", "jail"}, "banish <player>", "Banish target far away via tool", "Combat", "lock", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	task.wait(0.2)
+	if getRoot() then getRoot().CFrame = CFrame.new(-100000, 1e8, -100000) end
+	task.wait(0.3)
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"sync"}, "sync", "Play workspace sounds if RFE is off", "World", "volume2", function()
+	if SoundService.RespectFilteringEnabled == false then
+		State.massplay = true
+		task.spawn(function()
+			while State.massplay do
+				for _, s in ipairs(Workspace:GetDescendants()) do
+					if s:IsA("Sound") then s.Volume = 10; pcall(function() s:Play() end) end
+				end
+				task.wait(0.2)
+			end
+		end)
+	end
+end)
+
+addCmd({"unsync"}, "unsync", "Stop sound sync", "World", "volumex", function() State.massplay = false end)
+
+addCmd({"infvoid"}, "infvoid <player>", "Send target to extreme void coordinates", "Combat", "infinity", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	task.wait(0.2)
+	if getRoot() then getRoot().CFrame = CFrame.new(11111110, 11111110, 11111110) end
+	task.wait(0.3)
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"attach"}, "attach <player>", "Attach tool to target player", "Combat", "link", function(username)
+	local target = getPlr(username)
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not tool then return end
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+end)
+
+addCmd({"enableinventory", "enableinv"}, "enableinv", "Enable backpack CoreGui", "Tools", "backpack", function()
+	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, true) end)
+end)
+
+addCmd({"copytools", "ctools"}, "copytools <player>", "Clone target's backpack tools into yours", "Tools", "copy", function(username)
+	local target = getPlr(username)
+	local bp = target and target:FindFirstChildOfClass("Backpack")
+	if bp then
+		for _, item in ipairs(bp:GetChildren()) do
+			if item:IsA("Tool") or item:IsA("HopperBin") then item:Clone().Parent = getBp() end
+		end
+	end
+end)
+
+addCmd({"bring"}, "bring <player>", "Bring target player using a tool", "Combat", "userplus", function(username)
+	if not username or username == "all" or username == "others" then return end
+	local target = getPlr(username)
+	local root = getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	task.wait(0.3)
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"skydive", "sky"}, "skydive <player>", "Launch target high into the sky via tool", "Combat", "cloud", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	local tPos = getRoot(target.Character).Position
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	if getRoot() then getRoot().CFrame = CFrame.new(tPos.X, 10000, tPos.Z) end
+	task.wait(0.4)
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"localtime", "yourtime"}, "localtime", "Send local clock time in chat", "Info", "clock", function()
+	local t = os.date("*t")
+	sendChat(string.format("%02d:%02d:%02d", t.hour, t.min, t.sec), "All")
+end)
+
+addCmd({"cartornado", "ctornado"}, "cartornado", "Spin rapidly when touching an unoccupied Seat", "Fun", "tornado", function()
+	local root = getRoot()
+	if not root then return end
+	local sPart = Instance.new("Part", Workspace)
+	sPart.Name, sPart.Size, sPart.Transparency, sPart.Anchored, sPart.CanCollide = "ADMIN_CarTornado", Vector3.new(2, 20, 2), 0.5, true, false
+	sPart.CFrame = root.CFrame * CFrame.new(0, 0, -5)
+	sPart.Touched:Connect(function(hit)
+		if hit:IsA("Seat") and not hit.Occupant then
+			local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+			if hum then hit:Sit(hum) end
+			sPart:Destroy()
+			local spin = Instance.new("BodyAngularVelocity", getRoot())
+			spin.Name, spin.MaxTorque, spin.AngularVelocity = "Spinning", Vector3.new(0, math.huge, 0), Vector3.new(0, 2000, 0)
+		end
+	end)
+end)
+
+addCmd({"tornado"}, "tornado <player>", "Spin around target via tool", "Combat", "wind", function(username)
+	local target = getPlr(username)
+	local root = getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	attachTool(tool, CFrame.new(0, -7, -3))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	local spin = Instance.new("BodyAngularVelocity", root)
+	spin.Name, spin.MaxTorque, spin.AngularVelocity = "Spinning", Vector3.new(0, math.huge, 0), Vector3.new(0, 40, 0)
+end)
+
+addCmd({"unspam", "unlag", "unchatspam", "unanimlag", "unremotespam"}, "unspam", "Stop spam routines", "Utility", "xcircle", function()
+	State.anniblockspam = false
+	State.massplay = false
+	lib.disconnect("spam")
+end)
+
+addCmd({"respawn", "re"}, "respawn", "Respawn and return to current position", "Movement", "refreshcw", function() respawn() end)
+
+addCmd({"seizure"}, "seizure", "Rapid shake motion", "Fun", "activity", function()
+	local root = getRoot()
+	if not root then return end
+	lib.disconnect("seizure")
+	lib.connect("seizure", RunService.RenderStepped:Connect(function(t)
+		if root.Parent then
+			root.CFrame = root.CFrame * CFrame.new(0.075 * math.sin(45 * t), 0.075 * math.sin(45 * t), 0.075 * math.sin(45 * t))
+		end
+	end))
+end)
+
+addCmd({"unseizure"}, "unseizure", "Stop seizure motion", "Fun", "xcircle", function() lib.disconnect("seizure") end)
+
+addCmd({"antisit"}, "antisit", "Prevent character from sitting", "Movement", "shield", function()
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if hum then hum:SetStateEnabled(Enum.HumanoidStateType.Seated, false) end
+end)
+
+addCmd({"unantisit"}, "unantisit", "Allow character to sit again", "Movement", "shieldoff", function()
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if hum then hum:SetStateEnabled(Enum.HumanoidStateType.Seated, true) end
+end)
+
+addCmd({"lay"}, "lay", "Lay character horizontally", "Fun", "arrowdown", function()
+	local hum, root = getChar():FindFirstChildWhichIsA("Humanoid"), getRoot()
+	if hum and root then hum.Sit = true; task.wait(0.1); root.CFrame = root.CFrame * CFrame.Angles(math.pi * 0.5, 0, 0) end
+end)
+
+addCmd({"trip"}, "trip", "Trip character forward", "Fun", "trendingup", function()
+	local hum, root = getChar():FindFirstChildWhichIsA("Humanoid"), getRoot()
+	if hum then hum:ChangeState(Enum.HumanoidStateType.FallingDown) end
+	if root then root.Velocity = root.CFrame.LookVector * 25 end
+end)
+
+addCmd({"checkrfe"}, "checkrfe", "Check SoundService.RespectFilteringEnabled", "Info", "server", function()
+	Notify({ Title = "RFE Check", Description = "RFE = " .. tostring(SoundService.RespectFilteringEnabled), Duration = 4, Icon = "server" })
+end)
+
+addCmd({"sit"}, "sit", "Sit character", "Movement", "anchor", function()
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if hum then hum.Sit = true end
+end)
+
+addCmd({"spin"}, "spin <speed>", "Spin character at given speed", "Fun", "rotatecw", function(spd)
+	local root = getRoot()
+	if not root then return end
+	for _, v in ipairs(root:GetChildren()) do if v.Name == "Spinning" then v:Destroy() end end
+	local spin = Instance.new("BodyAngularVelocity", root)
+	spin.Name, spin.MaxTorque, spin.AngularVelocity = "Spinning", Vector3.new(0, math.huge, 0), Vector3.new(0, tonumber(spd) or 20, 0)
+end)
+
+addCmd({"oldroblox"}, "oldroblox", "Apply classic Roblox sky and textures", "World", "sun", function()
+	for _, v in ipairs(Workspace:GetDescendants()) do
+		if v:IsA("BasePart") then v.Material = Enum.Material.Plastic end
+	end
+	Lighting.ClockTime = 12
+	Lighting.GlobalShadows = false
+end)
+
+addCmd({"f3x", "fex"}, "f3x", "Load client F3X tools", "Tools", "hammer", function()
+	pcall(function() loadstring(game:GetObjects("rbxassetid://6695644299")[1].Source)() end)
+end)
+
+addCmd({"dupetools"}, "dupetools <amount>", "Run tool duplication script", "Tools", "copy", function(amt)
+	for _ = 1, (tonumber(amt) or 1) do
+		safeLoadUrl("https://raw.githubusercontent.com/joshclark756/joshclark756-s-scripts/main/dupetools.lua")
+	end
+end)
+
+addCmd({"harked", "comet"}, "harked", "Load Comet UI", "Utility", "wand", function() safeLoadUrl("https://raw.githubusercontent.com/FilteringEnabled/FE/main/Comet") end)
+
+addCmd({"triggerbot", "tbot"}, "triggerbot", "Auto-click when aiming at a player (Q to toggle)", "Combat", "crosshair", function()
+	local toggled = false
+	lib.connect("tbot_key", UserInputService.InputBegan:Connect(function(inp, gp)
+		if not gp and inp.KeyCode == Enum.KeyCode.Q then toggled = not toggled end
+	end))
+	lib.connect("tbot_step", RunService.Stepped:Connect(function()
+		if not toggled or typeof(mouse1click) ~= "function" then return end
+		local target = Mouse.Target
+		if target and target.Parent then
+			local plr = Players:GetPlayerFromCharacter(target.Parent) or (target.Parent.Parent and Players:GetPlayerFromCharacter(target.Parent.Parent))
+			if plr and plr ~= LocalPlayer then pcall(mouse1click) end
+		end
+	end))
+end)
+
+addCmd({"nofog"}, "nofog", "Remove fog and atmosphere", "World", "sun", function()
+	Lighting.FogEnd = 1e6
+	for _, v in ipairs(Lighting:GetDescendants()) do if v:IsA("Atmosphere") then v:Destroy() end end
+end)
+
+addCmd({"antiafk", "noafk"}, "antiafk", "Prevent idle kick", "Utility", "timer", function()
+	if State.ANTIAFK then pcall(function() State.ANTIAFK:Disconnect() end) end
+	State.ANTIAFK = LocalPlayer.Idled:Connect(function()
+		pcall(function()
+			local vu = game:GetService("VirtualUser")
+			vu:Button2Down(Vector2.zero, Workspace.CurrentCamera.CFrame)
+			task.wait(1)
+			vu:Button2Up(Vector2.zero, Workspace.CurrentCamera.CFrame)
+		end)
+	end)
+end)
+
+addCmd({"unantiafk", "unnoafk"}, "unantiafk", "Disable anti-AFK", "Utility", "xcircle", function()
+	if State.ANTIAFK then pcall(function() State.ANTIAFK:Disconnect() end) State.ANTIAFK = nil end
+end)
+
+addCmd({"antiattach", "noattach"}, "antiattach", "Block external tools from attaching", "Combat", "shieldcheck", function()
+	if State.AAttach then pcall(function() State.AAttach:Disconnect() end) end
+	State.AAttach = getChar().ChildAdded:Connect(function(child)
+		if child:IsA("Tool") then task.wait(); pcall(function() child.Parent = nil end) end
+	end)
+end)
+
+addCmd({"unantiattach", "unnoattach"}, "unantiattach", "Disable anti-attach", "Combat", "shieldoff", function()
+	if State.AAttach then pcall(function() State.AAttach:Disconnect() end) State.AAttach = nil end
+end)
+
+addCmd({"setspawn", "spawnpoint", "ss"}, "setspawn", "Save spawn coordinate for respawn", "Movement", "mappin", function()
+	local root = getRoot()
+	if not root then return end
+	local savedCF = root.CFrame
+	lib.disconnect("setspawn")
+	lib.connect("setspawn", LocalPlayer.CharacterAdded:Connect(function(c)
+		task.wait(0.4)
+		local r = getRoot(c)
+		if r then r.CFrame = savedCF end
+	end))
+end)
+
+addCmd({"hamster"}, "hamster <speed>", "Turn root into a rolling ball", "Fun", "circle", function(spd)
+	local mult = tonumber(spd) or 30
+	local char = getChar()
+	local ball, hum = char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
+	if not ball or not hum then return end
+	ball.Shape, ball.Size, ball.CanCollide, hum.PlatformStand = Enum.PartType.Ball, Vector3.new(5, 5, 5), true, true
+	Workspace.CurrentCamera.CameraSubject = ball
+	lib.disconnect("hamster")
+	lib.connect("hamster", RunService.RenderStepped:Connect(function(dt)
+		if UserInputService:GetFocusedTextBox() then return end
+		local camCF = Workspace.CurrentCamera.CFrame
+		if UserInputService:IsKeyDown(Enum.KeyCode.W) then ball.RotVelocity -= camCF.RightVector * dt * mult end
+		if UserInputService:IsKeyDown(Enum.KeyCode.S) then ball.RotVelocity += camCF.RightVector * dt * mult end
+		if UserInputService:IsKeyDown(Enum.KeyCode.A) then ball.RotVelocity -= camCF.LookVector * dt * mult end
+		if UserInputService:IsKeyDown(Enum.KeyCode.D) then ball.RotVelocity += camCF.LookVector * dt * mult end
+	end))
+end)
+
+addCmd({"toolgui"}, "toolgui", "Load tool replication GUI", "Tools", "layout", function() safeLoadUrl("https://pastebin.com/raw/vr2YVyF6") end)
+
+addCmd({"clicktp"}, "clicktp", "Give Click TP and Tween Click TP tools", "Movement", "mousepointer", function()
+	local bp = getBp()
+	local tpTool = Instance.new("Tool", bp)
+	tpTool.Name, tpTool.RequiresHandle = "Click TP", false
+	tpTool.Activated:Connect(function()
+		local r = getRoot()
+		if r and Mouse.Hit then r.CFrame = CFrame.new(Mouse.Hit.Position + Vector3.new(0, 2.5, 0)) end
+	end)
+	local tweenTool = Instance.new("Tool", bp)
+	tweenTool.Name, tweenTool.RequiresHandle = "Tween Click TP", false
+	tweenTool.Activated:Connect(function()
+		local r = getRoot()
+		if r and Mouse.Hit then
+			TweenService:Create(r, TweenInfo.new(0.8), { CFrame = CFrame.new(Mouse.Hit.Position + Vector3.new(0, 2.5, 0)) }):Play()
+		end
+	end)
+end)
+
+addCmd({"dex"}, "dex", "Open Dex Explorer", "Utility", "folder", function() safeLoadUrl("https://raw.githubusercontent.com/infyiff/backup/main/dex.lua") end)
+
+addCmd({"antikill"}, "antikill", "Enable sit protection against certain kill methods", "Combat", "shield", function()
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if hum then hum:SetStateEnabled(Enum.HumanoidStateType.Seated, false); hum.Sit = true end
+end)
+
+addCmd({"unantikill"}, "unantikill", "Disable anti-kill sit state", "Combat", "shieldoff", function()
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if hum then hum:SetStateEnabled(Enum.HumanoidStateType.Seated, true); hum.Sit = false end
+end)
+
+addCmd({"gayrate"}, "gayrate <player>", "Post random percentage in chat", "Fun", "dices", function(username)
+	local t = getPlr(username)
+	if t then sendChat(t.Name .. " is " .. tostring(math.random(1, 100)) .. "% gay", "All") end
+end)
+
+addCmd({"coolrate"}, "coolrate <player>", "Post cool percentage in chat", "Fun", "award", function(username)
+	local t = getPlr(username)
+	if t then sendChat(t.Name .. " is " .. tostring(math.random(1, 100)) .. "% cool", "All") end
+end)
+
+addCmd({"antifling"}, "antifling", "Disable collision with other players", "Combat", "shieldcheck", function()
+	State.AntiFling = true
+	lib.disconnect("antifling")
+	lib.connect("antifling", RunService.Stepped:Connect(function()
+		if not State.AntiFling then return end
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p ~= LocalPlayer and p.Character then
+				for _, part in ipairs(p.Character:GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = false end end
+			end
+		end
+	end))
+end)
+
+addCmd({"unantifling"}, "unantifling", "Restore player collisions", "Combat", "shieldoff", function()
+	State.AntiFling = false
+	lib.disconnect("antifling")
+end)
+
+addCmd({"gravitygun"}, "gravitygun", "Load Gravity Gun tool", "Tools", "magnet", function() safeLoadUrl("https://raw.githubusercontent.com/qipurblx/Script/main/Gravity%20Gun") end)
+addCmd({"flingnpcs"}, "flingnpcs", "Launch NPC humanoids upward", "World", "arrowup", function()
+	for _, hum in ipairs(Workspace:GetDescendants()) do
+		if hum:IsA("Humanoid") and not Players:GetPlayerFromCharacter(hum.Parent) then hum.HipHeight = 1024 end
+	end
+end)
+addCmd({"voidnpcs"}, "voidnpcs", "Drop NPC humanoids downward", "World", "arrowdown", function()
+	for _, hum in ipairs(Workspace:GetDescendants()) do
+		if hum:IsA("Humanoid") and not Players:GetPlayerFromCharacter(hum.Parent) then hum.HipHeight = -1024 end
+	end
+end)
+addCmd({"npcfollow"}, "npcfollow", "Move NPCs toward your position", "World", "bot", function()
+	local r = getRoot()
+	if not r then return end
+	for _, hum in ipairs(Workspace:GetDescendants()) do
+		if hum:IsA("Humanoid") and not Players:GetPlayerFromCharacter(hum.Parent) then hum:MoveTo(r.Position) end
+	end
+end)
+addCmd({"loopnpcfollow"}, "loopnpcfollow", "Continuously move NPCs toward you", "World", "repeat", function()
+	State.npcfollowloop = true
+	task.spawn(function()
+		while State.npcfollowloop do
+			local r = getRoot()
+			if r then
+				for _, hum in ipairs(Workspace:GetDescendants()) do
+					if hum:IsA("Humanoid") and not Players:GetPlayerFromCharacter(hum.Parent) then hum:MoveTo(r.Position) end
+				end
+			end
+			task.wait(0.25)
+		end
+	end)
+end)
+addCmd({"unloopnpcfollow"}, "unloopnpcfollow", "Stop NPC follow loop", "World", "xcircle", function() State.npcfollowloop = false end)
+addCmd({"sitnpcs"}, "sitnpcs", "Sit all NPCs", "World", "anchor", function()
+	for _, hum in ipairs(Workspace:GetDescendants()) do
+		if hum:IsA("Humanoid") and not Players:GetPlayerFromCharacter(hum.Parent) then hum.Sit = true end
+	end
+end)
+addCmd({"unsitnpcs"}, "unsitnpcs", "Unsit all NPCs", "World", "unlock", function()
+	for _, hum in ipairs(Workspace:GetDescendants()) do
+		if hum:IsA("Humanoid") and not Players:GetPlayerFromCharacter(hum.Parent) then hum.Sit = false end
+	end
+end)
+addCmd({"vehiclespeed", "vspeed"}, "vehiclespeed <amount>", "Apply forward impulse to current vehicle seat", "Movement", "car", function(amount)
+	if State.vehicleloopspeed then pcall(function() State.vehicleloopspeed:Disconnect() end) end
+	local power = tonumber(amount) or 50
+	State.vehicleloopspeed = RunService.Stepped:Connect(function()
+		local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+		if hum and hum.SeatPart then hum.SeatPart:ApplyImpulse(hum.SeatPart.CFrame.LookVector * power) end
+	end)
+end)
+addCmd({"unvehiclespeed", "unvspeed"}, "unvehiclespeed", "Stop vehicle speed boost", "Movement", "xcircle", function()
+	if State.vehicleloopspeed then pcall(function() State.vehicleloopspeed:Disconnect() end) State.vehicleloopspeed = nil end
+end)
+addCmd({"killnpcs"}, "killnpcs", "Kill all NPCs", "World", "skull", function()
+	for _, hum in ipairs(Workspace:GetDescendants()) do
+		if hum:IsA("Humanoid") and not Players:GetPlayerFromCharacter(hum.Parent) then hum.Health = 0 end
+	end
+end)
+addCmd({"bringnpcs"}, "bringnpcs", "Teleport NPCs near you", "World", "users", function()
+	local r = getRoot()
+	if not r then return end
+	for _, hum in ipairs(Workspace:GetDescendants()) do
+		if hum:IsA("Humanoid") and not Players:GetPlayerFromCharacter(hum.Parent) then
+			local nRoot = hum.Parent and hum.Parent:FindFirstChild("HumanoidRootPart")
+			if nRoot then nRoot.CFrame = r.CFrame * CFrame.new(math.random(-4, 4), 0, math.random(-4, 4)) end
+		end
+	end
+end)
+addCmd({"controlnpcs", "cnpcs"}, "controlnpcs", "LeftControl + Click NPC to pull", "World", "grab", function()
+	lib.disconnect("controlnpcs")
+	lib.connect("controlnpcs", Mouse.Button1Down:Connect(function()
+		if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) and Mouse.Target and Mouse.Target.Parent then
+			local npcRoot, myRoot = Mouse.Target.Parent:FindFirstChild("HumanoidRootPart"), getRoot()
+			if npcRoot and myRoot then npcRoot.CFrame = myRoot.CFrame * CFrame.new(0, 0, -4) end
+		end
+	end))
+end)
+addCmd({"attachpart"}, "attachpart", "LeftControl + Click unanchored part to drag", "Tools", "move", function()
+	local grabbed = nil
+	lib.disconnect("attachpart")
+	lib.connect("attachpart", Mouse.Button1Down:Connect(function()
+		if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) and Mouse.Target and not Mouse.Target.Anchored then grabbed = Mouse.Target end
+	end))
+	lib.connect("attachpart_move", RunService.RenderStepped:Connect(function()
+		local myRoot = getRoot()
+		if grabbed and grabbed.Parent and myRoot then grabbed.CFrame = myRoot.CFrame * CFrame.new(0, 0, -5) end
+	end))
+end)
+
+local function setShiftLock(state)
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if hum then hum.AutoRotate = not state end
+	lib.disconnect("shiftlock")
+	if state then
+		lib.connect("shiftlock", RunService.RenderStepped:Connect(function()
+			local r = getRoot()
+			if r then
+				local look = Workspace.CurrentCamera.CFrame.LookVector
+				r.CFrame = CFrame.lookAt(r.Position, r.Position + Vector3.new(look.X, 0, look.Z))
+			end
+		end))
+	end
+end
+
+addCmd({"shiftlock", "sl"}, "shiftlock", "Enable custom shiftlock", "Movement", "lock", function() setShiftLock(true) end)
+addCmd({"unshiftlock", "unsl"}, "unshiftlock", "Disable custom shiftlock", "Movement", "unlock", function() setShiftLock(false) end)
+
+local espEnabled = false
+addCmd({"esp"}, "esp", "Show player highlights and name tags", "Visual", "eye", function()
+	espEnabled = true
+	local function applyESP(plr)
+		if plr == LocalPlayer or not plr.Character then return end
+		if not plr.Character:FindFirstChild("ADMIN_ESP_Highlight") then
+			local hl = Instance.new("Highlight", plr.Character)
+			hl.Name, hl.FillColor, hl.OutlineColor = "ADMIN_ESP_Highlight", Color3.fromRGB(124, 179, 66), Color3.new(1, 1, 1)
+		end
+	end
+	for _, p in ipairs(Players:GetPlayers()) do applyESP(p) end
+	lib.disconnect("esp")
+	lib.connect("esp", Players.PlayerAdded:Connect(function(p)
+		p.CharacterAdded:Connect(function() if espEnabled then task.wait(0.5); applyESP(p) end end)
+	end))
+end)
+
+addCmd({"unesp"}, "unesp", "Remove player highlights", "Visual", "eyeoff", function()
+	espEnabled = false
+	lib.disconnect("esp")
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p.Character and p.Character:FindFirstChild("ADMIN_ESP_Highlight") then p.Character.ADMIN_ESP_Highlight:Destroy() end
+	end
+end)
+
+addCmd({"creep", "ctp", "scare"}, "creep <player>", "Pop up behind target player", "Fun", "ghost", function(username)
+	local target, root = getPlr(username), getRoot()
+	if not target or not target.Character or not getRoot(target.Character) or not root then return end
+	local tRoot = getRoot(target.Character)
+	root.CFrame = tRoot.CFrame * CFrame.new(0, -8, 4)
+	task.wait(0.35)
+	if getRoot() then getRoot().CFrame = tRoot.CFrame * CFrame.new(0, 0.5, 2.5) end
+end)
+
+addCmd({"netless", "net"}, "netless", "Apply velocity pulse to unanchored character parts", "Utility", "network", function()
+	for _, part in ipairs(getChar():GetDescendants()) do
+		if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+			lib.connect("netless", RunService.Heartbeat:Connect(function()
+				if part.Parent then part.Velocity = Vector3.new(-30, 0, 0) end
+			end))
+		end
+	end
+end)
+
+addCmd({"rocket"}, "rocket <player>", "Launch target upward via tool", "Combat", "rocket", function(username)
+	local target, root = getPlr(username), getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	TweenService:Create(root, TweenInfo.new(1.2), { CFrame = root.CFrame + Vector3.new(0, 2000, 0) }):Play()
+	task.wait(1.3)
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"kidnap"}, "kidnap <player>", "Drag target far away via tool", "Combat", "grab", function(username)
+	local target, root = getPlr(username), getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	local tw = TweenService:Create(root, TweenInfo.new(1.5), { CFrame = root.CFrame + Vector3.new(0, 0, 500) })
+	tw:Play()
+	tw.Completed:Wait()
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"quicksand"}, "quicksand <player>", "Pull target downward via tool", "Combat", "droplet", function(username)
+	local target, root = getPlr(username), getRoot()
+	local tool = getBp():FindFirstChildOfClass("Tool") or getChar():FindFirstChildOfClass("Tool")
+	if not target or not target.Character or not getRoot(target.Character) or not root or not tool then return end
+	local oldCF = root.CFrame
+	attachTool(tool, CFrame.new(0, 0, 0))
+	if tool:FindFirstChild("Handle") then safeFireTouch(tool.Handle, getRoot(target.Character)) end
+	local tw = TweenService:Create(root, TweenInfo.new(2), { CFrame = CFrame.new(root.Position.X, -500, root.Position.Z) })
+	tw:Play()
+	tw.Completed:Wait()
+	if getRoot() then getRoot().CFrame = oldCF end
+end)
+
+addCmd({"hatsleash"}, "hatsleash", "Attach hats with RopeConstraints", "Fun", "link", function()
+	local char = getChar()
+	local root, head = getRoot(char), char:FindFirstChild("Head")
+	if not root or not head then return end
+	for _, acc in ipairs(char:GetChildren()) do
+		if acc:IsA("Accessory") and acc:FindFirstChild("Handle") then
+			if acc.Handle:FindFirstChild("AccessoryWeld") then acc.Handle.AccessoryWeld:Destroy() end
+			local a1 = acc.Handle:FindFirstChildWhichIsA("Attachment", true)
+			if a1 then
+				local rope = Instance.new("RopeConstraint", root)
+				rope.Attachment0, rope.Attachment1, rope.Length, rope.Visible = head:FindFirstChild("FaceCenterAttachment") or Instance.new("Attachment", head), a1, 10, true
+			end
+		end
+	end
+end)
+
+addCmd({"toolleash", "tl"}, "toolleash", "Attach tools with RopeConstraints", "Fun", "wrench", function()
+	local char = getChar()
+	local root = getRoot(char)
+	if not root then return end
+	for _, t in ipairs(getBp():GetChildren()) do if t:IsA("Tool") then t.Parent = char end end
+	for _, t in ipairs(char:GetChildren()) do
+		if t:IsA("Tool") and t:FindFirstChild("Handle") then
+			local rope = Instance.new("RopeConstraint", root)
+			rope.Attachment0, rope.Attachment1, rope.Length, rope.Visible = Instance.new("Attachment", root), Instance.new("Attachment", t.Handle), 60, true
+		end
+	end
+end)
+
+addCmd({"control"}, "control <player>", "Track target head continuously", "Combat", "target", function(username)
+	local target = getPlr(username)
+	if not target then return end
+	State.Control = true
+	task.spawn(function()
+		while State.Control do
+			local tHead, r = target.Character and target.Character:FindFirstChild("Head"), getRoot()
+			if tHead and r then r.CFrame = tHead.CFrame end
+			task.wait(0.05)
+		end
+	end)
+end)
+
+addCmd({"uncontrol"}, "uncontrol", "Stop control tracking", "Combat", "xcircle", function() State.Control = false end)
+addCmd({"reset"}, "reset", "Reset character health", "Movement", "power", function() local h = getChar():FindFirstChildWhichIsA("Humanoid"); if h then h.Health = 0 end end)
+
+addCmd({"admin"}, "admin <player>", "Whitelist player", "Utility", "userplus", function(username)
+	local plr = getPlr(username)
+	if plr then AdminWhitelist[plr.UserId] = plr end
+end)
+
+addCmd({"unadmin"}, "unadmin <player>", "Remove player from whitelist", "Utility", "userx", function(username)
+	local plr = getPlr(username)
+	if plr then AdminWhitelist[plr.UserId] = nil end
+end)
+
+addCmd({"2016"}, "2016", "Load 2016 CoreGui mode", "Visual", "history", function() safeLoadUrl("https://raw.githubusercontent.com/FilteringEnabled/FE/main/2016MODE") end)
+
+addCmd({"removedn", "nodn", "nodpn"}, "removedn", "Show usernames instead of display names", "Visual", "user", function()
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p.Character and p.Character:FindFirstChildOfClass("Humanoid") then p.Character:FindFirstChildOfClass("Humanoid").DisplayName = p.Name end
+	end
+end)
+
+addCmd({"anticlientkick", "antickick"}, "anticlientkick", "Block local Kick calls when supported", "Utility", "shieldcheck", function()
+	if getgenv().AdminAntiClientKick then return end
+	getgenv().AdminAntiClientKick = true
+	if typeof(hookmetamethod) == "function" then
+		local oldNamecall
+		oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+			if getgenv().AdminAntiClientKick and self == LocalPlayer and tostring(getnamecallmethod()):lower() == "kick" then return end
+			return oldNamecall(self, ...)
+		end)
+	end
+end)
+
+addCmd({"backdoorscan", "backdoor"}, "backdoorscan", "Load FraktureSS scanner", "Utility", "scan", function() safeLoadUrl("https://raw.githubusercontent.com/L1ghtingBolt/FraktureSS/master/unobfuscated.lua") end)
+
+addCmd({"jobid"}, "jobid", "Copy server join snippet to clipboard", "Info", "clipboardcopy", function()
+	setclipboard('Roblox.GameLauncher.joinGameInstance(' .. tostring(game.PlaceId) .. ', "' .. tostring(game.JobId) .. '")')
+end)
+
+addCmd({"joinjobid", "jjobid"}, "joinjobid <jobid>", "Teleport to specified JobId", "Utility", "forward", function(jobId)
+	if jobId and jobId ~= "" then TeleportService:TeleportToPlaceInstance(game.PlaceId, jobId, LocalPlayer) end
+end)
+
+addCmd({"serverhop", "shop"}, "serverhop", "Hop to another server", "Utility", "globe", function()
+	local raw = safeHttpGet("https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?sortOrder=Asc&limit=100")
+	if not raw then return end
+	local ok, data = pcall(HttpService.JSONDecode, HttpService, raw)
+	if ok and data and type(data.data) == "table" then
+		for _, srv in ipairs(data.data) do
+			if type(srv) == "table" and srv.maxPlayers > srv.playing and srv.id ~= game.JobId then
+				TeleportService:TeleportToPlaceInstance(game.PlaceId, srv.id, LocalPlayer)
+				return
+			end
+		end
+	end
+end)
+
+addCmd({"autorejoin", "autorj"}, "autorejoin", "Auto-rejoin on disconnect prompt", "Utility", "refreshcw", function()
+	lib.disconnect("autorejoin")
+	local overlay = game:GetService("CoreGui"):FindFirstChild("RobloxPromptGui") and game.CoreGui.RobloxPromptGui:FindFirstChild("promptOverlay")
+	if overlay then
+		lib.connect("autorejoin", overlay.DescendantAdded:Connect(function(desc)
+			if desc.Name == "ErrorTitle" then
+				desc:GetPropertyChangedSignal("Text"):Connect(function()
+					if desc.Text:sub(1, 12) == "Disconnected" then
+						task.wait(0.5)
+						TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+					end
+				end)
+			end
+		end))
+	end
+end)
+
+addCmd({"functionspy"}, "functionspy", "Enable function spy log", "Utility", "code", function() print("[ADMIN Panel exe] FunctionSpy active.") end)
+
+addCmd({"mobilefly", "mfly"}, "mobilefly [speed]", "Enable mobile fly with floating toggle", "Movement", "navigation", function(spd)
+	local flySpd = tonumber(spd) or 69
+	mobilefly(flySpd)
+	if not mobileFlyGui then
+		mobileFlyGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+		mobileFlyGui.Name, mobileFlyGui.ResetOnSpawn = "ADMIN_MobileFly_Gui", false
+		local btn = Instance.new("TextButton", mobileFlyGui)
+		btn.Size, btn.Position = UDim2.fromOffset(88, 38), UDim2.new(0.85, 0, 0.65, 0)
+		btn.BackgroundColor3, btn.TextColor3, btn.Font, btn.TextScaled, btn.Text = Color3.fromRGB(124, 179, 66), Color3.new(1, 1, 1), Enum.Font.GothamBold, true, "MFLY: ON"
+		btn.Active, btn.Draggable = true, true
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
+		local active = true
+		btn.MouseButton1Click:Connect(function()
+			active = not active
+			if active then mobilefly(flySpd); btn.Text = "MFLY: ON"; btn.BackgroundColor3 = Color3.fromRGB(124, 179, 66)
+			else unmobilefly(); btn.Text = "MFLY: OFF"; btn.BackgroundColor3 = Color3.fromRGB(140, 58, 50) end
+		end)
+	end
+end)
+
+addCmd({"unmobilefly", "unmfly"}, "unmobilefly", "Disable mobile fly", "Movement", "xcircle", function() unmobilefly() end)
+addCmd({"fly"}, "fly [speed]", "Enable flight (WASD + Q/E)", "Movement", "rocket", function(spd) State.speedofthefly = tonumber(spd) or 10; sFLY(false) end)
+addCmd({"unfly"}, "unfly", "Disable flight", "Movement", "xcircle", function() State.FLYING = false end)
+
+addCmd({"noclip", "nclip", "nc"}, "noclip", "Disable character part collisions", "Movement", "unlock", function()
+	lib.disconnect("noclip")
+	lib.connect("noclip_active", RunService.Stepped:Connect(function()
+		local c = getChar()
+		if c then for _, p in ipairs(c:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end end
+	end))
+end)
+
+addCmd({"clip", "c"}, "clip", "Stop noclip loop", "Movement", "lock", function() lib.disconnect("noclip") end)
+
+addCmd({"freecam", "fc", "fcam"}, "freecam [speed]", "Free camera movement", "Visual", "view", function(spd)
+	local moveSpd = tonumber(spd) or 2
+	lib.disconnect("freecam")
+	local root = getRoot()
+	if root then root.Anchored = true end
+	local camCF = Workspace.CurrentCamera.CFrame
+	lib.connect("freecam", RunService.RenderStepped:Connect(function(dt)
+		if UserInputService:GetFocusedTextBox() then return end
+		local look = Workspace.CurrentCamera.CFrame
+		local dir = Vector3.zero
+		if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += look.LookVector end
+		if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= look.LookVector end
+		if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir += look.RightVector end
+		if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir -= look.RightVector end
+		if UserInputService:IsKeyDown(Enum.KeyCode.Q) or UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.yAxis end
+		if UserInputService:IsKeyDown(Enum.KeyCode.E) then dir -= Vector3.yAxis end
+		if dir.Magnitude > 0 then camCF = camCF + (dir.Unit * moveSpd * dt * 30) end
+		Workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
+		Workspace.CurrentCamera.CFrame = CFrame.lookAt(camCF.Position, camCF.Position + look.LookVector)
+	end))
+end)
+
+addCmd({"unfreecam", "unfc", "unfcam"}, "unfreecam", "Restore normal camera", "Visual", "eyeoff", function()
+	lib.disconnect("freecam")
+	Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if hum then Workspace.CurrentCamera.CameraSubject = hum end
+	local root = getRoot()
+	if root then root.Anchored = false end
+end)
+
+addCmd({"drophats"}, "drophats", "Drop accessories into workspace", "Tools", "crown", function()
+	for _, item in ipairs(getChar():GetChildren()) do if item:IsA("Accoutrement") then item.Parent = Workspace end end
+end)
+
+addCmd({"hide", "unshow"}, "hide <player>", "Hide target character locally", "Visual", "eyeoff", function(username)
+	local t = getPlr(username)
+	if t and t.Character then t.Character.Parent = Lighting end
+end)
+
+addCmd({"unhide", "show"}, "unhide <player>", "Restore hidden target character", "Visual", "eye", function(username)
+	local t = getPlr(username)
+	if t and t.Character then t.Character.Parent = Workspace end
+end)
+
+addCmd({"aimbot", "aimbotui", "aimbotgui"}, "aimbot", "Load ESP/Aimbot helper", "Combat", "crosshair", function() safeLoadUrl("https://raw.githubusercontent.com/fatesc/fates-esp/main/main.lua") end)
+addCmd({"loopgrabtools"}, "loopgrabtools", "Continuously equip dropped tools", "Tools", "repeat", function()
+	State.loopgrab = true
+	task.spawn(function()
+		while State.loopgrab do
+			local hum = getChar():FindFirstChildOfClass("Humanoid")
+			if hum then for _, v in ipairs(Workspace:GetDescendants()) do if v:IsA("Tool") then pcall(function() hum:EquipTool(v) end) end end end
+			task.wait(1)
+		end
+	end)
+end)
+addCmd({"unloopgrabtools"}, "unloopgrabtools", "Stop tool grab loop", "Tools", "xcircle", function() State.loopgrab = false end)
+
+addCmd({"dance"}, "dance", "Play random dance animation", "Fun", "partypopper", function()
+	local hum = getChar():FindFirstChildOfClass("Humanoid")
+	if not hum then return end
+	local ids = isR15(LocalPlayer) and {"4555808220", "4555782893", "3333432454", "4049037604"} or {"248263260", "27789359", "45834924", "28488254"}
+	if State.theanim then pcall(function() State.theanim:Stop() State.theanim:Destroy() end) end
+	local anim = Instance.new("Animation")
+	anim.AnimationId = "rbxassetid://" .. ids[math.random(1, #ids)]
+	State.theanim = hum:LoadAnimation(anim)
+	State.theanim:Play()
+end)
+
+addCmd({"undance"}, "undance", "Stop dance animation", "Fun", "pause", function()
+	if State.theanim then pcall(function() State.theanim:Stop() State.theanim:Destroy() end) State.theanim = nil end
+end)
+
+addCmd({"copygameid", "cgameid"}, "copygameid", "Copy PlaceId to clipboard", "Info", "clipboard", function() setclipboard(tostring(game.PlaceId)) end)
+addCmd({"copyname", "cname"}, "copyname <player>", "Copy target username", "Info", "user", function(u) local t = getPlr(u); if t then setclipboard(t.Name) end end)
+addCmd({"copydisplay", "cdisplay"}, "copydisplay <player>", "Copy target display name", "Info", "users", function(u) local t = getPlr(u); if t then setclipboard(t.DisplayName) end end)
+addCmd({"nodance", "untooldance"}, "nodance", "Stop tool dance loop", "Tools", "xcircle", function() lib.disconnect("tooldance") end)
+
+addCmd({"spinfling", "sfling"}, "spinfling", "High-velocity spin fling", "Combat", "tornado", function()
+	local root = getRoot()
+	if not root then return end
+	for _, part in ipairs(getChar():GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = false end end
+	local bav = Instance.new("BodyAngularVelocity", root)
+	bav.Name, bav.MaxTorque, bav.AngularVelocity = "SpinFlingBAV", Vector3.new(0, math.huge, 0), Vector3.new(0, 99999, 0)
+end)
+
+addCmd({"unspinfling", "unsfling"}, "unspinfling", "Remove spin fling velocity", "Combat", "xcircle", function()
+	local root = getRoot()
+	if root then for _, v in ipairs(root:GetChildren()) do if v.Name == "SpinFlingBAV" then v:Destroy() end end end
+end)
+
+addCmd({"claimua", "claimunanchored"}, "claimua", "Visit unanchored parts in workspace", "World", "layers", function()
+	local root = getRoot()
+	if not root then return end
+	lib.disconnect("claimua")
+	lib.connect("claimua", RunService.Stepped:Connect(function()
+		for _, obj in ipairs(Workspace:GetDescendants()) do
+			if obj:IsA("BasePart") and not obj.Anchored then root.CFrame = obj.CFrame + Vector3.new(0, 3, 0); break end
+		end
+	end))
+end)
+
+addCmd({"orbit"}, "orbit <player> [distance]", "Orbit horizontally around target", "Movement", "compass", function(pName, dist)
+	lib.disconnect("orbit")
+	local target = argument.getPlayers(pName)[1]
+	local tRoot, myRoot = target and target.Character and getRoot(target.Character), getRoot()
+	if not tRoot or not myRoot then return end
+	local radius, angle = tonumber(dist) or 4, 0
+	lib.connect("orbit", RunService.Stepped:Connect(function()
+		angle += 0.05
+		if tRoot.Parent and myRoot.Parent then myRoot.Velocity = Vector3.zero; myRoot.CFrame = CFrame.new(tRoot.Position + Vector3.new(math.sin(angle) * radius, 0, math.cos(angle) * radius)) end
+	end))
+end)
+
+addCmd({"unorbit"}, "unorbit", "Stop orbiting target", "Movement", "xcircle", function() lib.disconnect("orbit") end)
+addCmd({"height", "hipheight", "hh"}, "height <number>", "Set humanoid HipHeight", "Movement", "scale", function(val) local h = getChar():FindFirstChildWhichIsA("Humanoid"); if h and tonumber(val) then h.HipHeight = tonumber(val) end end)
+addCmd({"netbypass", "netb"}, "netbypass", "Attempt SimulationRadius update", "Utility", "zap", function() pcall(function() sethidden(LocalPlayer, "SimulationRadius", 1e9) end) end)
+addCmd({"day"}, "day", "Set ClockTime to 12", "World", "sun", function() Lighting.ClockTime = 12 end)
+addCmd({"night"}, "night", "Set ClockTime to 24", "World", "moon", function() Lighting.ClockTime = 24 end)
+addCmd({"chat", "message"}, "chat <text>", "Send message in chat", "Utility", "send", function(...) sendChat(table.concat({...}, " "), "All") end)
+
+addCmd({"fixcam", "fix"}, "fixcam", "Reset camera to Custom mode", "Visual", "camera", function()
+	local hum, cam = getChar():FindFirstChildWhichIsA("Humanoid"), Workspace.CurrentCamera
+	cam.CameraType = Enum.CameraType.Custom
+	if hum then cam.CameraSubject = hum end
+end)
+
+addCmd({"fling"}, "fling <player>", "Fling target player", "Combat", "bomb", function(username) runSkidFling({username}) end)
+addCmd({"torandom", "tr"}, "torandom", "Teleport to random player", "Movement", "dices", function()
+	local t, r = getPlr("random"), getRoot()
+	if t and t.Character and getRoot(t.Character) and r then r.CFrame = getRoot(t.Character).CFrame end
+end)
+
+addCmd({"goto", "to", "tp", "teleport"}, "goto <player>", "Teleport to target player", "Movement", "locate", function(username)
+	local t, r = getPlr(username), getRoot()
+	if t and t.Character and getRoot(t.Character) and r then r.CFrame = getRoot(t.Character).CFrame end
+end)
+
+addCmd({"lookat", "stare"}, "lookat <player>", "Face target player continuously", "Movement", "eye", function(username)
+	if State.Staring then pcall(function() State.Staring:Disconnect() end) end
+	local t = getPlr(username)
+	if not t then return end
+	State.Staring = RunService.RenderStepped:Connect(function()
+		local myRoot, tRoot = getRoot(), t.Character and getRoot(t.Character)
+		if myRoot and tRoot then myRoot.CFrame = CFrame.lookAt(myRoot.Position, Vector3.new(tRoot.Position.X, myRoot.Position.Y, tRoot.Position.Z)) end
+	end)
+end)
+
+addCmd({"unlookat", "unstare"}, "unlookat", "Stop facing target", "Movement", "eyeoff", function() if State.Staring then pcall(function() State.Staring:Disconnect() end) State.Staring = nil end end)
+
+addCmd({"watch", "view", "specate"}, "watch <player>", "Spectate target player", "Visual", "view", function(username)
+	local t = getPlr(username)
+	local hum = t and t.Character and t.Character:FindFirstChildOfClass("Humanoid")
+	if hum then State.view = true; Workspace.CurrentCamera.CameraSubject = hum end
+end)
+
+addCmd({"unwatch", "unview", "unspectate"}, "unwatch", "Stop spectating target", "Visual", "eyeoff", function()
+	State.view = false
+	local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+	if hum then Workspace.CurrentCamera.CameraSubject = hum end
+end)
+
+addCmd({"follow", "stalk", "walk"}, "follow <player>", "Follow target player", "Movement", "personstanding", function(pName)
+	lib.disconnect("follow")
+	local t = argument.getPlayers(pName)[1]
+	if not t then return end
+	lib.connect("follow", RunService.Stepped:Connect(function()
+		local hum, tRoot = getChar():FindFirstChildWhichIsA("Humanoid"), t.Character and getRoot(t.Character)
+		if hum and tRoot then hum:MoveTo(tRoot.Position) end
+	end))
+end)
+
+addCmd({"unfollow", "unstalk", "unwalk", "unpathfind"}, "unfollow", "Stop following target", "Movement", "xcircle", function() lib.disconnect("follow") end)
+addCmd({"freeze", "thaw", "anchor"}, "freeze", "Anchor character root", "Movement", "snowflake", function() local r = getRoot(); if r then r.Anchored = true end end)
+addCmd({"unfreeze", "unthaw", "unanchor"}, "unfreeze", "Unanchor character root", "Movement", "unlock", function() local r = getRoot(); if r then r.Anchored = false end end)
+addCmd({"jump"}, "jump", "Make character jump", "Movement", "arrowup", function() local h = getChar():FindFirstChildWhichIsA("Humanoid"); if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end end)
+addCmd({"loopwalkspeed", "loopws"}, "loopwalkspeed <speed>", "Lock WalkSpeed continuously", "Movement", "gauge", function(spd)
+	local targetSpd = tonumber(spd) or 25
+	State.loopws = true
+	lib.disconnect("loopws")
+	lib.connect("loopws", RunService.Heartbeat:Connect(function()
+		if not State.loopws then return end
+		local h = getChar():FindFirstChildWhichIsA("Humanoid")
+		if h then h.WalkSpeed = targetSpd end
+	end))
+end)
+addCmd({"unloopwalkspeed", "unloopws"}, "unloopwalkspeed", "Reset WalkSpeed to 16 and stop loop", "Movement", "xcircle", function()
+	State.loopws = false
+	lib.disconnect("loopws")
+	local h = getChar():FindFirstChildWhichIsA("Humanoid")
+	if h then h.WalkSpeed = 16 end
+end)
+
+addCmd({"unairwalk", "unaw"}, "unairwalk", "Remove airwalk platform", "Movement", "xcircle", function()
+	for _, v in ipairs(Workspace:GetChildren()) do if v.Name == "Airwalk" then v:Destroy() end end
+end)
+
+addCmd({"airwalk", "aw"}, "airwalk", "Walk on invisible platform beneath feet", "Movement", "cloud", function()
+	runCmd("unairwalk")
+	local part = Instance.new("Part", Workspace)
+	part.Name, part.Size, part.Transparency, part.Anchored = "Airwalk", Vector3.new(7, 1, 7), 1, true
+	lib.disconnect("airwalk")
+	lib.connect("airwalk", RunService.Heartbeat:Connect(function()
+		local r = getRoot()
+		if part.Parent and r then part.CFrame = CFrame.new(r.Position.X, r.Position.Y - 3.6, r.Position.Z) end
+	end))
+end)
+
+addCmd({"tpwalk"}, "tpwalk <speed>", "Smooth TranslateBy movement boost", "Movement", "trendingup", function(spd)
+	State.TPWalk = true
+	local mult = tonumber(spd) or 1
+	lib.disconnect("tpwalk")
+	lib.connect("tpwalk", RunService.RenderStepped:Connect(function(dt)
+		if not State.TPWalk then return end
+		local hum = getChar():FindFirstChildWhichIsA("Humanoid")
+		if hum and hum.MoveDirection.Magnitude > 0 then getChar():TranslateBy(hum.MoveDirection * mult * dt * 18) end
+	end))
+end)
+
+addCmd({"untpwalk"}, "untpwalk", "Disable tpwalk", "Movement", "xcircle", function() State.TPWalk = false; lib.disconnect("tpwalk") end)
+
+LocalPlayer.Chatted:Connect(function(msg)
+	if msg:sub(1, #opt.prefix) == opt.prefix then lib.parseCommand(msg) end
+end)
+
+--// =========================================================================
+--// 6. CONDENSED MULTI-COLOR UI + MULTI-LANGUAGE + SMART TARGETING
+--// =========================================================================
+local Palette = {
+	GrassTop = Color3.fromRGB(108, 172, 52),
+	DirtBase = Color3.fromRGB(36, 28, 23),
+	StonePanel = Color3.fromRGB(52, 48, 45),
+	StoneCard = Color3.fromRGB(68, 63, 59),
+	StoneHover = Color3.fromRGB(88, 82, 77),
+	StoneBorder = Color3.fromRGB(22, 19, 17),
+	TextMain = Color3.fromRGB(250, 248, 245),
+	TextMuted = Color3.fromRGB(186, 178, 170),
+	Emerald = Color3.fromRGB(68, 196, 120),
+	Gold = Color3.fromRGB(244, 192, 60),
+	Crimson = Color3.fromRGB(212, 68, 62),
+	Sky = Color3.fromRGB(74, 168, 236),
+	Amethyst = Color3.fromRGB(168, 104, 232),
+	Coral = Color3.fromRGB(236, 118, 76),
+	Teal = Color3.fromRGB(64, 196, 184),
+}
+
+local CategoryMeta = {
+	{ Name = "All", Key = "CatAll", Icon = "toybrick", Color = Palette.GrassTop },
+	{ Name = "Combat", Key = "CatCombat", Icon = "sword", Color = Palette.Crimson },
+	{ Name = "Movement", Key = "CatMovement", Icon = "navigation", Color = Palette.Sky },
+	{ Name = "Tools", Key = "CatTools", Icon = "wrench", Color = Palette.Coral },
+	{ Name = "Visual", Key = "CatVisual", Icon = "eye", Color = Palette.Amethyst },
+	{ Name = "World", Key = "CatWorld", Icon = "globe", Color = Palette.Teal },
+	{ Name = "Utility", Key = "CatUtility", Icon = "terminal", Color = Palette.Gold },
+	{ Name = "Fun", Key = "CatFun", Icon = "smile", Color = Palette.Emerald },
+	{ Name = "Info", Key = "CatInfo", Icon = "info", Color = Color3.fromRGB(118, 152, 224) },
+}
+
+local CategoryColorMap = {}
+for _, cm in ipairs(CategoryMeta) do CategoryColorMap[cm.Name] = cm.Color end
+
+local function styleBlock(inst, radius, strokeColor, thickness)
+	local corner = Instance.new("UICorner", inst)
+	corner.CornerRadius = UDim.new(0, radius or 7)
+	local stroke = Instance.new("UIStroke", inst)
+	stroke.Color = strokeColor or Palette.StoneBorder
+	stroke.Thickness = thickness or 1.5
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ADMIN_Panel_exe"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.IgnoreGuiInset = true
+
+local guiParent = nil
+pcall(function()
+	if gethui then guiParent = gethui() elseif game:GetService("CoreGui") then guiParent = game:GetService("CoreGui") end
+end)
+ScreenGui.Parent = guiParent or LocalPlayer:WaitForChild("PlayerGui")
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Name = "MainWindow"
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.Position = UDim2.fromScale(0.5, 0.5)
+MainFrame.Size = UDim2.fromOffset(580, 360)
+MainFrame.BackgroundColor3 = Palette.DirtBase
+MainFrame.Active = true
+styleBlock(MainFrame, 11, Palette.StoneBorder, 2.5)
+
+local UiScale = Instance.new("UIScale", MainFrame)
+local function updateResponsiveScale()
+	local vp = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+	UiScale.Scale = math.clamp(math.min((vp.X * 0.94) / 580, (vp.Y * 0.90) / 360), 0.55, 1.3)
+end
+updateResponsiveScale()
+Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveScale)
+
+local ToggleBtn = Instance.new("ImageButton", ScreenGui)
+ToggleBtn.Name = "FloatingToggle"
+ToggleBtn.Size = UDim2.fromOffset(42, 42)
+ToggleBtn.Position = UDim2.new(0.02, 0, 0.14, 0)
+ToggleBtn.BackgroundColor3 = Palette.GrassTop
+ToggleBtn.Image = getIcon("toybrick")
+ToggleBtn.ImageColor3 = Palette.TextMain
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true
+styleBlock(ToggleBtn, 10, Palette.StoneBorder, 2)
+ToggleBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+
+-- Header with Language Switcher + Target Badge
+local Header = Instance.new("Frame", MainFrame)
+Header.Name = "Header"
+Header.Size = UDim2.new(1, -12, 0, 36)
+Header.Position = UDim2.fromOffset(6, 6)
+Header.BackgroundColor3 = Palette.GrassTop
+styleBlock(Header, 8, Palette.StoneBorder, 2)
+
+local HeaderIcon = Instance.new("ImageLabel", Header)
+HeaderIcon.Size, HeaderIcon.Position = UDim2.fromOffset(20, 20), UDim2.new(0, 8, 0.5, -10)
+HeaderIcon.BackgroundTransparency, HeaderIcon.Image, HeaderIcon.ImageColor3 = 1, getIcon("toybrick"), Palette.TextMain
+
+local TitleLabel = Instance.new("TextLabel", Header)
+TitleLabel.Size, TitleLabel.Position = UDim2.new(0.32, -30, 1, 0), UDim2.fromOffset(32, 0)
+TitleLabel.BackgroundTransparency, TitleLabel.Font = 1, Enum.Font.GothamBlack
+TitleLabel.Text, TitleLabel.TextColor3, TitleLabel.TextSize = "ADMIN Panel exe", Palette.TextMain, 14
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local LangBtn = Instance.new("TextButton", Header)
+LangBtn.Size, LangBtn.Position = UDim2.fromOffset(52, 24), UDim2.new(1, -236, 0.5, -12)
+LangBtn.BackgroundColor3 = Palette.Amethyst
+LangBtn.Font, LangBtn.Text, LangBtn.TextColor3, LangBtn.TextSize = Enum.Font.GothamBold, CurrentLang, Palette.TextMain, 11
+styleBlock(LangBtn, 6, Palette.StoneBorder, 1.5)
+
+local TargetBadge = Instance.new("TextLabel", Header)
+TargetBadge.Name = "TargetBadge"
+TargetBadge.Size, TargetBadge.Position = UDim2.fromOffset(146, 24), UDim2.new(1, -180, 0.5, -12)
+TargetBadge.BackgroundColor3 = Palette.DirtBase
+TargetBadge.Font, TargetBadge.Text, TargetBadge.TextColor3, TargetBadge.TextSize = Enum.Font.GothamBold, tr("TargetNone"), Palette.TextMuted, 11
+TargetBadge.TextTruncate = Enum.TextTruncate.AtEnd
+styleBlock(TargetBadge, 6, Palette.StoneBorder, 1.5)
+
+local CloseBtn = Instance.new("ImageButton", Header)
+CloseBtn.Size, CloseBtn.Position = UDim2.fromOffset(26, 26), UDim2.new(1, -31, 0.5, -13)
+CloseBtn.BackgroundColor3, CloseBtn.Image, CloseBtn.ImageColor3 = Palette.Crimson, getIcon("x"), Palette.TextMain
+styleBlock(CloseBtn, 6, Palette.StoneBorder, 1.5)
+CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+
+-- Dragging
+do
+	local dragging, dragInput, dragStart, startPos = false, nil, nil, nil
+	Header.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging, dragStart, startPos = true, input.Position, MainFrame.Position
+			input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+		end
+	end)
+	Header.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and input == dragInput then
+			local delta = input.Position - dragStart
+			local s = math.max(UiScale.Scale, 0.1)
+			MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X / s, startPos.Y.Scale, startPos.Y.Offset + delta.Y / s)
+		end
+	end)
+end
+
+-- Command Bar
+local CmdBar = Instance.new("Frame", MainFrame)
+CmdBar.Size, CmdBar.Position, CmdBar.BackgroundColor3 = UDim2.new(1, -12, 0, 30), UDim2.fromOffset(6, 46), Palette.StonePanel
+styleBlock(CmdBar, 7, Palette.StoneBorder, 1.5)
+
+local CmdIcon = Instance.new("ImageLabel", CmdBar)
+CmdIcon.Size, CmdIcon.Position = UDim2.fromOffset(16, 16), UDim2.new(0, 7, 0.5, -8)
+CmdIcon.BackgroundTransparency, CmdIcon.Image, CmdIcon.ImageColor3 = 1, getIcon("terminal"), Palette.Gold
+
+local CmdInput = Instance.new("TextBox", CmdBar)
+CmdInput.Size, CmdInput.Position = UDim2.new(1, -86, 0.78, 0), UDim2.new(0, 27, 0.11, 0)
+CmdInput.BackgroundColor3, CmdInput.Font = Palette.DirtBase, Enum.Font.Code
+CmdInput.PlaceholderText, CmdInput.PlaceholderColor3 = tr("CmdPlaceholder"), Palette.TextMuted
+CmdInput.Text, CmdInput.TextColor3, CmdInput.TextSize, CmdInput.ClearTextOnFocus = "", Palette.TextMain, 12, false
+styleBlock(CmdInput, 5, Palette.StoneBorder, 1)
+
+local RunBtn = Instance.new("TextButton", CmdBar)
+RunBtn.Size, RunBtn.Position = UDim2.fromOffset(52, 24), UDim2.new(1, -56, 0.5, -12)
+RunBtn.BackgroundColor3, RunBtn.Font, RunBtn.Text, RunBtn.TextColor3, RunBtn.TextSize = Palette.Emerald, Enum.Font.GothamBold, tr("Run"), Palette.StoneBorder, 11
+styleBlock(RunBtn, 6, Palette.StoneBorder, 1.5)
+
+local function executeCmdBar()
+	local txt = CmdInput.Text:gsub("^%s+", ""):gsub("%s+$", "")
+	if txt == "" then return end
+	if txt:sub(1, #opt.prefix) == opt.prefix then
+		lib.parseCommand(txt)
+	else
+		local parts = {}
+		for token in txt:gmatch("%S+") do table.insert(parts, token) end
+		if #parts > 0 then
+			local name = table.remove(parts, 1)
+			local entry = Commands[name:lower()] or Aliases[name:lower()]
+			if #parts == 0 and ActiveTargetOverride ~= "" and entry and entry.RequiresTarget then table.insert(parts, ActiveTargetOverride) end
+			runCmd(name, unpack(parts))
+		end
+	end
+end
+
+RunBtn.MouseButton1Click:Connect(executeCmdBar)
+CmdInput.FocusLost:Connect(function(enterPressed) if enterPressed then executeCmdBar() end end)
+
+-- Left Category Rail
+local CatRail = Instance.new("ScrollingFrame", MainFrame)
+CatRail.Size, CatRail.Position = UDim2.new(0, 96, 1, -86), UDim2.fromOffset(6, 80)
+CatRail.BackgroundColor3, CatRail.ScrollBarThickness, CatRail.CanvasSize, CatRail.AutomaticCanvasSize = Palette.StonePanel, 3, UDim2.new(0, 0, 0, 0), Enum.AutomaticSize.Y
+styleBlock(CatRail, 7, Palette.StoneBorder, 1.5)
+local CatLayout = Instance.new("UIListLayout", CatRail); CatLayout.Padding = UDim.new(0, 4)
+local CatPad = Instance.new("UIPadding", CatRail); CatPad.PaddingTop, CatPad.PaddingBottom, CatPad.PaddingLeft, CatPad.PaddingRight = UDim.new(0, 5), UDim.new(0, 5), UDim.new(0, 5), UDim.new(0, 5)
+
+-- Center Workspace
+local CenterPane = Instance.new("Frame", MainFrame)
+CenterPane.Size, CenterPane.Position, CenterPane.BackgroundColor3 = UDim2.new(1, -264, 1, -86), UDim2.fromOffset(106, 80), Palette.StonePanel
+styleBlock(CenterPane, 7, Palette.StoneBorder, 1.5)
+
+local SearchFrame = Instance.new("Frame", CenterPane)
+SearchFrame.Size, SearchFrame.Position, SearchFrame.BackgroundColor3 = UDim2.new(1, -10, 0, 26), UDim2.fromOffset(5, 5), Palette.DirtBase
+styleBlock(SearchFrame, 6, Palette.StoneBorder, 1)
+
+local SearchIcon = Instance.new("ImageLabel", SearchFrame)
+SearchIcon.Size, SearchIcon.Position = UDim2.fromOffset(14, 14), UDim2.new(0, 6, 0.5, -7)
+SearchIcon.BackgroundTransparency, SearchIcon.Image, SearchIcon.ImageColor3 = 1, getIcon("search"), Palette.Sky
+
+local SearchBox = Instance.new("TextBox", SearchFrame)
+SearchBox.Size, SearchBox.Position = UDim2.new(1, -26, 1, 0), UDim2.fromOffset(24, 0)
+SearchBox.BackgroundTransparency, SearchBox.Font = 1, Enum.Font.GothamMedium
+SearchBox.PlaceholderText, SearchBox.PlaceholderColor3 = tr("SearchPlaceholder"), Palette.TextMuted
+SearchBox.Text, SearchBox.TextColor3, SearchBox.TextSize, SearchBox.ClearTextOnFocus = "", Palette.TextMain, 12, false
+
+local CmdGridScroller = Instance.new("ScrollingFrame", CenterPane)
+CmdGridScroller.Size, CmdGridScroller.Position = UDim2.new(1, -10, 1, -88), UDim2.fromOffset(5, 35)
+CmdGridScroller.BackgroundTransparency, CmdGridScroller.ScrollBarThickness, CmdGridScroller.CanvasSize, CmdGridScroller.AutomaticCanvasSize = 1, 4, UDim2.new(0, 0, 0, 0), Enum.AutomaticSize.Y
+local GridLayout = Instance.new("UIGridLayout", CmdGridScroller)
+GridLayout.CellSize, GridLayout.CellPadding, GridLayout.SortOrder = UDim2.fromOffset(96, 28), UDim2.fromOffset(4, 4), Enum.SortOrder.Name
+
+local Inspector = Instance.new("Frame", CenterPane)
+Inspector.Size, Inspector.Position, Inspector.BackgroundColor3 = UDim2.new(1, -10, 0, 48), UDim2.new(0, 5, 1, -53), Palette.DirtBase
+styleBlock(Inspector, 6, Palette.StoneBorder, 1.5)
+
+local InspectorIcon = Instance.new("ImageLabel", Inspector)
+InspectorIcon.Size, InspectorIcon.Position = UDim2.fromOffset(18, 18), UDim2.fromOffset(6, 6)
+InspectorIcon.BackgroundTransparency, InspectorIcon.Image, InspectorIcon.ImageColor3 = 1, getIcon("info"), Palette.Gold
+
+local InspectorTitle = Instance.new("TextLabel", Inspector)
+InspectorTitle.Size, InspectorTitle.Position = UDim2.new(1, -30, 0, 16), UDim2.fromOffset(28, 4)
+InspectorTitle.BackgroundTransparency, InspectorTitle.Font, InspectorTitle.TextColor3, InspectorTitle.TextSize = 1, Enum.Font.GothamBold, Palette.Gold, 11
+InspectorTitle.Text, InspectorTitle.TextTruncate = tr("InspectDefaultTitle"), Enum.TextTruncate.AtEnd
+
+local InspectorDesc = Instance.new("TextLabel", Inspector)
+InspectorDesc.Size, InspectorDesc.Position = UDim2.new(1, -12, 0, 24), UDim2.fromOffset(6, 21)
+InspectorDesc.BackgroundTransparency, InspectorDesc.Font, InspectorDesc.TextColor3, InspectorDesc.TextSize = 1, Enum.Font.Gotham, Palette.TextMain, 10
+InspectorDesc.Text, InspectorDesc.TextWrapped = tr("InspectDefaultDesc"), true
+
+PanelNotify = function(title, desc, duration, iconName)
+	InspectorIcon.Image = getIcon(iconName or "info")
+	InspectorTitle.Text = tostring(title)
+	InspectorDesc.Text = tostring(desc)
+	task.delay(tonumber(duration) or 3.5, function()
+		if SelectedCommandEntry then
+			InspectorIcon.Image = getIcon(SelectedCommandEntry.Icon)
+			InspectorTitle.Text = SelectedCommandEntry.Syntax
+			InspectorDesc.Text = SelectedCommandEntry.Description
+		end
+	end)
+end
+
+local function inspectCommand(entry)
+	SelectedCommandEntry = entry
+	InspectorIcon.Image = getIcon(entry.Icon)
+	InspectorTitle.Text = entry.Syntax .. " [" .. entry.Category .. "]"
+	InspectorDesc.Text = entry.Description
+end
+
+-- Right Target Panel
+local TargetPane = Instance.new("Frame", MainFrame)
+TargetPane.Size, TargetPane.Position, TargetPane.BackgroundColor3 = UDim2.new(0, 152, 1, -86), UDim2.new(1, -158, 0, 80), Palette.StonePanel
+styleBlock(TargetPane, 7, Palette.StoneBorder, 1.5)
+
+local TargetHeader = Instance.new("Frame", TargetPane)
+TargetHeader.Size, TargetHeader.Position, TargetHeader.BackgroundColor3 = UDim2.new(1, -8, 0, 22), UDim2.fromOffset(4, 4), Palette.DirtBase
+styleBlock(TargetHeader, 5, Palette.StoneBorder, 1)
+
+local TargetHdrIcon = Instance.new("ImageLabel", TargetHeader)
+TargetHdrIcon.Size, TargetHdrIcon.Position = UDim2.fromOffset(13, 13), UDim2.new(0, 5, 0.5, -6.5)
+TargetHdrIcon.BackgroundTransparency, TargetHdrIcon.Image, TargetHdrIcon.ImageColor3 = 1, getIcon("target"), Palette.Crimson
+
+local TargetHdrLbl = Instance.new("TextLabel", TargetHeader)
+TargetHdrLbl.Size, TargetHdrLbl.Position = UDim2.new(1, -22, 1, 0), UDim2.fromOffset(21, 0)
+TargetHdrLbl.BackgroundTransparency, TargetHdrLbl.Font, TargetHdrLbl.Text, TargetHdrLbl.TextColor3, TargetHdrLbl.TextSize = 1, Enum.Font.GothamBold, tr("TargetHeader"), Palette.TextMain, 10
+
+local TargetBox = Instance.new("TextBox", TargetPane)
+TargetBox.Size, TargetBox.Position, TargetBox.BackgroundColor3 = UDim2.new(1, -8, 0, 24), UDim2.fromOffset(4, 29), Palette.DirtBase
+TargetBox.Font, TargetBox.PlaceholderText, TargetBox.PlaceholderColor3 = Enum.Font.GothamBold, tr("TargetPlaceholder"), Palette.TextMuted
+TargetBox.Text, TargetBox.TextColor3, TargetBox.TextSize, TargetBox.ClearTextOnFocus = "", Palette.Gold, 11, false
+styleBlock(TargetBox, 5, Palette.StoneBorder, 1)
+
+local function refreshTargetBadge()
+	if ActiveTargetOverride == "" then
+		TargetBadge.Text = tr("TargetNone")
+		TargetBadge.TextColor3 = Palette.TextMuted
+	else
+		TargetBadge.Text = tr("TargetPrefix") .. ActiveTargetOverride
+		TargetBadge.TextColor3 = Palette.Gold
+	end
+end
+
+local function setActiveTarget(val)
+	ActiveTargetOverride = tostring(val or "")
+	TargetBox.Text = ActiveTargetOverride
+	refreshTargetBadge()
+end
+
+TargetBox:GetPropertyChangedSignal("Text"):Connect(function()
+	ActiveTargetOverride = TargetBox.Text
+	refreshTargetBadge()
+end)
+
+local PresetsRow = Instance.new("Frame", TargetPane)
+PresetsRow.Size, PresetsRow.Position, PresetsRow.BackgroundTransparency = UDim2.new(1, -8, 0, 42), UDim2.fromOffset(4, 56), 1
+local PresetGrid = Instance.new("UIGridLayout", PresetsRow)
+PresetGrid.CellSize, PresetGrid.CellPadding = UDim2.fromOffset(69, 19), UDim2.fromOffset(4, 4)
+
+for _, pr in ipairs({
+	{ Label = "me", Val = "me", Color = Palette.Emerald },
+	{ Label = "others", Val = "others", Color = Palette.Coral },
+	{ Label = "all", Val = "all", Color = Palette.Crimson },
+	{ Label = "random", Val = "random", Color = Palette.Amethyst },
+}) do
+	local pBtn = Instance.new("TextButton", PresetsRow)
+	pBtn.BackgroundColor3, pBtn.Font, pBtn.Text, pBtn.TextColor3, pBtn.TextSize = pr.Color, Enum.Font.GothamBold, pr.Label, Palette.StoneBorder, 10
+	styleBlock(pBtn, 5, Palette.StoneBorder, 1)
+	pBtn.MouseButton1Click:Connect(function() setActiveTarget(pr.Val) end)
+end
+
+local picking3D = false
+local Pick3DBtn = Instance.new("TextButton", TargetPane)
+Pick3DBtn.Size, Pick3DBtn.Position = UDim2.new(1, -8, 0, 22), UDim2.fromOffset(4, 100)
+Pick3DBtn.BackgroundColor3, Pick3DBtn.Font, Pick3DBtn.Text, Pick3DBtn.TextColor3, Pick3DBtn.TextSize = Palette.Sky, Enum.Font.GothamBold, tr("Pick3D"), Palette.StoneBorder, 10
+styleBlock(Pick3DBtn, 5, Palette.StoneBorder, 1)
+
+Pick3DBtn.MouseButton1Click:Connect(function()
+	if ActiveTargetOverride ~= "" and not picking3D then setActiveTarget(""); return end
+	picking3D = true
+	Pick3DBtn.Text, Pick3DBtn.BackgroundColor3 = tr("TapPlayer"), Palette.Gold
+	local conn
+	conn = UserInputService.InputBegan:Connect(function(inp)
+		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+			local hitPart = Mouse.Target
+			if hitPart and hitPart.Parent then
+				local plr = Players:GetPlayerFromCharacter(hitPart.Parent) or (hitPart.Parent.Parent and Players:GetPlayerFromCharacter(hitPart.Parent.Parent))
+				if plr then setActiveTarget(plr.Name) end
+			end
+			picking3D = false
+			Pick3DBtn.Text, Pick3DBtn.BackgroundColor3 = tr("Pick3D"), Palette.Sky
+			if conn then conn:Disconnect() end
+		end
+	end)
+end)
+
+local PlayerListScroller = Instance.new("ScrollingFrame", TargetPane)
+PlayerListScroller.Size, PlayerListScroller.Position = UDim2.new(1, -8, 1, -128), UDim2.fromOffset(4, 125)
+PlayerListScroller.BackgroundColor3, PlayerListScroller.ScrollBarThickness, PlayerListScroller.CanvasSize, PlayerListScroller.AutomaticCanvasSize = Palette.DirtBase, 3, UDim2.new(0, 0, 0, 0), Enum.AutomaticSize.Y
+styleBlock(PlayerListScroller, 6, Palette.StoneBorder, 1)
+local PlrLayout = Instance.new("UIListLayout", PlayerListScroller); PlrLayout.Padding = UDim.new(0, 3)
+local PlrPad = Instance.new("UIPadding", PlayerListScroller); PlrPad.PaddingTop, PlrPad.PaddingBottom, PlrPad.PaddingLeft, PlrPad.PaddingRight = UDim.new(0, 4), UDim.new(0, 4), UDim.new(0, 4), UDim.new(0, 4)
+
+local function refreshPlayerPicker()
+	for _, child in ipairs(PlayerListScroller:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local pItem = Instance.new("TextButton", PlayerListScroller)
+		pItem.Size = UDim2.new(1, 0, 0, 22)
+		pItem.BackgroundColor3 = (ActiveTargetOverride == plr.Name) and Palette.GrassTop or Palette.StoneCard
+		pItem.Font, pItem.Text, pItem.TextColor3, pItem.TextSize = Enum.Font.GothamMedium, (plr == LocalPlayer and "★ " or "") .. plr.DisplayName, Palette.TextMain, 11
+		pItem.TextTruncate = Enum.TextTruncate.AtEnd
+		styleBlock(pItem, 5, Palette.StoneBorder, 1)
+		pItem.MouseButton1Click:Connect(function() setActiveTarget(plr.Name); refreshPlayerPicker() end)
+	end
+end
+Players.PlayerAdded:Connect(refreshPlayerPicker)
+Players.PlayerRemoving:Connect(refreshPlayerPicker)
+refreshPlayerPicker()
+
+-- Commands & Category Tabs
+local ActiveCategory = "All"
+
+local function refreshCommandButtons()
+	for _, child in ipairs(CmdGridScroller:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
+	local query = SearchBox.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+	for _, entry in ipairs(CommandList) do
+		local catMatch = (ActiveCategory == "All") or (entry.Category == ActiveCategory)
+		local searchMatch = (query == "")
+			or entry.Name:lower():find(query, 1, true)
+			or entry.Description:lower():find(query, 1, true)
+			or table.concat(entry.Aliases, ","):lower():find(query, 1, true)
+		if catMatch and searchMatch then
+			local accent = CategoryColorMap[entry.Category] or Palette.StoneCard
+			local btn = Instance.new("TextButton", CmdGridScroller)
+			btn.Name, btn.BackgroundColor3, btn.Text = entry.Name, Palette.StoneCard, ""
+			styleBlock(btn, 6, accent, 1.5)
+
+			local ico = Instance.new("ImageLabel", btn)
+			ico.Size, ico.Position = UDim2.fromOffset(14, 14), UDim2.new(0, 5, 0.5, -7)
+			ico.BackgroundTransparency, ico.Image, ico.ImageColor3 = 1, getIcon(entry.Icon), accent
+
+			local lbl = Instance.new("TextLabel", btn)
+			lbl.Size, lbl.Position = UDim2.new(1, -23, 1, 0), UDim2.fromOffset(21, 0)
+			lbl.BackgroundTransparency, lbl.Font, lbl.Text, lbl.TextColor3, lbl.TextSize = 1, Enum.Font.GothamBold, entry.Name, Palette.TextMain, 11
+			lbl.TextXAlignment, lbl.TextTruncate = Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd
+
+			btn.MouseEnter:Connect(function() btn.BackgroundColor3 = Palette.StoneHover; inspectCommand(entry) end)
+			btn.MouseLeave:Connect(function() btn.BackgroundColor3 = Palette.StoneCard end)
+			btn.MouseButton1Click:Connect(function()
+				inspectCommand(entry)
+				local args = (ActiveTargetOverride ~= "" and entry.RequiresTarget) and {ActiveTargetOverride} or {}
+				runCmd(entry.Name, unpack(args))
+			end)
+			btn.MouseButton2Click:Connect(function()
+				inspectCommand(entry)
+				local suffix = (ActiveTargetOverride ~= "" and entry.RequiresTarget) and (" " .. ActiveTargetOverride) or " "
+				CmdInput.Text = opt.prefix .. entry.Name .. suffix
+				CmdInput:CaptureFocus()
+			end)
+		end
+	end
+end
+
+for _, cat in ipairs(CategoryMeta) do
+	local tabBtn = Instance.new("TextButton", CatRail)
+	tabBtn.Name, tabBtn.Size, tabBtn.Text = cat.Name, UDim2.new(1, 0, 0, 26), ""
+	tabBtn.BackgroundColor3 = (cat.Name == ActiveCategory) and cat.Color or Palette.StoneCard
+	styleBlock(tabBtn, 6, Palette.StoneBorder, 1.2)
+
+	local tIcon = Instance.new("ImageLabel", tabBtn)
+	tIcon.Size, tIcon.Position = UDim2.fromOffset(14, 14), UDim2.new(0, 5, 0.5, -7)
+	tIcon.BackgroundTransparency, tIcon.Image = 1, getIcon(cat.Icon)
+	tIcon.ImageColor3 = (cat.Name == ActiveCategory) and Palette.StoneBorder or cat.Color
+
+	local tLbl = Instance.new("TextLabel", tabBtn)
+	tLbl.Size, tLbl.Position = UDim2.new(1, -22, 1, 0), UDim2.fromOffset(21, 0)
+	tLbl.BackgroundTransparency, tLbl.Font, tLbl.Text, tLbl.TextSize = 1, Enum.Font.GothamBold, tr(cat.Key), 11
+	tLbl.TextColor3 = (cat.Name == ActiveCategory) and Palette.StoneBorder or Palette.TextMain
+	tLbl.TextXAlignment, tLbl.TextTruncate = Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd
+
+	tabBtn.MouseButton1Click:Connect(function()
+		ActiveCategory = cat.Name
+		for _, other in ipairs(CatRail:GetChildren()) do
+			if other:IsA("TextButton") then
+				local match = (other.Name == ActiveCategory)
+				local cColor = CategoryColorMap[other.Name] or Palette.GrassTop
+				other.BackgroundColor3 = match and cColor or Palette.StoneCard
+				local oi, ol = other:FindFirstChildOfClass("ImageLabel"), other:FindFirstChildOfClass("TextLabel")
+				if oi then oi.ImageColor3 = match and Palette.StoneBorder or cColor end
+				if ol then ol.TextColor3 = match and Palette.StoneBorder or Palette.TextMain end
+			end
+		end
+		refreshCommandButtons()
+	end)
+end
+
+_G.RefreshPanelLanguage = function()
+	LangBtn.Text = CurrentLang
+	RunBtn.Text = tr("Run")
+	CmdInput.PlaceholderText = tr("CmdPlaceholder")
+	SearchBox.PlaceholderText = tr("SearchPlaceholder")
+	TargetHdrLbl.Text = tr("TargetHeader")
+	TargetBox.PlaceholderText = tr("TargetPlaceholder")
+	if not picking3D then Pick3DBtn.Text = tr("Pick3D") end
+	refreshTargetBadge()
+
+	local align = tr("Rtl") and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+	CmdInput.TextXAlignment = align
+	SearchBox.TextXAlignment = align
+	InspectorTitle.TextXAlignment = align
+	InspectorDesc.TextXAlignment = align
+
+	for _, cat in ipairs(CategoryMeta) do
+		local tabBtn = CatRail:FindFirstChild(cat.Name)
+		if tabBtn then
+			local ol = tabBtn:FindFirstChildOfClass("TextLabel")
+			if ol then ol.Text = tr(cat.Key); ol.TextXAlignment = align end
+		end
+	end
+
+	if not SelectedCommandEntry then
+		InspectorTitle.Text = tr("InspectDefaultTitle")
+		InspectorDesc.Text = tr("InspectDefaultDesc")
+	end
+end
+
+LangBtn.MouseButton1Click:Connect(function()
+	runCmd("lang")
+end)
+
+SearchBox:GetPropertyChangedSignal("Text"):Connect(refreshCommandButtons)
+_G.RefreshPanelLanguage()
+refreshCommandButtons()
+
+Notify({
+	Title = "ADMIN Panel exe",
+	Description = #CommandList .. " commands • " .. CurrentLang .. " • Prefix '" .. opt.prefix .. "'",
+	Duration = 4,
+	Icon = "toybrick",
+})
