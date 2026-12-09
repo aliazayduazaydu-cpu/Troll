@@ -16,7 +16,6 @@ screenGui.DisplayOrder = 100
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.Parent = playerGui
 
--- دالة مساعدة لإزالة أي حدود بيضاء وإضافة إطار داكن ناعم جداً
 local function applyDarkBorder(guiObject, color, thickness)
 	guiObject.BorderSizePixel = 0
 	guiObject.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -28,7 +27,6 @@ local function applyDarkBorder(guiObject, color, thickness)
 	return stroke
 end
 
--- دالة السحب باللمس والماوس (تميّز بين السحب والنقرة)
 local function makeDraggable(guiObject, onClickCallback)
 	local dragging = false
 	local moved = false
@@ -76,23 +74,23 @@ local function makeDraggable(guiObject, onClickCallback)
 	end)
 end
 
--- زر فتح وإغلاق صغير جداً وقابل للتحريك
+-- زر فتح وإغلاق صغير جداً ومربع بزوايا مدورة وخلفية رصاصية
 local toggleOpenBtn = Instance.new("ImageButton")
 toggleOpenBtn.Name = "OpenCloseButton"
-toggleOpenBtn.Size = UDim2.new(0, 26, 0, 26)
-toggleOpenBtn.Position = UDim2.new(0.5, -13, 0.04, 0)
-toggleOpenBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+toggleOpenBtn.Size = UDim2.new(0, 24, 0, 24)
+toggleOpenBtn.Position = UDim2.new(0.5, -12, 0.04, 0)
+toggleOpenBtn.BackgroundColor3 = Color3.fromRGB(95, 95, 102)
 toggleOpenBtn.Image = "rbxassetid://12298407748"
-toggleOpenBtn.ImageColor3 = Color3.fromRGB(185, 35, 35)
+toggleOpenBtn.ImageColor3 = Color3.fromRGB(235, 235, 240)
 toggleOpenBtn.AutoButtonColor = false
 toggleOpenBtn.Parent = screenGui
 
 local openCorner = Instance.new("UICorner")
-openCorner.CornerRadius = UDim.new(1, 0)
+openCorner.CornerRadius = UDim.new(0, 6)
 openCorner.Parent = toggleOpenBtn
 applyDarkBorder(toggleOpenBtn, Color3.fromRGB(140, 32, 32), 1)
 
--- الإطار الرئيسي (صغير وموضعه في الجزء العلوي من الشاشة)
+-- الإطار الرئيسي مع تدرج واضح من الأسود/الرمادي الداكن يساراً إلى الرصاصي يميناً
 local FULL_SIZE = UDim2.new(0, 365, 0, 190)
 local MINIMIZED_SIZE = UDim2.new(0, 365, 0, 26)
 
@@ -100,16 +98,24 @@ local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
 mainFrame.Size = FULL_SIZE
 mainFrame.Position = UDim2.new(0.5, -182, 0.13, 0)
-mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 27)
+mainFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 mainFrame.ClipsDescendants = true
 mainFrame.Parent = screenGui
 applyDarkBorder(mainFrame, Color3.fromRGB(45, 45, 49), 1)
+
+local mainGrad = Instance.new("UIGradient")
+mainGrad.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(15, 15, 17)),
+	ColorSequenceKeypoint.new(0.35, Color3.fromRGB(28, 28, 31)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(62, 62, 68)),
+}
+mainGrad.Parent = mainFrame
 
 -- شريط العنوان العلوي
 local topBar = Instance.new("Frame")
 topBar.Name = "TopBar"
 topBar.Size = UDim2.new(1, 0, 0, 26)
-topBar.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+topBar.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
 topBar.BorderSizePixel = 0
 topBar.Parent = mainFrame
 
@@ -126,7 +132,6 @@ titleLabel.TextSize = 12
 titleLabel.TextXAlignment = Enum.TextXAlignment.Left
 titleLabel.Parent = topBar
 
--- زر التصغير (_) بجانب زر الإغلاق (X)
 local minimizeBtn = Instance.new("TextButton")
 minimizeBtn.Name = "MinimizeButton"
 minimizeBtn.Size = UDim2.new(0, 24, 0, 26)
@@ -139,7 +144,6 @@ minimizeBtn.TextColor3 = Color3.fromRGB(175, 35, 35)
 minimizeBtn.TextSize = 13
 minimizeBtn.Parent = topBar
 
--- زر الإغلاق (X)
 local closeBtn = Instance.new("TextButton")
 closeBtn.Name = "CloseButton"
 closeBtn.Size = UDim2.new(0, 26, 0, 26)
@@ -152,7 +156,6 @@ closeBtn.TextColor3 = Color3.fromRGB(175, 175, 180)
 closeBtn.TextSize = 12
 closeBtn.Parent = topBar
 
--- خط فاصل داكن رفيع تحت الشريط العلوي (بدل أي حدود بيضاء)
 local topDivider = Instance.new("Frame")
 topDivider.Size = UDim2.new(1, 0, 0, 1)
 topDivider.Position = UDim2.new(0, 0, 0, 26)
@@ -160,19 +163,15 @@ topDivider.BackgroundColor3 = Color3.fromRGB(40, 40, 44)
 topDivider.BorderSizePixel = 0
 topDivider.Parent = mainFrame
 
--- القائمة الجانبية اليسرى
+-- العمود الأيسر (الرئيسية فقط) بنفس شكل الصورة
 local sidebar = Instance.new("Frame")
 sidebar.Name = "Sidebar"
 sidebar.Size = UDim2.new(0, 96, 1, -27)
 sidebar.Position = UDim2.new(0, 0, 0, 27)
-sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+sidebar.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+sidebar.BackgroundTransparency = 0.25
 sidebar.BorderSizePixel = 0
 sidebar.Parent = mainFrame
-
-local sideList = Instance.new("UIListLayout")
-sideList.Padding = UDim.new(0, 3)
-sideList.SortOrder = Enum.SortOrder.LayoutOrder
-sideList.Parent = sidebar
 
 local sidePadding = Instance.new("UIPadding")
 sidePadding.PaddingTop = UDim.new(0, 5)
@@ -180,7 +179,21 @@ sidePadding.PaddingLeft = UDim.new(0, 5)
 sidePadding.PaddingRight = UDim.new(0, 5)
 sidePadding.Parent = sidebar
 
--- خط فاصل عمودي داكن بين القائمة الجانبية والمحتوى
+local mainTabBtn = Instance.new("TextButton")
+mainTabBtn.Name = "Main_Tab"
+mainTabBtn.Size = UDim2.new(1, 0, 0, 26)
+mainTabBtn.BackgroundColor3 = Color3.fromRGB(44, 22, 24)
+mainTabBtn.BorderSizePixel = 0
+mainTabBtn.Font = Enum.Font.GothamBold
+mainTabBtn.Text = "الرئيسية"
+mainTabBtn.TextColor3 = Color3.fromRGB(205, 45, 45)
+mainTabBtn.TextSize = 11
+mainTabBtn.Parent = sidebar
+
+local tabCorner = Instance.new("UICorner")
+tabCorner.CornerRadius = UDim.new(0, 3)
+tabCorner.Parent = mainTabBtn
+
 local sideDivider = Instance.new("Frame")
 sideDivider.Size = UDim2.new(0, 1, 1, -27)
 sideDivider.Position = UDim2.new(0, 96, 0, 27)
@@ -188,94 +201,45 @@ sideDivider.BackgroundColor3 = Color3.fromRGB(40, 40, 44)
 sideDivider.BorderSizePixel = 0
 sideDivider.Parent = mainFrame
 
--- المنطقة اليمنى
+-- منطقة المحتوى اليمنى (شفافة حتى يظهر تدرج الإطار الرئيسي من اليسار لليمين)
 local contentArea = Instance.new("Frame")
 contentArea.Name = "ContentArea"
 contentArea.Size = UDim2.new(1, -97, 1, -27)
 contentArea.Position = UDim2.new(0, 97, 0, 27)
-contentArea.BackgroundColor3 = Color3.fromRGB(30, 30, 33)
+contentArea.BackgroundTransparency = 1
 contentArea.BorderSizePixel = 0
 contentArea.Parent = mainFrame
 
-local pages = {}
-local tabButtons = {}
+local page = Instance.new("ScrollingFrame")
+page.Name = "Main_Page"
+page.Size = UDim2.new(1, 0, 1, 0)
+page.BackgroundTransparency = 1
+page.BorderSizePixel = 0
+page.ScrollBarThickness = 3
+page.ScrollBarImageColor3 = Color3.fromRGB(130, 35, 35)
+page.CanvasSize = UDim2.new(0, 0, 0, 0)
+page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+page.Parent = contentArea
 
-local function createPage(pageName)
-	local page = Instance.new("ScrollingFrame")
-	page.Name = pageName .. "_Page"
-	page.Size = UDim2.new(1, 0, 1, 0)
-	page.BackgroundTransparency = 1
-	page.BorderSizePixel = 0
-	page.ScrollBarThickness = 3
-	page.ScrollBarImageColor3 = Color3.fromRGB(130, 35, 35)
-	page.CanvasSize = UDim2.new(0, 0, 0, 0)
-	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	page.Visible = false
-	page.Parent = contentArea
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 6)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = page
 
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 6)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = page
+local pad = Instance.new("UIPadding")
+pad.PaddingTop = UDim.new(0, 8)
+pad.PaddingBottom = UDim.new(0, 8)
+pad.PaddingLeft = UDim.new(0, 8)
+pad.PaddingRight = UDim.new(0, 8)
+pad.Parent = page
 
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0, 8)
-	pad.PaddingBottom = UDim.new(0, 8)
-	pad.PaddingLeft = UDim.new(0, 8)
-	pad.PaddingRight = UDim.new(0, 8)
-	pad.Parent = page
-
-	pages[pageName] = page
-	return page
-end
-
-local function selectPage(pageName)
-	for name, page in pairs(pages) do
-		page.Visible = (name == pageName)
-	end
-	for name, btn in pairs(tabButtons) do
-		if name == pageName then
-			btn.BackgroundColor3 = Color3.fromRGB(44, 22, 24)
-			btn.TextColor3 = Color3.fromRGB(205, 45, 45)
-		else
-			btn.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
-			btn.TextColor3 = Color3.fromRGB(150, 150, 156)
-		end
-	end
-end
-
-local function createTab(pageName, displayText, orderIndex)
-	local tabBtn = Instance.new("TextButton")
-	tabBtn.Name = pageName .. "_Tab"
-	tabBtn.LayoutOrder = orderIndex
-	tabBtn.Size = UDim2.new(1, 0, 0, 26)
-	tabBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
-	tabBtn.BorderSizePixel = 0
-	tabBtn.Font = Enum.Font.GothamBold
-	tabBtn.Text = displayText
-	tabBtn.TextColor3 = Color3.fromRGB(150, 150, 156)
-	tabBtn.TextSize = 11
-	tabBtn.Parent = sidebar
-
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 3)
-	corner.Parent = tabBtn
-
-	createPage(pageName)
-	tabButtons[pageName] = tabBtn
-
-	tabBtn.MouseButton1Click:Connect(function()
-		selectPage(pageName)
-	end)
-end
-
--- زر عادي بدون أي حدود بيضاء
-local function addActionButton(pageName, labelText, onClick)
-	local page = pages[pageName]
+-- دوال الأزرار
+local function addActionButton(labelText, onClick)
 	local btn = Instance.new("TextButton")
 	btn.Name = labelText .. "_Button"
 	btn.Size = UDim2.new(1, 0, 0, 29)
 	btn.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
+	btn.BackgroundTransparency = 0.25
 	btn.Font = Enum.Font.GothamBold
 	btn.Text = "  " .. labelText
 	btn.TextColor3 = Color3.fromRGB(185, 38, 38)
@@ -304,15 +268,14 @@ local function addActionButton(pageName, labelText, onClick)
 	return btn
 end
 
--- زر Toggle بدون أي حدود بيضاء
-local function addToggleButton(pageName, labelText, onToggle)
-	local page = pages[pageName]
+local function addToggleButton(labelText, onToggle)
 	local state = false
 
 	local btn = Instance.new("TextButton")
 	btn.Name = labelText .. "_Toggle"
 	btn.Size = UDim2.new(1, 0, 0, 29)
 	btn.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
+	btn.BackgroundTransparency = 0.25
 	btn.Font = Enum.Font.GothamBold
 	btn.Text = "  " .. labelText
 	btn.TextColor3 = Color3.fromRGB(185, 38, 38)
@@ -343,45 +306,88 @@ local function addToggleButton(pageName, labelText, onToggle)
 	return btn
 end
 
--- الأقسام
-createTab("Main", "الرئيسية", 1)
-createTab("Player", "اللاعب", 2)
-createTab("Visuals", "البصريات", 3)
-createTab("Settings", "الإعدادات", 4)
-selectPage("Main")
+-- ==========================================
+-- قسم قابل للتعديل بسهولة (أضف أو عدّل أزرارك هنا)
+-- ==========================================
+local espEnabled = false
+local highlights = {}
 
--- عناصر قسم الرئيسية
-addToggleButton("Main", "تفعيل السرعة", function(enabled)
+local function clearHighlights()
+	for _, hl in pairs(highlights) do
+		if hl and hl.Parent then
+			hl:Destroy()
+		end
+	end
+	table.clear(highlights)
+end
+
+local function refreshEsp()
+	clearHighlights()
+	if not espEnabled then return end
+	for _, target in ipairs(Players:GetPlayers()) do
+		if target ~= player and target.Character then
+			local sameTeam = (player.Team ~= nil and target.Team == player.Team)
+			if not sameTeam then
+				local hl = Instance.new("Highlight")
+				hl.Name = "AlawiEsp"
+				hl.FillColor = Color3.fromRGB(200, 40, 40)
+				hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+				hl.FillTransparency = 0.5
+				hl.OutlineTransparency = 0
+				hl.Parent = target.Character
+				table.insert(highlights, hl)
+			end
+		end
+	end
+end
+
+local xrayEnabled = false
+local savedParts = {}
+
+addActionButton("مطور علاوي 👾 | تيك: مطور علاوي", function()
+	-- تقدر تحط هنا إشعار أو نسخ نص أو أي كود تبيه
+end)
+
+addToggleButton("السرعة (Speed)", function(enabled)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = enabled and 35 or 16
+		hum.WalkSpeed = enabled and 36 or 16
 	end
 end)
 
-addActionButton("Main", "إعادة ضبط الشخصية", function()
+addToggleButton("كشف اللاعبين (بدون فريقك)", function(enabled)
+	espEnabled = enabled
+	refreshEsp()
+end)
+
+addToggleButton("X-Ray", function(enabled)
+	xrayEnabled = enabled
+	if enabled then
+		for _, obj in ipairs(workspace:GetDescendants()) do
+			if obj:IsA("BasePart") then
+				local charModel = obj:FindFirstAncestorOfClass("Model")
+				local isPlayer = charModel and Players:GetPlayerFromCharacter(charModel) ~= nil
+				if not isPlayer then
+					savedParts[obj] = obj.LocalTransparencyModifier
+					obj.LocalTransparencyModifier = 0.65
+				end
+			end
+		end
+	else
+		for obj, oldMod in pairs(savedParts) do
+			if obj and obj.Parent then
+				obj.LocalTransparencyModifier = oldMod
+			end
+		end
+		table.clear(savedParts)
+	end
+end)
+
+addActionButton("إعادة ضبط الشخصية", function()
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum.Health = 0
 	end
-end)
-
--- عناصر قسم اللاعب
-addToggleButton("Player", "قفزة عالية", function(enabled)
-	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if hum then
-		hum.UseJumpPower = true
-		hum.JumpPower = enabled and 95 or 50
-	end
-end)
-
--- عناصر قسم البصريات
-addToggleButton("Visuals", "إضاءة نهارية", function(enabled)
-	game:GetService("Lighting").ClockTime = enabled and 14 or 19
-end)
-
--- عناصر قسم الإعدادات
-addActionButton("Settings", "إرجاع زر الفتح للأعلى", function()
-	toggleOpenBtn.Position = UDim2.new(0.5, -13, 0.04, 0)
 end)
 
 -- التصغير (_) والإغلاق (X) والفتح المتحرك
